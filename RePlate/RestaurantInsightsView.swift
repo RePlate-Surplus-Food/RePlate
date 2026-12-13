@@ -80,7 +80,7 @@ struct RestaurantInsightsView: View {
                         Text(period)
                             .font(.system(size: 13, weight: .bold, design: .rounded))
                             .foregroundColor(selectedPeriod == idx
-                                ? Theme.Colors.primaryGradientStart
+                                ? Theme.Colors.primary
                                 : .white.opacity(0.7))
                             .padding(.horizontal, 18)
                             .padding(.vertical, 9)
@@ -95,7 +95,7 @@ struct RestaurantInsightsView: View {
             .padding(.bottom, 44)
         }
         .padding(.horizontal, 20)
-        .background(Theme.Colors.primaryGradient)
+        .background(Theme.Colors.primary)
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40))
     }
 
@@ -144,10 +144,10 @@ struct RestaurantInsightsView: View {
                     Text("+12%")
                         .font(.system(size: 13, weight: .bold, design: .rounded))
                 }
-                .foregroundColor(Theme.Colors.primaryGradientStart)
+                .foregroundColor(Theme.Colors.primary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(Theme.Colors.primaryGradientStart.opacity(0.1))
+                .background(Theme.Colors.primary.opacity(0.1))
                 .clipShape(Capsule())
             }
 
@@ -160,8 +160,8 @@ struct RestaurantInsightsView: View {
                     .foregroundStyle(
                         LinearGradient(
                             colors: [
-                                Theme.Colors.primaryGradientStart.opacity(0.3),
-                                Theme.Colors.primaryGradientStart.opacity(0.02)
+                                Theme.Colors.primary.opacity(0.3),
+                                Theme.Colors.primary.opacity(0.02)
                             ],
                             startPoint: .top,
                             endPoint: .bottom
@@ -173,7 +173,7 @@ struct RestaurantInsightsView: View {
                         x: .value("Day",   point.day),
                         y: .value("Meals", point.meals)
                     )
-                    .foregroundStyle(Theme.Colors.primaryGradientStart)
+                    .foregroundStyle(Theme.Colors.primary)
                     .lineStyle(StrokeStyle(lineWidth: 2.5))
                     .interpolationMethod(.catmullRom)
 
@@ -181,7 +181,7 @@ struct RestaurantInsightsView: View {
                         x: .value("Day",   point.day),
                         y: .value("Meals", point.meals)
                     )
-                    .foregroundStyle(Theme.Colors.primaryGradientStart)
+                    .foregroundStyle(Theme.Colors.primary)
                     .symbolSize(28)
                 }
             }
@@ -196,7 +196,7 @@ struct RestaurantInsightsView: View {
             .frame(height: 140)
         }
         .padding(20)
-        .background(Color(.systemBackground))
+        .background(Theme.Colors.pageBackground)
         .clipShape(RoundedRectangle(cornerRadius: 26))
         .shadow(color: Color.black.opacity(0.08), radius: 16, y: 6)
     }
@@ -224,15 +224,15 @@ struct RestaurantInsightsView: View {
                         .fill(
                             accent
                                 ? Theme.Colors.accent.opacity(0.35)
-                                : Theme.Colors.primaryGradientStart.opacity(0.12)
+                                : Theme.Colors.primary.opacity(0.12)
                         )
                         .frame(width: 36, height: 36)
                     Image(systemName: icon)
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundColor(
                             accent
-                                ? Theme.Colors.primaryGradientEnd
-                                : Theme.Colors.primaryGradientStart
+                                ? Theme.Colors.primary
+                                : Theme.Colors.primary
                         )
                 }
                 Spacer()
@@ -247,7 +247,7 @@ struct RestaurantInsightsView: View {
                 .foregroundColor(Theme.Colors.label)
         }
         .padding(16)
-        .background(Color(.systemBackground))
+        .background(Theme.Colors.pageBackground)
         .clipShape(RoundedRectangle(cornerRadius: 22))
         .shadow(color: Color.black.opacity(0.06), radius: 10, y: 3)
     }
@@ -264,7 +264,7 @@ struct RestaurantInsightsView: View {
                 VStack(spacing: 6) {
                     Text("4.8")
                         .font(.system(size: 48, weight: .heavy, design: .rounded))
-                        .foregroundStyle(Theme.Colors.primaryGradient)
+                        .foregroundStyle(Theme.Colors.primary)
                     HStack(spacing: 3) {
                         ForEach(0..<5, id: \.self) { i in
                             Image(systemName: i < 4 ? "star.fill" : "star.leadinghalf.filled")
@@ -290,7 +290,7 @@ struct RestaurantInsightsView: View {
             }
         }
         .padding(20)
-        .background(Color(.systemBackground))
+        .background(Theme.Colors.pageBackground)
         .clipShape(RoundedRectangle(cornerRadius: 26))
         .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
     }
@@ -311,7 +311,7 @@ struct RestaurantInsightsView: View {
                         .fill(Color(.systemGray5))
                         .frame(height: 6)
                     RoundedRectangle(cornerRadius: 4)
-                        .fill(Theme.Colors.primaryGradient)
+                        .fill(Theme.Colors.primary)
                         .frame(width: geo.size.width * proportion, height: 6)
                 }
             }
@@ -363,7 +363,7 @@ struct RestaurantInsightsView: View {
                 } label: {
                     Text("See All")
                         .font(.system(size: 13, weight: .bold, design: .rounded))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                 }
             }
 
@@ -415,7 +415,7 @@ struct RestaurantInsightsView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(16)
-        .background(Color(.systemBackground))
+        .background(Theme.Colors.pageBackground)
         .clipShape(RoundedRectangle(cornerRadius: 22))
         .shadow(color: Color.black.opacity(0.05), radius: 10, y: 3)
     }
@@ -457,9 +457,9 @@ struct RestaurantInsightsView: View {
             }
         }
         .padding(22)
-        .background(Theme.Colors.primaryGradient)
+        .background(Theme.Colors.primary)
         .clipShape(RoundedRectangle(cornerRadius: 26))
-        .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.3), radius: 16, y: 8)
+        .shadow(color: Theme.Colors.primary.opacity(0.3), radius: 16, y: 8)
     }
 
     private func communityStatColumn(value: String, label: String, icon: String) -> some View {
@@ -498,7 +498,7 @@ struct RestaurantInsightsView: View {
                 )
                 exportCard(
                     icon: "tablecells.fill",
-                    iconColor: Theme.Colors.primaryGradientStart,
+                    iconColor: Theme.Colors.primary,
                     title: "Sales CSV",
                     subtitle: "Revenue and order history"
                 )
@@ -536,7 +536,7 @@ struct RestaurantInsightsView: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.systemBackground))
+            .background(Theme.Colors.pageBackground)
             .clipShape(RoundedRectangle(cornerRadius: 22))
             .shadow(color: Color.black.opacity(0.06), radius: 10, y: 3)
         }
@@ -586,7 +586,7 @@ private struct AllReviewsSheet: View {
                             Text(r.comment).font(.system(size:13, weight:.medium, design:.rounded)).foregroundColor(Theme.Colors.secondaryLabel).lineSpacing(2).fixedSize(horizontal:false, vertical:true)
                         }
                         .padding(16)
-                        .background(Color(.systemBackground))
+                        .background(Theme.Colors.pageBackground)
                         .clipShape(RoundedRectangle(cornerRadius:22))
                         .shadow(color:Color.black.opacity(0.05), radius:8, y:3)
                     }

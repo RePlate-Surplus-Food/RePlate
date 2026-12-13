@@ -18,8 +18,8 @@ struct ProfileView: View {
     @State private var showEditProfile     = false
     @State private var showPaymentMethods  = false
     @State private var showLegalPage: LegalPageView.LegalPage? = nil
-    @State private var selectedPhoto: PhotosPickerItem?
     @State private var profileImage: Image?
+    @State private var showPhotoPicker     = false
     @State private var showExportShare     = false
     @State private var exportURL: URL?
 
@@ -56,24 +56,25 @@ struct ProfileView: View {
                 ShareSheet(items: [url])
             }
         }
-        .onChange(of: selectedPhoto) { _, newItem in
-            Task {
-                guard let data = try? await newItem?.loadTransferable(type: Data.self),
-                      let ui = UIImage(data: data),
+        .sheet(isPresented: $showPhotoPicker) {
+            PHPickerBridge { images in
+                guard let ui = images.first,
                       let jpegData = ui.jpegData(compressionQuality: 0.8) else { return }
                 profileImage = Image(uiImage: ui)
-                appState.profileImageData = data
-                guard let uid = supabase.auth.currentSession?.user.id.uuidString else { return }
-                let path = "\(uid)/profile.jpg"
-                try? await supabase.storage.from("avatars")
-                    .upload(path, data: jpegData,
-                            options: FileOptions(contentType: "image/jpeg", upsert: true))
-                if let url = try? supabase.storage.from("avatars").getPublicURL(path: path) {
-                    try? await supabase.from("profiles")
-                        .update(["profile_image_url": url.absoluteString])
-                        .eq("id", value: uid)
-                        .execute()
-                    appState.currentUser?.profileImageURL = url.absoluteString
+                appState.profileImageData = jpegData
+                Task {
+                    guard let uid = supabase.auth.currentSession?.user.id.uuidString else { return }
+                    let path = "\(uid)/profile.jpg"
+                    try? await supabase.storage.from("avatars")
+                        .upload(path, data: jpegData,
+                                options: FileOptions(contentType: "image/jpeg", upsert: true))
+                    if let url = try? supabase.storage.from("avatars").getPublicURL(path: path) {
+                        try? await supabase.from("profiles")
+                            .update(["profile_image_url": url.absoluteString])
+                            .eq("id", value: uid)
+                            .execute()
+                        appState.currentUser?.profileImageURL = url.absoluteString
+                    }
                 }
             }
         }
@@ -109,45 +110,46 @@ struct ProfileView: View {
             .padding(.top, 60)
             .padding(.bottom, 28)
 
-            // Avatar — tappable PhotosPicker
-            PhotosPicker(selection: $selectedPhoto, matching: .images) {
-                ZStack(alignment: .bottomTrailing) {
-                    Circle()
-                        .fill(.white.opacity(0.2))
-                        .frame(width: 96, height: 96)
-                        .overlay(Circle().stroke(.white.opacity(0.4), lineWidth: 3))
-                    if let profileImage {
-                        profileImage.resizable().scaledToFill()
-                            .clipShape(Circle()).frame(width: 96, height: 96)
-                    } else if let urlStr = viewModel.user?.profileImageURL ?? appState.currentUser?.profileImageURL,
-                              let url = URL(string: urlStr) {
-                        AsyncImage(url: url) { phase in
-                            if let img = phase.image {
-                                img.resizable().scaledToFill()
-                                    .clipShape(Circle()).frame(width: 96, height: 96)
-                            } else {
-                                Text(displayName.prefix(1).uppercased())
-                                    .font(.system(size: 42, weight: .black, design: .rounded))
-                                    .foregroundColor(.white)
-                                    .frame(width: 96, height: 96)
-                            }
-                        }
+            ZStack(alignment: .bottomTrailing) {
+                Circle()
+                    .fill(.white.opacity(0.2))
+                    .frame(width: 96, height: 96)
+                    .overlay(Circle().stroke(.white.opacity(0.4), lineWidth: 3))
+                if let profileImage {
+                    profileImage.resizable().scaledToFill()
                         .clipShape(Circle()).frame(width: 96, height: 96)
-                    } else {
-                        Text(displayName.prefix(1).uppercased())
-                            .font(.system(size: 42, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
-                            .frame(width: 96, height: 96)
+                } else if let urlStr = viewModel.user?.profileImageURL ?? appState.currentUser?.profileImageURL,
+                          let url = URL(string: urlStr) {
+                    AsyncImage(url: url) { phase in
+                        if let img = phase.image {
+                            img.resizable().scaledToFill()
+                                .clipShape(Circle()).frame(width: 96, height: 96)
+                        } else {
+                            Text(displayName.prefix(1).uppercased())
+                                .font(.system(size: 42, weight: .black, design: .rounded))
+                                .foregroundColor(.white)
+                                .frame(width: 96, height: 96)
+                        }
                     }
-                    // Camera badge
-                    Image(systemName: "camera.fill")
-                        .font(.system(size: 12, weight: .bold))
+                    .clipShape(Circle()).frame(width: 96, height: 96)
+                } else {
+                    Text(displayName.prefix(1).uppercased())
+                        .font(.system(size: 42, weight: .black, design: .rounded))
                         .foregroundColor(.white)
-                        .frame(width: 28, height: 28)
-                        .background(Theme.Colors.primaryGradientStart)
-                        .clipShape(Circle())
-                        .offset(x: 4, y: 4)
+                        .frame(width: 96, height: 96)
                 }
+                // Camera badge
+                Image(systemName: "camera.fill")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundColor(.white)
+                    .frame(width: 28, height: 28)
+                    .background(Theme.Colors.primary)
+                    .clipShape(Circle())
+                    .offset(x: 4, y: 4)
+            }
+            .onTapGesture {
+                hapticFeedback(.light)
+                showPhotoPicker = true
             }
 
             Spacer().frame(height: 14)
@@ -168,7 +170,7 @@ struct ProfileView: View {
                     Text(type.displayName)
                         .font(.system(size: 12, weight: .bold, design: .rounded))
                 }
-                .foregroundColor(Theme.Colors.primaryGradientStart)
+                .foregroundColor(Theme.Colors.primary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 7)
                 .background(Theme.Colors.accent)
@@ -179,7 +181,7 @@ struct ProfileView: View {
             Spacer().frame(height: 52)
         }
         .padding(.horizontal, 20)
-        .background(Theme.Colors.primaryGradient)
+        .background(Theme.Colors.primary)
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40))
     }
 
@@ -221,7 +223,7 @@ struct ProfileView: View {
             HStack(spacing: 14) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(Theme.Colors.primaryGradient)
+                        .fill(Theme.Colors.primary)
                         .frame(width: 40, height: 40)
                     Image(systemName: "pencil")
                         .font(.system(size: 17, weight: .bold))
@@ -229,7 +231,7 @@ struct ProfileView: View {
                 }
                 Text("Edit Profile")
                     .font(.system(size: 17, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
@@ -259,10 +261,10 @@ struct ProfileView: View {
                     Text("Eco Hero")
                         .font(.system(size: 11, weight: .bold, design: .rounded))
                 }
-                .foregroundColor(Theme.Colors.primaryGradientStart)
+                .foregroundColor(Theme.Colors.primary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
-                .background(Theme.Colors.primaryGradientStart.opacity(0.12))
+                .background(Theme.Colors.primary.opacity(0.12))
                 .clipShape(Capsule())
             }
             .padding(.horizontal, 20)
@@ -310,7 +312,7 @@ struct ProfileView: View {
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
-                    .background(Theme.Colors.primaryGradient)
+                    .background(Theme.Colors.primary)
                     .clipShape(RoundedRectangle(cornerRadius: 20))
                 }
                 .padding(.horizontal, 20)
@@ -343,7 +345,7 @@ struct ProfileView: View {
                     showSettings = true
                 }
             }
-            .background(Color(.systemBackground))
+            .background(Theme.Colors.pageBackground)
             .clipShape(RoundedRectangle(cornerRadius: 24))
             .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
             .padding(.horizontal, 20)
@@ -382,7 +384,7 @@ struct ProfileView: View {
                     showNotifications = true
                 }
             }
-            .background(Color(.systemBackground))
+            .background(Theme.Colors.pageBackground)
             .clipShape(RoundedRectangle(cornerRadius: 24))
             .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
             .padding(.horizontal, 20)
@@ -431,7 +433,7 @@ struct ProfileView: View {
                     }
                 }
             }
-            .background(Color(.systemBackground))
+            .background(Theme.Colors.pageBackground)
             .clipShape(RoundedRectangle(cornerRadius: 24))
             .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
             .padding(.horizontal, 20)
@@ -477,12 +479,12 @@ private struct ProfileStatCard: View {
                     .fill(
                         accent
                             ? Theme.Colors.accent.opacity(0.5)
-                            : Theme.Colors.primaryGradientStart.opacity(0.12)
+                            : Theme.Colors.primary.opacity(0.12)
                     )
                     .frame(width: 40, height: 40)
                 Image(systemName: icon)
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
             }
             Text(value)
                 .font(.system(size: 22, weight: .black, design: .rounded))
@@ -524,7 +526,7 @@ struct MenuButton: View {
             HStack(spacing: Theme.Spacing.md) {
                 Image(systemName: icon)
                     .font(.title3)
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
                     .frame(width: 28)
 
                 Text(title)
@@ -550,8 +552,8 @@ struct EditProfileView: View {
     @State private var email         = ""
     @State private var rawPhone      = ""   // raw digits only
     @State private var isLoading     = false
-    @State private var selectedPhoto: PhotosPickerItem?
     @State private var profileImage: Image?
+    @State private var showPhotoPicker = false
 
     /// Auto-formats raw digits to (xxx) xxx-xxxx
     private var formattedPhone: String {
@@ -574,45 +576,38 @@ struct EditProfileView: View {
         NavigationView {
             ScrollView {
                 VStack(spacing: Theme.Spacing.lg) {
-                    // Avatar with PhotosPicker
-                    PhotosPicker(selection: $selectedPhoto, matching: .images) {
-                        VStack(spacing: Theme.Spacing.sm) {
-                            ZStack(alignment: .bottomTrailing) {
-                                Circle()
-                                    .fill(Theme.Colors.primaryGradient)
-                                    .frame(width: 100, height: 100)
-                                    .overlay(
-                                        Group {
-                                            if let profileImage {
-                                                profileImage.resizable().scaledToFill()
-                                                    .clipShape(Circle())
-                                            } else {
-                                                Text(name.prefix(1).uppercased())
-                                                    .font(.system(size: 40, weight: .bold))
-                                                    .foregroundColor(.white)
-                                            }
+                    VStack(spacing: Theme.Spacing.sm) {
+                        ZStack(alignment: .bottomTrailing) {
+                            Circle()
+                                .fill(Theme.Colors.primary)
+                                .frame(width: 100, height: 100)
+                                .overlay(
+                                    Group {
+                                        if let profileImage {
+                                            profileImage.resizable().scaledToFill()
+                                                .clipShape(Circle())
+                                        } else {
+                                            Text(name.prefix(1).uppercased())
+                                                .font(.system(size: 40, weight: .bold))
+                                                .foregroundColor(.white)
                                         }
-                                    )
-                                Image(systemName: "camera.fill")
-                                    .font(.system(size: 13, weight: .bold))
-                                    .foregroundColor(.white)
-                                    .frame(width: 30, height: 30)
-                                    .background(Theme.Colors.primaryGradientStart)
-                                    .clipShape(Circle())
-                                    .offset(x: 4, y: 4)
-                            }
-                            Text("Change Photo")
-                                .font(Theme.Typography.subheadline)
-                                .foregroundColor(Theme.Colors.primaryGradientStart)
+                                    }
+                                )
+                            Image(systemName: "camera.fill")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundColor(.white)
+                                .frame(width: 30, height: 30)
+                                .background(Theme.Colors.primary)
+                                .clipShape(Circle())
+                                .offset(x: 4, y: 4)
                         }
-                    }
-                    .onChange(of: selectedPhoto) { _, newItem in
-                        Task {
-                            if let data = try? await newItem?.loadTransferable(type: Data.self),
-                               let ui = UIImage(data: data) {
-                                profileImage = Image(uiImage: ui)
-                            }
+                        .onTapGesture {
+                            hapticFeedback(.light)
+                            showPhotoPicker = true
                         }
+                        Text("Change Photo")
+                            .font(Theme.Typography.subheadline)
+                            .foregroundColor(Theme.Colors.primary)
                     }
                     .padding(.vertical, Theme.Spacing.lg)
 
@@ -628,7 +623,7 @@ struct EditProfileView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack(spacing: 14) {
                                 Image(systemName: "phone")
-                                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                                    .foregroundColor(Theme.Colors.primary)
                                     .frame(width: 20)
                                 TextField("Phone Number (Optional)", text: $rawPhone)
                                     .keyboardType(.numberPad)
@@ -669,6 +664,13 @@ struct EditProfileView: View {
                 email = viewModel.user?.email ?? ""
                 // Strip non-digit characters from saved phone
                 rawPhone = (viewModel.user?.phoneNumber ?? "").filter { $0.isNumber }
+            }
+            .sheet(isPresented: $showPhotoPicker) {
+                PHPickerBridge { images in
+                    if let ui = images.first {
+                        profileImage = Image(uiImage: ui)
+                    }
+                }
             }
         }
     }
@@ -758,7 +760,7 @@ struct SettingsView: View {
                             Spacer()
                             if appState.colorScheme == preference {
                                 Image(systemName: "checkmark")
-                                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                                    .foregroundColor(Theme.Colors.primary)
                             }
                         }
                         .padding(Theme.Spacing.md)

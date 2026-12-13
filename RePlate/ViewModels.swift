@@ -86,14 +86,25 @@ class RestaurantDashboardViewModel: ObservableObject {
         guard let uid = supabase.auth.currentSession?.user.id.uuidString else { return }
 
         do {
-            let rows: [ListingRow] = try await supabase
-                .from("food_listings")
-                .select()
-                .eq("restaurant_id", value: uid)
-                .eq("status", value: "active")
+            struct RestaurantID: Decodable { let id: String }
+            if let r: RestaurantID = try? await supabase
+                .from("restaurants")
+                .select("id")
+                .eq("owner_id", value: uid)
+                .single()
                 .execute()
-                .value
-            activeListings = rows.map { $0.toFoodListing() }
+                .value {
+                let rows: [ListingRow] = try await supabase
+                    .from("listings")
+                    .select()
+                    .eq("restaurant_id", value: r.id)
+                    .eq("status", value: "active")
+                    .execute()
+                    .value
+                activeListings = rows.map { $0.toFoodListing() }
+            } else {
+                activeListings = []
+            }
         } catch {
             activeListings = []
         }
@@ -168,6 +179,7 @@ class PostListingViewModel: ObservableObject {
     @Published var selectedDietaryInfo: Set<FoodListing.DietaryInfo> = []
     @Published var isPosting = false
     @Published var showSuccess = false
+    @Published var postError: String? = nil
     
     var canPost: Bool {
         !title.isEmpty &&
@@ -254,7 +266,9 @@ class PostListingViewModel: ObservableObject {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                 self.resetForm()
             }
-        } catch { }
+        } catch {
+            self.postError = error.localizedDescription
+        }
     }
     
     func resetForm() {

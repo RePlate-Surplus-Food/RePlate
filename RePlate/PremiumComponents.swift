@@ -21,7 +21,7 @@ struct CustomTextField: View {
         HStack(spacing: Theme.Spacing.md) {
             Image(systemName: icon)
                 .font(.system(size: 20))
-                .foregroundStyle(isFocused ? Theme.Colors.primaryGradient : LinearGradient(colors: [Theme.Colors.secondaryLabel], startPoint: .top, endPoint: .bottom))
+                .foregroundStyle(isFocused ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
                 .frame(width: 24)
                 .animation(Theme.Animation.springSnappy, value: isFocused)
             
@@ -41,7 +41,7 @@ struct CustomTextField: View {
         .cornerRadius(Theme.CornerRadius.base)
         .overlay(
             RoundedRectangle(cornerRadius: Theme.CornerRadius.base)
-                .stroke(isFocused ? Theme.Colors.primaryGradientStart : Color.clear, lineWidth: 2)
+                .stroke(isFocused ? Theme.Colors.primary : Color.clear, lineWidth: 2)
         )
         .animation(Theme.Animation.springSnappy, value: isFocused)
     }
@@ -102,15 +102,15 @@ struct TabBarButton: View {
                     .symbolEffect(.bounce, value: isSelected)
                     .foregroundStyle(
                         isSelected
-                            ? Theme.Colors.primaryGradient
-                            : LinearGradient(colors: [Theme.Colors.secondaryLabel], startPoint: .top, endPoint: .bottom)
+                            ? Theme.Colors.primary
+                            : Theme.Colors.secondaryLabel
                     )
                     .frame(height: 28)
                 
                 Text(label)
                     .font(Theme.Typography.caption2)
                     .fontWeight(isSelected ? .semibold : .regular)
-                    .foregroundColor(isSelected ? Theme.Colors.primaryGradientStart : Theme.Colors.secondaryLabel)
+                    .foregroundColor(isSelected ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, Theme.Spacing.xs)
@@ -135,7 +135,7 @@ struct HeroHeader: View {
             Text(title)
                 .font(Theme.Typography.largeTitle)
                 .fontWeight(.heavy)
-                .foregroundStyle(showGradient ? Theme.Colors.primaryGradient : LinearGradient(colors: [Theme.Colors.label], startPoint: .top, endPoint: .bottom))
+                .foregroundStyle(showGradient ? Theme.Colors.primary : Theme.Colors.label)
             
             if let subtitle = subtitle {
                 Text(subtitle)
@@ -177,7 +177,7 @@ struct SectionHeader: View {
                 }) {
                     Text(actionTitle)
                         .font(Theme.Typography.subheadlineMedium)
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                 }
             }
         }
@@ -295,7 +295,7 @@ struct PremiumBadge: View {
             case .outlined:
                 Color.clear
             case .gradient:
-                Theme.Colors.primaryGradient
+                Theme.Colors.primary
             case .subtle(let color):
                 color.opacity(0.15)
             }
@@ -440,7 +440,7 @@ struct AnimatedButton: View {
     private var foregroundColor: Color {
         switch style {
         case .primary: return .white
-        case .secondary: return Theme.Colors.primaryGradientStart
+        case .secondary: return Theme.Colors.primary
         case .tertiary: return Theme.Colors.label
         case .destructive: return .white
         }
@@ -450,7 +450,7 @@ struct AnimatedButton: View {
     private var backgroundView: some View {
         switch style {
         case .primary:
-            Theme.Colors.primaryGradient
+            Theme.Colors.primary
         case .secondary:
             Theme.Colors.secondaryBackground
         case .tertiary:
@@ -462,7 +462,7 @@ struct AnimatedButton: View {
     
     private var shadowColor: Color {
         switch style {
-        case .primary: return Theme.Colors.primaryGradientStart.opacity(0.3)
+        case .primary: return Theme.Colors.primary.opacity(0.3)
         case .secondary: return Color.clear
         case .tertiary: return Color.clear
         case .destructive: return Color.red.opacity(0.3)
@@ -554,10 +554,10 @@ struct PremiumFAB: View {
                 }
             }
             .foregroundColor(.white)
-            .background(Theme.Colors.primaryGradient)
+            .background(Theme.Colors.primary)
             .cornerRadius(Theme.CornerRadius.pill)
-            .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.4), radius: 20, y: 8)
-            .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.2), radius: 40, y: 16)
+            .shadow(color: Theme.Colors.primary.opacity(0.4), radius: 20, y: 8)
+            .shadow(color: Theme.Colors.primary.opacity(0.2), radius: 40, y: 16)
         }
         .buttonStyle(PremiumScaleButtonStyle())
     }
@@ -638,7 +638,7 @@ struct ProgressStepIndicator: View {
                     
                     // Progress
                     Capsule()
-                        .fill(Theme.Colors.primaryGradient)
+                        .fill(Theme.Colors.primary)
                         .frame(width: geometry.size.width * (CGFloat(currentStep) / CGFloat(totalSteps - 1)), height: 6)
                         .animation(Theme.Animation.springSmooth, value: currentStep)
                 }
@@ -648,7 +648,7 @@ struct ProgressStepIndicator: View {
             HStack {
                 ForEach(0..<totalSteps, id: \.self) { step in
                     Circle()
-                        .fill(step <= currentStep ? Theme.Colors.primaryGradientStart : Theme.Colors.tertiaryBackground)
+                        .fill(step <= currentStep ? Theme.Colors.primary : Theme.Colors.tertiaryBackground)
                         .frame(width: 8, height: 8)
                         .animation(Theme.Animation.springBouncy, value: currentStep)
                     

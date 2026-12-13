@@ -11,8 +11,8 @@ import Foundation
 import Supabase
 
 enum SupabaseConfig {
-    static let url = URL(string: "https://cahwspfvdgnkigxuezee.supabase.co")!
-    static let publishableKey = "sb_publishable_djVRL7TQENkfAkO3XVPbhw_A4N4JMZK"
+    static let url = URL(string: "https://qubatmvrhcvllqwakcgk.supabase.co")!
+    static let publishableKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1YmF0bXZyaGN2bGxxd2FrY2drIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4ODUxMDYsImV4cCI6MjA5NzQ2MTEwNn0.-YL8KSwy5v2j1nBpZfscM8SnuWHeKgsi2wibSKznx4I"
 }
 
 // Shared Supabase client — used throughout the app for auth, database, and storage.

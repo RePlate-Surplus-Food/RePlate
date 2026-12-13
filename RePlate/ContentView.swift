@@ -21,6 +21,11 @@ struct ContentView: View {
                 Group {
                     if DemoData.isScreenshotMode {
                         MainTabView()
+                            .onAppear {
+                                if appState.currentUser == nil {
+                                    appState.currentUser = DemoData.user
+                                }
+                            }
                     } else if !appState.hasCompletedOnboarding {
                         OnboardingView()
                             .transition(.asymmetric(insertion: .move(edge: .trailing), removal: .move(edge: .leading)))
@@ -153,7 +158,7 @@ private struct LogoWisps: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(Theme.Colors.primaryGradientEnd.opacity(0.75))
+                .fill(Theme.Colors.primary.opacity(0.75))
                 .frame(width: 260)
                 .blur(radius: 55)
                 .offset(x: phase ? -40 : 40, y: phase ? -30 : 30)
@@ -182,7 +187,12 @@ extension View {
     @ViewBuilder
     func liquidGlass(cornerRadius: CGFloat = 16) -> some View {
         if #available(iOS 26.0, *) {
-            self.glassEffect(.regular, in: RoundedRectangle(cornerRadius: cornerRadius))
+            self
+                .background(
+                    Color.clear
+                        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: cornerRadius))
+                        .allowsHitTesting(false)
+                )
         } else {
             self.background(
                 RoundedRectangle(cornerRadius: cornerRadius).fill(.ultraThinMaterial)
@@ -249,7 +259,7 @@ struct SquiggleDecor: View {
 private struct SplashBlobBackground: View {
     var body: some View {
         LinearGradient(
-            colors: [Theme.Colors.primaryDark, Theme.Colors.primaryGradientStart],
+            colors: [Theme.Colors.primaryDark, Theme.Colors.primary],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         ).ignoresSafeArea()
@@ -336,13 +346,13 @@ struct CustomTabBar: View {
                     VStack(spacing: 4) {
                         Image(systemName: selectedTab == tab ? tab.iconFilled : tab.icon)
                             .font(.system(size: 22))
-                            .foregroundColor(selectedTab == tab ? Theme.Colors.primaryGradientStart : Theme.Colors.secondaryLabel)
+                            .foregroundColor(selectedTab == tab ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
                             .scaleEffect(selectedTab == tab ? 1.1 : 1.0)
                             .animation(.spring(response: 0.3, dampingFraction: 0.6), value: selectedTab)
 
                         Text(tab.rawValue)
                             .font(Theme.Typography.caption2)
-                            .foregroundColor(selectedTab == tab ? Theme.Colors.primaryGradientStart : Theme.Colors.secondaryLabel)
+                            .foregroundColor(selectedTab == tab ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, Theme.Spacing.sm)

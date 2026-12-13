@@ -67,7 +67,7 @@ struct MessagesView: View {
                             .frame(width: 44, height: 44)
                         Text("\(unread)")
                             .font(.system(size: 18, weight: .black, design: .rounded))
-                            .foregroundColor(Theme.Colors.primaryGradientStart)
+                            .foregroundColor(Theme.Colors.primary)
                     }
                 }
             }
@@ -75,7 +75,7 @@ struct MessagesView: View {
             .padding(.bottom, 44)
         }
         .padding(.horizontal, 20)
-        .background(Theme.Colors.primaryGradient)
+        .background(Theme.Colors.primary)
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40))
     }
 
@@ -141,7 +141,7 @@ struct ConversationRow: View {
             // Circular gradient avatar with first-letter initials
             ZStack {
                 Circle()
-                    .fill(Theme.Colors.primaryGradient)
+                    .fill(Theme.Colors.primary)
                     .frame(width: 50, height: 50)
                 Text(initials)
                     .font(.system(size: 20, weight: .bold, design: .rounded))
@@ -177,7 +177,7 @@ struct ConversationRow: View {
                         // Small filled green dot for unread count
                         ZStack {
                             Circle()
-                                .fill(Theme.Colors.primaryGradient)
+                                .fill(Theme.Colors.primary)
                                 .frame(width: 22, height: 22)
                             Text("\(conversation.unreadCount)")
                                 .font(.system(size: 10, weight: .bold, design: .rounded))
@@ -289,7 +289,7 @@ struct ConversationView: View {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button { dismiss() } label: {
                         Image(systemName: "chevron.left")
-                            .foregroundColor(Theme.Colors.primaryGradientStart)
+                            .foregroundColor(Theme.Colors.primary)
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -299,7 +299,7 @@ struct ConversationView: View {
                             showOrderInfo = true
                         } label: {
                             Image(systemName: "info.circle")
-                                .foregroundColor(Theme.Colors.primaryGradientStart)
+                                .foregroundColor(Theme.Colors.primary)
                         }
                         // §1.2: ellipsis menu with Report & Block
                         Button {
@@ -307,7 +307,7 @@ struct ConversationView: View {
                             showReportMenu = true
                         } label: {
                             Image(systemName: "ellipsis.circle")
-                                .foregroundColor(Theme.Colors.primaryGradientStart)
+                                .foregroundColor(Theme.Colors.primary)
                         }
                     }
                 }
@@ -326,7 +326,7 @@ struct ConversationView: View {
                 withAnimation { isBlocked = false }
             }
             .font(.system(size: 13, weight: .bold, design: .rounded))
-            .foregroundColor(Theme.Colors.primaryGradientStart)
+            .foregroundColor(Theme.Colors.primary)
         }
         .foregroundColor(.white)
         .padding(.horizontal, 16)
@@ -341,7 +341,7 @@ struct ConversationView: View {
                 .padding(Theme.Spacing.md)
                 .background(
                     RoundedRectangle(cornerRadius: Theme.CornerRadius.xl)
-                        .fill(Theme.Colors.primaryGradientStart.opacity(0.07))
+                        .fill(Theme.Colors.primary.opacity(0.07))
                 )
                 .cornerRadius(Theme.CornerRadius.xl)
 
@@ -350,7 +350,7 @@ struct ConversationView: View {
             } label: {
                 Image(systemName: "arrow.up.circle.fill")
                     .font(.system(size: 32))
-                    .foregroundStyle(Theme.Colors.primaryGradient)
+                    .foregroundStyle(Theme.Colors.primary)
             }
             .disabled(messageText.isEmpty)
             .opacity(messageText.isEmpty ? 0.5 : 1)
@@ -466,7 +466,7 @@ struct MessageBubble: View {
                     .padding(Theme.Spacing.md)
                     .background(
                         isFromCurrentUser ?
-                        AnyShapeStyle(Theme.Colors.primaryGradient) :
+                        AnyShapeStyle(Theme.Colors.primary) :
                         AnyShapeStyle(Theme.Colors.secondaryBackground)
                     )
                     .cornerRadius(Theme.CornerRadius.xl)
@@ -525,7 +525,7 @@ private struct OrderInfoSheet: View {
         HStack(spacing: 14) {
             Image(systemName: icon)
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundColor(Theme.Colors.primaryGradientStart)
+                .foregroundColor(Theme.Colors.primary)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 3) {
                 Text(label).font(.system(size: 11, weight: .bold, design: .rounded))

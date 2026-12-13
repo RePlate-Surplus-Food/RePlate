@@ -93,8 +93,8 @@ struct OnboardingView: View {
         ZStack {
             LinearGradient(
                 colors: [
-                    Theme.Colors.primaryGradientStart.opacity(0.07),
-                    Theme.Colors.primaryGradientEnd.opacity(0.03),
+                    Theme.Colors.primary.opacity(0.07),
+                    Theme.Colors.primary.opacity(0.03),
                     Color(.systemBackground)
                 ],
                 startPoint: .topLeading,
@@ -144,7 +144,7 @@ struct OnboardingView: View {
         HStack(spacing: 8) {
             ForEach(0..<pages.count, id: \.self) { i in
                 Capsule()
-                    .fill(i == currentPage ? Theme.Colors.primaryGradientStart : Color(.systemGray4))
+                    .fill(i == currentPage ? Theme.Colors.primary : Color(.systemGray4))
                     .frame(width: i == currentPage ? 24 : 8, height: 8)
                     .animation(.spring(response: 0.3, dampingFraction: 0.8), value: currentPage)
             }
@@ -172,9 +172,9 @@ struct OnboardingView: View {
             }
             .foregroundColor(.white)
             .frame(maxWidth: .infinity).frame(height: 56)
-            .background(Theme.Colors.primaryGradient)
+            .background(Theme.Colors.primary)
             .clipShape(RoundedRectangle(cornerRadius: 20))
-            .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.35), radius: 12, y: 5)
+            .shadow(color: Theme.Colors.primary.opacity(0.35), radius: 12, y: 5)
         }
         .padding(.horizontal, 24)
     }
@@ -186,14 +186,14 @@ struct OnboardingView: View {
                     .font(.system(size: 17, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity).frame(height: 56)
-                    .background(Theme.Colors.primaryGradient)
+                    .background(Theme.Colors.primary)
                     .clipShape(RoundedRectangle(cornerRadius: 20))
-                    .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.35), radius: 12, y: 5)
+                    .shadow(color: Theme.Colors.primary.opacity(0.35), radius: 12, y: 5)
             }
             Button { hapticFeedback(.light); showSignIn = true } label: {
                 Text("Log In")
                     .font(.system(size: 17, weight: .semibold, design: .rounded))
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
                     .frame(maxWidth: .infinity).frame(height: 56)
                     .background(Color(.systemGray6))
                     .clipShape(RoundedRectangle(cornerRadius: 20))
@@ -207,14 +207,14 @@ struct OnboardingView: View {
         ZStack {
             // Top-left: deep green
             Circle()
-                .fill(Theme.Colors.primaryGradientStart.opacity(0.45))
+                .fill(Theme.Colors.primary.opacity(0.45))
                 .frame(width: 340)
                 .blur(radius: 75)
                 .offset(x: blobPhase ? -100 : -60, y: blobPhase ? -240 : -180)
                 .animation(.easeInOut(duration: 9).repeatForever(autoreverses: true), value: blobPhase)
             // Bottom-right: teal
             Circle()
-                .fill(Theme.Colors.primaryGradientEnd.opacity(0.50))
+                .fill(Theme.Colors.primary.opacity(0.50))
                 .frame(width: 320)
                 .blur(radius: 70)
                 .offset(x: blobPhase ? 150 : 100, y: blobPhase ? 360 : 290)
@@ -270,7 +270,7 @@ private struct OnboardingPageView: View {
                     Text(page.badge)
                         .font(.system(size: 10, weight: .black, design: .rounded))
                 }
-                .foregroundColor(Theme.Colors.primaryGradientStart)
+                .foregroundColor(Theme.Colors.primary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(Theme.Colors.accent)
@@ -343,77 +343,82 @@ struct AuthenticationView: View {
             Color(.systemBackground).ignoresSafeArea()
 
             Circle()
-                .fill(Theme.Colors.primaryGradientStart.opacity(0.12))
+                .fill(Theme.Colors.primary.opacity(0.12))
                 .frame(width: 300, height: 300)
                 .blur(radius: 70)
                 .offset(x: -80, y: -140)
                 .ignoresSafeArea()
 
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Button { dismiss() } label: {
-                        ZStack {
-                            Circle()
-                                .fill(Color(.systemGray6))
-                                .frame(width: 42, height: 42)
-                            Image(systemName: "chevron.left")
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundColor(Theme.Colors.secondaryLabel)
+            VStack(spacing: 0) {
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Button { dismiss() } label: {
+                            ZStack {
+                                Circle()
+                                    .fill(Color(.systemGray6))
+                                    .frame(width: 42, height: 42)
+                                Image(systemName: "chevron.left")
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundColor(Theme.Colors.secondaryLabel)
+                            }
                         }
-                    }
-                    .padding(.top, 16)
-                    .padding(.bottom, 28)
+                        .padding(.top, 16)
+                        .padding(.bottom, 28)
 
-                    Text("Join the Movement")
-                        .font(.system(size: 30, weight: .heavy, design: .rounded))
-                        .foregroundColor(Theme.Colors.label)
+                        Text("Join the Movement")
+                            .font(.system(size: 30, weight: .heavy, design: .rounded))
+                            .foregroundColor(Theme.Colors.label)
 
-                    Text("Choose your role in reducing food waste.")
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundColor(Theme.Colors.secondaryLabel)
-                        .padding(.top, 6)
-                        .padding(.bottom, 36)
-
-                    AccountTypePickerCard(
-                        icon: "fork.knife",
-                        title: "Restaurant",
-                        description: "Post surplus food and track your impact.",
-                        accentColor: Theme.Colors.primaryGradientStart
-                    ) {
-                        hapticFeedback(.medium)
-                        showRestaurantSignUp = true
-                    }
-                    .padding(.bottom, 20)
-
-                    AccountTypePickerCard(
-                        icon: "person.fill",
-                        title: "Customer",
-                        description: "Discover and claim fresh surplus meals.",
-                        accentColor: Theme.Colors.primaryGradientEnd
-                    ) {
-                        hapticFeedback(.medium)
-                        showCustomerSignUp = true
-                    }
-
-                    Text("You can always change this later in settings")
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundColor(Theme.Colors.tertiaryLabel)
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(.top, 36)
-                        .padding(.bottom, 16)
-
-                    Button {
-                        hapticFeedback(.light)
-                        showSignIn = true
-                    } label: {
-                        Text("Already have an account?  \(Text("Log In").foregroundColor(Theme.Colors.primaryGradientStart))")
+                        Text("Choose your role in reducing food waste.")
+                            .font(.system(size: 16, weight: .medium))
                             .foregroundColor(Theme.Colors.secondaryLabel)
-                            .font(.system(size: 15, weight: .semibold))
+                            .padding(.top, 6)
+                            .padding(.bottom, 36)
+
+                        AccountTypePickerCard(
+                            icon: "fork.knife",
+                            title: "Restaurant",
+                            description: "Post surplus food and track your impact.",
+                            accentColor: Theme.Colors.primary
+                        ) {
+                            hapticFeedback(.medium)
+                            showRestaurantSignUp = true
+                        }
+                        .padding(.bottom, 20)
+
+                        AccountTypePickerCard(
+                            icon: "person.fill",
+                            title: "Customer",
+                            description: "Discover and claim fresh surplus meals.",
+                            accentColor: Theme.Colors.primary
+                        ) {
+                            hapticFeedback(.medium)
+                            showCustomerSignUp = true
+                        }
+
+                        Text("You can always change this later in settings")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundColor(Theme.Colors.tertiaryLabel)
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .padding(.top, 36)
+                            .padding(.bottom, 16)
                     }
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.bottom, 40)
+                    .padding(.horizontal, 24)
                 }
-                .padding(.horizontal, 24)
+
+                // Log In button lives outside the ScrollView so it is never
+                // overlapped by a card's extended touch zone.
+                Button {
+                    hapticFeedback(.light)
+                    showSignIn = true
+                } label: {
+                    Text("Already have an account?  \(Text("Log In").foregroundColor(Theme.Colors.primary))")
+                        .foregroundColor(Theme.Colors.secondaryLabel)
+                        .font(.system(size: 15, weight: .semibold))
+                }
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.vertical, 20)
+                .padding(.bottom, 10)
             }
         }
         .sheet(isPresented: $showSignIn)            { SignInView() }
@@ -482,8 +487,9 @@ private struct AccountTypePickerCard: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
-            .liquidGlass(cornerRadius: 28)
+            .background(RoundedRectangle(cornerRadius: 28).fill(Color(.secondarySystemBackground)))
             .shadow(color: Color.black.opacity(0.07), radius: 14, y: 5)
+            .contentShape(RoundedRectangle(cornerRadius: 28))
         }
         .buttonStyle(SpringyButtonStyle())
     }
@@ -523,7 +529,7 @@ struct SignInView: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 40)
             }
-            .background(Color(.systemBackground))
+            .background(Theme.Colors.pageBackground)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -570,7 +576,7 @@ struct SignInView: View {
 
             Button("Forgot Password?") {}
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundColor(Theme.Colors.primaryGradientStart)
+                .foregroundColor(Theme.Colors.primary)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.bottom, 28)
         }
@@ -588,9 +594,9 @@ struct SignInView: View {
                 }
             }
             .frame(maxWidth: .infinity).frame(height: 56)
-            .background(Theme.Colors.primaryGradient)
+            .background(Theme.Colors.primary)
             .clipShape(RoundedRectangle(cornerRadius: 20))
-            .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.30), radius: 12, y: 5)
+            .shadow(color: Theme.Colors.primary.opacity(0.30), radius: 12, y: 5)
         }
         .disabled(isLoading)
     }
@@ -739,8 +745,8 @@ struct SignUpView: View {
     @State private var errorMessage  = ""
     @State private var agreedToTerms = false
     @State private var showLegalPage: LegalPageView.LegalPage? = nil
-    @State private var avatarPhoto: PhotosPickerItem?
     @State private var avatarImage: Image?
+    @State private var showAvatarPicker = false
     @State private var locationGranted = false
 
     var body: some View {
@@ -791,7 +797,7 @@ struct SignUpView: View {
                         } label: {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 6)
-                                    .fill(agreedToTerms ? Theme.Colors.primaryGradientStart : Color(.systemGray6))
+                                    .fill(agreedToTerms ? Theme.Colors.primary : Color(.systemGray6))
                                     .frame(width: 22, height: 22)
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 6)
@@ -806,7 +812,7 @@ struct SignUpView: View {
                         }
                         .buttonStyle(PlainButtonStyle())
 
-                        Text("I have read and agree to the \(Text("Terms of Service").bold().foregroundColor(Theme.Colors.primaryGradientStart)) and \(Text("Privacy Policy").bold().foregroundColor(Theme.Colors.primaryGradientStart))")
+                        Text("I have read and agree to the \(Text("Terms of Service").bold().foregroundColor(Theme.Colors.primary)) and \(Text("Privacy Policy").bold().foregroundColor(Theme.Colors.primary))")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                         .onTapGesture { showLegalPage = .termsOfService }
@@ -829,16 +835,17 @@ struct SignUpView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .frame(height: 56)
-                        .background(agreedToTerms ? Theme.Colors.primaryGradient : LinearGradient(colors: [Color(.systemGray4)], startPoint: .leading, endPoint: .trailing))
+                        .background(agreedToTerms ? Theme.Colors.primary : Color(.systemGray4))
                         .clipShape(RoundedRectangle(cornerRadius: 20))
-                        .shadow(color: Theme.Colors.primaryGradientStart.opacity(agreedToTerms ? 0.30 : 0), radius: 12, y: 5)
+                        .shadow(color: Theme.Colors.primary.opacity(agreedToTerms ? 0.30 : 0), radius: 12, y: 5)
                     }
                     .disabled(isLoading || !agreedToTerms)
                     .padding(.bottom, 40)
+
                 }
                 .padding(.horizontal, 24)
             }
-            .background(Color(.systemBackground))
+            .background(Theme.Colors.pageBackground)
             .navigationTitle("Create Account")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -861,12 +868,22 @@ struct SignUpView: View {
             .sheet(item: $showLegalPage) { page in
                 NavigationView { LegalPageView(page: page) }
             }
+            .sheet(isPresented: $showAvatarPicker) {
+                PHPickerBridge { images in
+                    if let ui = images.first {
+                        avatarImage = Image(uiImage: ui)
+                    }
+                }
+            }
         }
     }
 
     private var customerPhotoUpload: some View {
-        PhotosPicker(selection: $avatarPhoto, matching: .images) {
-            VStack(spacing: 8) {
+        VStack(spacing: 8) {
+            Button {
+                hapticFeedback(.light)
+                showAvatarPicker = true
+            } label: {
                 ZStack {
                     Circle()
                         .fill(Color(.systemGray6))
@@ -889,7 +906,7 @@ struct SignUpView: View {
                     // Camera badge overlay
                     ZStack {
                         Circle()
-                            .fill(Theme.Colors.primaryGradientStart)
+                            .fill(Theme.Colors.primary)
                             .frame(width: 28, height: 28)
                         Image(systemName: "camera.fill")
                             .font(.system(size: 12, weight: .bold))
@@ -897,20 +914,13 @@ struct SignUpView: View {
                     }
                     .offset(x: 32, y: 32)
                 }
-                Text(avatarImage == nil ? "Add Photo" : "Change Photo")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(Theme.Colors.secondaryLabel)
             }
+            .buttonStyle(.plain)
+            Text(avatarImage == nil ? "Add Photo" : "Change Photo")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundColor(Theme.Colors.secondaryLabel)
         }
         .frame(maxWidth: .infinity)
-        .onChange(of: avatarPhoto) { _, item in
-            Task {
-                if let data = try? await item?.loadTransferable(type: Data.self),
-                   let ui = UIImage(data: data) {
-                    avatarImage = Image(uiImage: ui)
-                }
-            }
-        }
     }
 
     private var locationPermissionButton: some View {
@@ -925,19 +935,19 @@ struct SignUpView: View {
                 Text(locationGranted ? "Location Access Enabled" : "Allow Location Access")
                     .font(.system(size: 16, weight: .semibold, design: .rounded))
             }
-            .foregroundColor(locationGranted ? Theme.Colors.primaryGradientStart : Theme.Colors.label)
+            .foregroundColor(locationGranted ? Theme.Colors.primary : Theme.Colors.label)
             .frame(maxWidth: .infinity)
             .frame(height: 52)
             .background(
                 locationGranted
-                    ? Theme.Colors.primaryGradientStart.opacity(0.12)
+                    ? Theme.Colors.primary.opacity(0.12)
                     : Color(.systemGray6)
             )
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .overlay(
                 RoundedRectangle(cornerRadius: 16)
                     .stroke(
-                        locationGranted ? Theme.Colors.primaryGradientStart.opacity(0.4) : Color.clear,
+                        locationGranted ? Theme.Colors.primary.opacity(0.4) : Color.clear,
                         lineWidth: 1.5
                     )
             )
@@ -993,8 +1003,9 @@ struct RestaurantSignUpView: View {
     // Step 1 — Business info
     @State private var restaurantName = ""
     @State private var cuisineType    = ""
-    @State private var logoPhoto: PhotosPickerItem?
     @State private var logoImage: Image?
+    @State private var logoUIImage: UIImage?
+    @State private var showLogoPicker = false
 
     // Step 2 — Location & contact (split address fields)
     @State private var streetLine1     = ""
@@ -1062,7 +1073,7 @@ struct RestaurantSignUpView: View {
                             hapticFeedback(.light)
                             showSignIn = true
                         } label: {
-                            Text("Already have an account?  \(Text("Sign In").foregroundColor(Theme.Colors.primaryGradientStart).bold())")
+                            Text("Already have an account?  \(Text("Sign In").foregroundColor(Theme.Colors.primary).bold())")
                                 .font(.system(size: 14, weight: .medium, design: .rounded))
                                 .foregroundColor(Theme.Colors.secondaryLabel)
                         }
@@ -1074,7 +1085,7 @@ struct RestaurantSignUpView: View {
                     }
                 }
             }
-            .background(Color(.systemBackground))
+            .background(Theme.Colors.pageBackground)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -1100,11 +1111,13 @@ struct RestaurantSignUpView: View {
             .sheet(isPresented: $showSignIn) {
                 SignInView().environmentObject(appState)
             }
-        }
-        .onChange(of: logoPhoto) { _, item in
-            Task {
-                if let data = try? await item?.loadTransferable(type: Data.self),
-                   let ui = UIImage(data: data) { logoImage = Image(uiImage: ui) }
+            .sheet(isPresented: $showLogoPicker) {
+                PHPickerBridge { images in
+                    if let ui = images.first {
+                        logoUIImage = ui
+                        logoImage = Image(uiImage: ui)
+                    }
+                }
             }
         }
     }
@@ -1116,7 +1129,7 @@ struct RestaurantSignUpView: View {
                 ForEach(1...3, id: \.self) { s in
                     Capsule()
                         .fill(s <= step
-                              ? Theme.Colors.primaryGradientStart
+                              ? Theme.Colors.primary
                               : Color(.systemGray5))
                         .frame(height: 5)
                         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: step)
@@ -1145,43 +1158,53 @@ struct RestaurantSignUpView: View {
 
     // MARK: Step 1 — Business Info
     private var step1BusinessInfo: some View {
-        VStack(alignment: .leading, spacing: 28) {
+        VStack(alignment: .leading, spacing: 0) {
             stepHeading(title: "Tell us about your restaurant",
                         subtitle: "This appears on your public profile.")
 
-            // Logo upload zone — PhotosPicker
-            PhotosPicker(selection: $logoPhoto, matching: .images) {
-                ZStack {
+            Spacer().frame(height: 28)
+
+            ZStack {
+                // Visual layer — no SwiftUI interaction
+                Group {
                     RoundedRectangle(cornerRadius: 24)
-                        .fill(Theme.Colors.primaryGradientStart.opacity(0.05))
-                        .frame(height: 120)
+                        .fill(Theme.Colors.primary.opacity(0.05))
                     RoundedRectangle(cornerRadius: 24)
-                        .strokeBorder(Theme.Colors.primaryGradientStart.opacity(0.25),
+                        .strokeBorder(Theme.Colors.primary.opacity(0.25),
                                       style: StrokeStyle(lineWidth: 2, dash: [10, 6]))
-                        .frame(height: 120)
                     if let logoImage {
                         logoImage.resizable().scaledToFill()
-                            .frame(height: 120).clipShape(RoundedRectangle(cornerRadius: 24))
+                            .clipShape(RoundedRectangle(cornerRadius: 24))
                     } else {
                         VStack(spacing: 10) {
                             Image(systemName: "photo.badge.plus.fill")
                                 .font(.system(size: 32, weight: .medium))
-                                .foregroundStyle(Theme.Colors.primaryGradient)
+                                .foregroundStyle(Theme.Colors.primary)
                             Text("Tap to Upload Logo")
                                 .font(.system(size: 14, weight: .bold, design: .rounded))
                                 .foregroundColor(Theme.Colors.secondaryLabel)
                         }
                     }
                 }
-                .contentShape(RoundedRectangle(cornerRadius: 24))
-                .frame(height: 120)
+                .allowsHitTesting(false)
+
+                // UIKit-backed tap zone — hitTest nil outside height beats iOS 26 routing
+                LogoTapZone(height: 120) {
+                    hapticFeedback(.light)
+                    showLogoPicker = true
+                }
             }
+            .frame(height: 120)
+
+            Spacer().frame(height: 28)
 
             AuthLabeledField(
                 label: "Restaurant Name",
                 placeholder: "e.g., Bella's Italian Kitchen",
                 text: $restaurantName
             )
+
+            Spacer().frame(height: 28)
 
             // Cuisine type chips
             VStack(alignment: .leading, spacing: 10) {
@@ -1209,9 +1232,8 @@ struct RestaurantSignUpView: View {
                                 .frame(maxWidth: .infinity)
                                 .background(
                                     cuisineType == type
-                                        ? Theme.Colors.primaryGradient
-                                        : LinearGradient(colors: [Color(.systemGray6)],
-                                                         startPoint: .leading, endPoint: .trailing)
+                                        ? Theme.Colors.primary
+                                        : Color(.systemGray6)
                                 )
                                 .clipShape(RoundedRectangle(cornerRadius: 14))
                         }
@@ -1219,6 +1241,8 @@ struct RestaurantSignUpView: View {
                     }
                 }
             }
+
+            Spacer().frame(height: 28)
 
             nextOnlyButton(label: "Next: Location & Contact") {
                 guard !restaurantName.isEmpty else {
@@ -1336,11 +1360,11 @@ struct RestaurantSignUpView: View {
                 HStack(spacing: 14) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 12)
-                            .fill(locationGranted ? Color(hex:"118b50").opacity(0.12) : Theme.Colors.primaryGradientStart.opacity(0.12))
+                            .fill(locationGranted ? Color(hex:"118b50").opacity(0.12) : Theme.Colors.primary.opacity(0.12))
                             .frame(width: 40, height: 40)
                         Image(systemName: locationGranted ? "location.fill" : "location")
                             .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(locationGranted ? Color(hex:"118b50") : Theme.Colors.primaryGradientStart)
+                            .foregroundColor(locationGranted ? Color(hex:"118b50") : Theme.Colors.primary)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(locationGranted ? "Location Granted" : "Use Current Location")
@@ -1415,11 +1439,11 @@ struct RestaurantSignUpView: View {
                 HStack(spacing: 14) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 12)
-                            .fill(Theme.Colors.primaryGradientStart.opacity(0.12))
+                            .fill(Theme.Colors.primary.opacity(0.12))
                             .frame(width: 40, height: 40)
                         Image(systemName: "checkmark.seal.fill")
                             .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(Theme.Colors.primaryGradientStart)
+                            .foregroundColor(Theme.Colors.primary)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Verify Your Business")
@@ -1447,7 +1471,7 @@ struct RestaurantSignUpView: View {
                 } label: {
                     ZStack {
                         RoundedRectangle(cornerRadius: 6)
-                            .fill(agreedToTerms ? Theme.Colors.primaryGradientStart : Color(.systemGray6))
+                            .fill(agreedToTerms ? Theme.Colors.primary : Color(.systemGray6))
                             .frame(width: 22, height: 22)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 6)
@@ -1462,7 +1486,7 @@ struct RestaurantSignUpView: View {
                 }
                 .buttonStyle(PlainButtonStyle())
 
-                Text("I have read and agree to the \(Text("Terms of Service").bold().foregroundColor(Theme.Colors.primaryGradientStart)) and \(Text("Privacy Policy").bold().foregroundColor(Theme.Colors.primaryGradientStart))")
+                Text("I have read and agree to the \(Text("Terms of Service").bold().foregroundColor(Theme.Colors.primary)) and \(Text("Privacy Policy").bold().foregroundColor(Theme.Colors.primary))")
                     .font(.system(size: 13, weight: .medium))
                     .foregroundColor(Theme.Colors.secondaryLabel)
                 .onTapGesture { showLegalPage = .termsOfService }
@@ -1491,9 +1515,9 @@ struct RestaurantSignUpView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .frame(height: 56)
-                    .background(agreedToTerms ? Theme.Colors.primaryGradient : LinearGradient(colors: [Color(.systemGray4)], startPoint: .leading, endPoint: .trailing))
+                    .background(agreedToTerms ? Theme.Colors.primary : Color(.systemGray4))
                     .clipShape(RoundedRectangle(cornerRadius: 20))
-                    .shadow(color: Theme.Colors.primaryGradientStart.opacity(agreedToTerms ? 0.3 : 0), radius: 10, y: 5)
+                    .shadow(color: Theme.Colors.primary.opacity(agreedToTerms ? 0.3 : 0), radius: 10, y: 5)
                 }
                 .disabled(isLoading || !agreedToTerms)
                 .buttonStyle(PlainButtonStyle())
@@ -1535,9 +1559,9 @@ struct RestaurantSignUpView: View {
             .foregroundColor(.white)
             .frame(maxWidth: .infinity)
             .frame(height: 56)
-            .background(Theme.Colors.primaryGradient)
+            .background(Theme.Colors.primary)
             .clipShape(RoundedRectangle(cornerRadius: 20))
-            .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.3), radius: 10, y: 5)
+            .shadow(color: Theme.Colors.primary.opacity(0.3), radius: 10, y: 5)
         }
         .buttonStyle(PlainButtonStyle())
     }
@@ -1553,9 +1577,9 @@ struct RestaurantSignUpView: View {
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
-                .background(Theme.Colors.primaryGradient)
+                .background(Theme.Colors.primary)
                 .clipShape(RoundedRectangle(cornerRadius: 20))
-                .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.3), radius: 10, y: 5)
+                .shadow(color: Theme.Colors.primary.opacity(0.3), radius: 10, y: 5)
             }
             .buttonStyle(PlainButtonStyle())
         }
@@ -1655,8 +1679,7 @@ struct RestaurantSignUpView: View {
                 try? await supabase.from("restaurants").insert(payload).execute()
 
                 // Upload logo and store URL
-                if let logoData = try? await logoPhoto?.loadTransferable(type: Data.self),
-                   let ui = UIImage(data: logoData),
+                if let ui = logoUIImage,
                    let jpegData = ui.jpegData(compressionQuality: 0.8) {
                     let logoPath = "\(userId)/logo.jpg"
                     try? await supabase.storage.from("restaurant-images")
@@ -1714,7 +1737,7 @@ struct AuthLabeledField: View {
                     .stroke(
                         text.isEmpty
                             ? Color.clear
-                            : Theme.Colors.primaryGradientStart.opacity(0.4),
+                            : Theme.Colors.primary.opacity(0.4),
                         lineWidth: 1.5
                     )
             )
@@ -1733,7 +1756,7 @@ struct AccountTypeButton: View {
             VStack(spacing: Theme.Spacing.md) {
                 Image(systemName: type.icon)
                     .font(.system(size: 40))
-                    .foregroundColor(isSelected ? .white : Theme.Colors.primaryGradientStart)
+                    .foregroundColor(isSelected ? .white : Theme.Colors.primary)
                 Text(type.displayName)
                     .font(Theme.Typography.headline)
                     .foregroundColor(isSelected ? .white : Theme.Colors.label)
@@ -1742,18 +1765,14 @@ struct AccountTypeButton: View {
             .frame(height: 140)
             .background(
                 isSelected
-                    ? Theme.Colors.primaryGradient
-                    : LinearGradient(
-                        colors: [Theme.Colors.secondaryBackground],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
+                    ? Theme.Colors.primary
+                    : Theme.Colors.secondaryBackground
             )
             .cornerRadius(Theme.CornerRadius.xxl)
             .overlay(
                 RoundedRectangle(cornerRadius: Theme.CornerRadius.xxl)
                     .stroke(
-                        isSelected ? Color.clear : Theme.Colors.primaryGradientStart.opacity(0.3),
+                        isSelected ? Color.clear : Theme.Colors.primary.opacity(0.3),
                         lineWidth: 2
                     )
             )
@@ -1821,7 +1840,7 @@ struct CheckboxToggleStyle: ToggleStyle {
             Image(systemName: configuration.isOn ? "checkmark.square.fill" : "square")
                 .foregroundColor(
                     configuration.isOn
-                        ? Theme.Colors.primaryGradientStart
+                        ? Theme.Colors.primary
                         : Theme.Colors.secondaryLabel
                 )
                 .onTapGesture {

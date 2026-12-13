@@ -11,65 +11,28 @@ struct Theme {
     
     // MARK: - Colors
     struct Colors {
-        // Primary Brand Colors - Enhanced Green Palette
-        static let primaryGradientStart = Color(hex: "118b50")
-        static let primaryGradientEnd = Color(hex: "5db996")
-        static let primaryDark = Color(hex: "0d6b3d")
-        static let primaryLight = Color(hex: "7dcaa8")
-        static let accent = Color(hex: "caf8a5")
-        static let accentDark = Color(hex: "a8d687")
-        
-        // Premium Gradients
-        static let primaryGradient = LinearGradient(
-            colors: [primaryGradientStart, primaryGradientEnd],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-        
-        static let primaryGradientVertical = LinearGradient(
-            colors: [primaryGradientStart, primaryGradientEnd],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        
-        static let heroGradient = LinearGradient(
-            colors: [
-                primaryGradientStart,
-                primaryGradientEnd,
-                accent.opacity(0.3)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-        
-        static let subtleGradient = LinearGradient(
-            colors: [
-                accent.opacity(0.15),
-                primaryLight.opacity(0.08)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-        
-        static let glassGradient = LinearGradient(
-            colors: [
-                Color.white.opacity(0.25),
-                Color.white.opacity(0.1)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-        
-        // Page background: subtle green-to-white diagonal used on every screen
-        static let pageBackground = LinearGradient(
-            colors: [
-                primaryGradientStart.opacity(0.10),
-                primaryGradientEnd.opacity(0.04),
-                Color(.systemBackground)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
+        // Primary Brand Colors - Olive + Mauve Palette
+        static let primary = Color(hex: "516020")           // Olive
+        static let accentMauve = Color(hex: "9C5A72")       // Mauve
+        // Backward-compat aliases
+        static let primaryGradientStart = Color(hex: "516020")
+        static let primaryGradientEnd   = Color(hex: "516020")
+        static let primaryDark  = Color(hex: "3a4415")
+        static let primaryLight = Color(hex: "7a8f30")
+        static let accent     = Color(hex: "9C5A72")
+        static let accentDark = Color(hex: "7a4559")
+
+        // Cream backgrounds (light: #F5F0E6 / dark: #17150D warm)
+        static let pageBackground = Color(UIColor { t in
+            t.userInterfaceStyle == .dark
+                ? UIColor(red: 0.090, green: 0.082, blue: 0.051, alpha: 1)
+                : UIColor(red: 0.961, green: 0.941, blue: 0.902, alpha: 1)
+        })
+        static let creamCard = Color(UIColor { t in
+            t.userInterfaceStyle == .dark
+                ? UIColor(red: 0.129, green: 0.118, blue: 0.078, alpha: 1)
+                : UIColor(red: 1.000, green: 0.992, blue: 0.965, alpha: 1)
+        })
 
         // Surface Colors - Enhanced Hierarchy
         static let background = Color(.systemBackground)
@@ -98,7 +61,7 @@ struct Theme {
         static let infoLight = Color(hex: "007AFF").opacity(0.15)
         
         // Impact Colors (for environmental metrics)
-        static let impactGreen = Color(hex: "118b50")
+        static let impactGreen = Color(hex: "516020")
         static let impactGold = Color(hex: "FFD700")
         static let impactBlue = Color(hex: "5DB9E0")
         
@@ -110,7 +73,7 @@ struct Theme {
         // Dividers & Borders
         static let divider = Color(.separator)
         static let border = Color(.separator).opacity(0.5)
-        static let focusBorder = primaryGradientStart
+        static let focusBorder = primary
     }
     
     // MARK: - Typography - Premium Hierarchy

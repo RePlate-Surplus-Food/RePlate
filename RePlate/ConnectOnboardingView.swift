@@ -96,7 +96,7 @@ struct ConnectOnboardingView: View {
         VStack(spacing: 16) {
             ZStack {
                 Circle()
-                    .fill(Theme.Colors.primaryGradient)
+                    .fill(Theme.Colors.primary)
                     .frame(width: 72, height: 72)
                 Image(systemName: "creditcard.and.123")
                     .font(.system(size: 30))
@@ -252,7 +252,7 @@ struct ConnectOnboardingView: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: icon)
                 .font(.subheadline)
-                .foregroundColor(Theme.Colors.primaryGradientStart)
+                .foregroundColor(Theme.Colors.primary)
                 .frame(width: 20)
             Text(text)
                 .font(.caption)
@@ -503,7 +503,7 @@ private struct GreenButton: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
-            .background(isLoading ? Color.gray : Theme.Colors.primaryGradientStart)
+            .background(isLoading ? Color.gray : Theme.Colors.primary)
             .foregroundColor(.white)
             .cornerRadius(14)
         }

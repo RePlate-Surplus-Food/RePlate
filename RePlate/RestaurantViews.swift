@@ -150,7 +150,7 @@ struct RestaurantDashboardView: View {
                             Circle()
                                 .fill(Color.red.opacity(0.9))
                                 .frame(width: 12, height: 12)
-                                .overlay(Circle().stroke(Theme.Colors.primaryGradientStart, lineWidth: 2))
+                                .overlay(Circle().stroke(Theme.Colors.primary, lineWidth: 2))
                                 .offset(x: 2, y: -2)
                         }
                     }
@@ -193,7 +193,7 @@ struct RestaurantDashboardView: View {
             .padding(.bottom, 52)
         }
         .padding(.horizontal, 20)
-        .background(Theme.Colors.primaryGradient)
+        .background(Theme.Colors.primary)
         .clipShape(
             UnevenRoundedRectangle(
                 bottomLeadingRadius: 40,
@@ -242,7 +242,7 @@ struct RestaurantDashboardView: View {
             VStack(spacing: 10) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 14)
-                        .fill(Theme.Colors.primaryGradient)
+                        .fill(Theme.Colors.primary)
                         .frame(width: 44, height: 44)
                     Image(systemName: "plus")
                         .font(.system(size: 18, weight: .bold))
@@ -250,7 +250,7 @@ struct RestaurantDashboardView: View {
                 }
                 Text("Post Surplus")
                     .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 18)
@@ -271,15 +271,15 @@ struct RestaurantDashboardView: View {
             VStack(spacing: 10) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 14)
-                        .fill(Theme.Colors.primaryGradientStart.opacity(0.12))
+                        .fill(Theme.Colors.primary.opacity(0.12))
                         .frame(width: 44, height: 44)
                     Image(systemName: "doc.viewfinder")
                         .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                 }
                 Text("Scan Menu")
                     .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 18)
@@ -322,9 +322,9 @@ struct RestaurantDashboardView: View {
                     .foregroundColor(.white.opacity(0.7))
             }
             .padding(16)
-            .background(Theme.Colors.primaryGradient)
+            .background(Theme.Colors.primary)
             .clipShape(RoundedRectangle(cornerRadius: 18))
-            .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.28), radius: 10, y: 4)
+            .shadow(color: Theme.Colors.primary.opacity(0.28), radius: 10, y: 4)
         }
         .buttonStyle(PlainButtonStyle())
     }
@@ -340,10 +340,10 @@ struct RestaurantDashboardView: View {
                 if !viewModel.pendingOrders.isEmpty {
                     Text("\(viewModel.pendingOrders.count) New")
                         .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .background(Theme.Colors.primaryGradientStart.opacity(0.12))
+                        .background(Theme.Colors.primary.opacity(0.12))
                         .clipShape(Capsule())
                 }
             }
@@ -358,7 +358,7 @@ struct RestaurantDashboardView: View {
                 HStack(spacing: 14) {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 30))
-                        .foregroundStyle(Theme.Colors.primaryGradient)
+                        .foregroundStyle(Theme.Colors.primary)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("All Caught Up!")
                             .font(.system(size: 15, weight: .bold, design: .rounded))
@@ -403,7 +403,7 @@ struct RestaurantDashboardView: View {
                     appState.selectedTab = .orders
                 }
                 .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundColor(Theme.Colors.primaryGradientStart)
+                .foregroundColor(Theme.Colors.primary)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 16)
@@ -495,11 +495,11 @@ private struct FigmaOrderCard: View {
                 // Customer avatar (pickup code initial as proxy)
                 ZStack {
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(Theme.Colors.primaryGradientStart.opacity(0.12))
+                        .fill(Theme.Colors.primary.opacity(0.12))
                         .frame(width: 48, height: 48)
                     Text(String(order.pickupCode.prefix(1)).uppercased())
                         .font(.system(size: 18, weight: .bold, design: .rounded))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
@@ -519,7 +519,7 @@ private struct FigmaOrderCard: View {
                 VStack(alignment: .trailing, spacing: 4) {
                     Text("$\(String(format: "%.2f", order.totalAmount))")
                         .font(.system(size: 17, weight: .bold, design: .rounded))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                     HStack(spacing: 3) {
                         Image(systemName: "clock")
                             .font(.system(size: 10))
@@ -562,8 +562,8 @@ private struct FigmaOrderCard: View {
                         .padding(.vertical, 14)
                         .background(
                             isConfirmed
-                                ? LinearGradient(colors: [Color(.systemGray4)], startPoint: .leading, endPoint: .trailing)
-                                : Theme.Colors.primaryGradient
+                                ? Color(.systemGray4)
+                                : Theme.Colors.primary
                         )
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                 }
@@ -591,7 +591,7 @@ private struct FigmaActiveListingCard: View {
 
             // Image / gradient hero
             ZStack(alignment: .top) {
-                Theme.Colors.primaryGradient
+                Theme.Colors.primary
                     .overlay(
                         Image(systemName: listing.category.icon)
                             .font(.system(size: 52, weight: .medium))
@@ -607,7 +607,7 @@ private struct FigmaActiveListingCard: View {
                         .foregroundColor(.white)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
-                        .background(Theme.Colors.primaryGradientStart)
+                        .background(Theme.Colors.primary)
                         .clipShape(Capsule())
                         .shadow(color: Color.black.opacity(0.07), radius: 4, y: 2)
 
@@ -649,7 +649,7 @@ private struct FigmaActiveListingCard: View {
                     VStack(alignment: .trailing, spacing: 2) {
                         Text("$\(String(format: "%.2f", listing.discountedPrice))")
                             .font(.system(size: 22, weight: .heavy, design: .rounded))
-                            .foregroundColor(Theme.Colors.primaryGradientStart)
+                            .foregroundColor(Theme.Colors.primary)
                         Text("$\(String(format: "%.2f", listing.originalPrice))")
                             .font(.system(size: 13, weight: .medium, design: .rounded))
                             .foregroundColor(Theme.Colors.secondaryLabel)
@@ -662,7 +662,7 @@ private struct FigmaActiveListingCard: View {
                 HStack(spacing: 8) {
                     Image(systemName: "clock")
                         .font(.system(size: 14))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                     Text("Pickup: \(listing.pickupStartTime.formatted(date: .omitted, time: .shortened)) – \(listing.pickupEndTime.formatted(date: .omitted, time: .shortened))")
                         .font(.system(size: 13, weight: .medium, design: .rounded))
                         .foregroundColor(.secondary)
@@ -698,7 +698,7 @@ private struct FigmaActiveListingCard: View {
                             .foregroundColor(.red)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
-                            .background(Color(.systemBackground))
+                            .background(Theme.Colors.pageBackground)
                             .clipShape(RoundedRectangle(cornerRadius: 16))
                             .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.red.opacity(0.3), lineWidth: 1.5))
                     }
@@ -712,7 +712,7 @@ private struct FigmaActiveListingCard: View {
             }
             .padding(20)
         }
-        .background(Color(.systemBackground))
+        .background(Theme.Colors.pageBackground)
         .clipShape(RoundedRectangle(cornerRadius: 32))
         .shadow(color: Color.black.opacity(0.07), radius: 16, y: 5)
     }
@@ -817,7 +817,7 @@ struct RestaurantListingCard: View {
                 } else {
                     Text("$\(String(format: "%.2f", listing.discountedPrice))")
                         .font(Theme.Typography.headline)
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                 }
             }
             
@@ -898,7 +898,7 @@ struct RestaurantOrderCard: View {
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
-                        .background(Theme.Colors.primaryGradient)
+                        .background(Theme.Colors.primary)
                         .cornerRadius(Theme.CornerRadius.md)
                 }
                 
@@ -907,7 +907,7 @@ struct RestaurantOrderCard: View {
                 } label: {
                     Image(systemName: "message.fill")
                         .font(.title3)
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                         .frame(width: 44, height: 44)
                         .background(Theme.Colors.secondaryBackground)
                         .cornerRadius(Theme.CornerRadius.md)
@@ -924,7 +924,7 @@ struct RestaurantOrderCard: View {
 struct PostListingView: View {
     @Environment(\.dismiss) var dismiss
     @StateObject private var viewModel = PostListingViewModel()
-    @State private var selectedPhotos: [PhotosPickerItem] = []
+    @State private var showPhotosPicker = false
     @State private var currentStep = 0
     
     let steps = ["Photos", "Details", "Pricing", "Pickup", "Review"]
@@ -988,7 +988,7 @@ struct PostListingView: View {
             HStack(spacing: 4) {
                 ForEach(0..<steps.count, id: \.self) { index in
                     Capsule()
-                        .fill(index <= currentStep ? Theme.Colors.primaryGradient : LinearGradient(colors: [Theme.Colors.tertiaryBackground], startPoint: .leading, endPoint: .trailing))
+                        .fill(index <= currentStep ? Theme.Colors.primary : Theme.Colors.tertiaryBackground)
                         .frame(height: 4)
                 }
             }
@@ -1014,21 +1014,24 @@ struct PostListingView: View {
                     .foregroundColor(Theme.Colors.secondaryLabel)
                     .multilineTextAlignment(.center)
                 
-                PhotosPicker(selection: $selectedPhotos, maxSelectionCount: 5, matching: .images) {
+                Button {
+                    showPhotosPicker = true
+                } label: {
                     VStack(spacing: Theme.Spacing.md) {
                         Image(systemName: "photo.on.rectangle.angled")
                             .font(.system(size: 60))
-                            .foregroundStyle(Theme.Colors.primaryGradient)
-                        
+                            .foregroundStyle(Theme.Colors.primary)
+
                         Text("Tap to select photos")
                             .font(Theme.Typography.headline)
-                            .foregroundColor(Theme.Colors.primaryGradientStart)
+                            .foregroundColor(Theme.Colors.primary)
                     }
                     .frame(maxWidth: .infinity)
                     .frame(height: 200)
                     .background(Theme.Colors.secondaryBackground)
                     .cornerRadius(Theme.CornerRadius.xl)
                 }
+                .buttonStyle(.plain)
                 
                 if !viewModel.selectedImages.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -1046,15 +1049,9 @@ struct PostListingView: View {
             }
             .padding(Theme.Spacing.lg)
         }
-        .onChange(of: selectedPhotos) { _, newPhotos in
-            Task {
-                viewModel.selectedImages = []
-                for photo in newPhotos {
-                    if let data = try? await photo.loadTransferable(type: Data.self),
-                       let image = UIImage(data: data) {
-                        viewModel.selectedImages.append(image)
-                    }
-                }
+        .sheet(isPresented: $showPhotosPicker) {
+            PHPickerBridge(selectionLimit: 5) { images in
+                viewModel.selectedImages = images
             }
         }
     }
@@ -1101,7 +1098,7 @@ struct PostListingView: View {
                                     .foregroundColor(viewModel.category == category ? .white : Theme.Colors.label)
                                     .padding(.horizontal, Theme.Spacing.md)
                                     .padding(.vertical, Theme.Spacing.sm)
-                                    .background(viewModel.category == category ? Theme.Colors.primaryGradient : LinearGradient(colors: [Theme.Colors.secondaryBackground], startPoint: .leading, endPoint: .trailing))
+                                    .background(viewModel.category == category ? Theme.Colors.primary : Theme.Colors.secondaryBackground)
                                     .cornerRadius(Theme.CornerRadius.xl)
                                 }
                             }
@@ -1156,7 +1153,7 @@ struct PostListingView: View {
                             Text("Suggest Price (50% off)")
                         }
                         .font(Theme.Typography.subheadline)
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                         .frame(maxWidth: .infinity)
                         .padding(Theme.Spacing.md)
                         .background(Theme.Colors.accent.opacity(0.2))
@@ -1213,7 +1210,7 @@ struct PostListingView: View {
                             .foregroundColor(viewModel.selectedDietaryInfo.contains(info) ? .white : Theme.Colors.label)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, Theme.Spacing.sm)
-                            .background(viewModel.selectedDietaryInfo.contains(info) ? Theme.Colors.primaryGradient : LinearGradient(colors: [Theme.Colors.secondaryBackground], startPoint: .leading, endPoint: .trailing))
+                            .background(viewModel.selectedDietaryInfo.contains(info) ? Theme.Colors.primary : Theme.Colors.secondaryBackground)
                             .cornerRadius(Theme.CornerRadius.md)
                         }
                     }
@@ -1433,7 +1430,7 @@ struct PremiumRestaurantListingCard: View {
                     } else {
                         Text("$\(String(format: "%.2f", listing.discountedPrice))")
                             .font(Theme.Typography.headlineMedium)
-                            .foregroundStyle(Theme.Colors.primaryGradient)
+                            .foregroundStyle(Theme.Colors.primary)
                     }
                     
                     Spacer()
@@ -1524,7 +1521,7 @@ struct PremiumRestaurantOrderCard: View {
                 } label: {
                     Image(systemName: "message.fill")
                         .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                         .frame(width: 56, height: 56)
                         .background(Theme.Colors.secondaryBackground)
                         .cornerRadius(Theme.CornerRadius.base)
@@ -1551,12 +1548,12 @@ struct PremiumEmptyState: View {
         VStack(spacing: Theme.Spacing.lg) {
             ZStack {
                 Circle()
-                    .fill(Theme.Colors.primaryGradientStart.opacity(0.1))
+                    .fill(Theme.Colors.primary.opacity(0.1))
                     .frame(width: 100, height: 100)
                 
                 Image(systemName: icon)
                     .font(.system(size: 40))
-                    .foregroundStyle(Theme.Colors.primaryGradient)
+                    .foregroundStyle(Theme.Colors.primary)
             }
             
             VStack(spacing: Theme.Spacing.sm) {
@@ -1748,11 +1745,11 @@ private struct PendingOrderCard: View {
             HStack(alignment: .top, spacing: 14) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(Theme.Colors.primaryGradientStart.opacity(0.12))
+                        .fill(Theme.Colors.primary.opacity(0.12))
                         .frame(width: 48, height: 48)
                     Text(String(order.pickupCode.prefix(1)).uppercased())
                         .font(.system(size: 18, weight: .bold, design: .rounded))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(order.customer?.name ?? "Customer")
@@ -1769,7 +1766,7 @@ private struct PendingOrderCard: View {
                 VStack(alignment: .trailing, spacing: 4) {
                     Text("$\(String(format: "%.2f", order.totalAmount))")
                         .font(.system(size: 17, weight: .bold, design: .rounded))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                     Text("Qty: \(order.quantity)")
                         .font(.system(size: 11, weight: .semibold, design: .rounded))
                         .foregroundColor(Theme.Colors.secondaryLabel)
@@ -1801,7 +1798,7 @@ private struct PendingOrderCard: View {
                     .tracking(1.0)
                 TextField("e.g. ABC123", text: $enteredCode)
                     .font(.system(size: 20, weight: .bold, design: .monospaced))
-                    .foregroundColor(codeMatches ? Theme.Colors.primaryGradientStart : Theme.Colors.label)
+                    .foregroundColor(codeMatches ? Theme.Colors.primary : Theme.Colors.label)
                     .multilineTextAlignment(.center)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
@@ -1810,11 +1807,11 @@ private struct PendingOrderCard: View {
                         enteredCode = String(v.prefix(6)).uppercased()
                     }
                     .padding(12)
-                    .background(codeMatches ? Theme.Colors.primaryGradientStart.opacity(0.08) : Color(.systemGray6))
+                    .background(codeMatches ? Theme.Colors.primary.opacity(0.08) : Color(.systemGray6))
                     .clipShape(RoundedRectangle(cornerRadius: 14))
                     .overlay(
                         RoundedRectangle(cornerRadius: 14)
-                            .stroke(codeMatches ? Theme.Colors.primaryGradientStart.opacity(0.5) : Color.clear, lineWidth: 1.5)
+                            .stroke(codeMatches ? Theme.Colors.primary.opacity(0.5) : Color.clear, lineWidth: 1.5)
                     )
             }
             .padding(.bottom, 14)
@@ -1832,9 +1829,9 @@ private struct PendingOrderCard: View {
                 Button { hapticFeedback(.light); messageOrder = order } label: {
                     Image(systemName: "bubble.left")
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                         .frame(width: 46, height: 42)
-                        .background(Theme.Colors.primaryGradientStart.opacity(0.1))
+                        .background(Theme.Colors.primary.opacity(0.1))
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
 
@@ -1848,14 +1845,14 @@ private struct PendingOrderCard: View {
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
-                        .background(codeMatches ? Theme.Colors.primaryGradient : LinearGradient(colors: [Color(.systemGray4)], startPoint: .leading, endPoint: .trailing))
+                        .background(codeMatches ? Theme.Colors.primary : Color(.systemGray4))
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
                 .disabled(!codeMatches)
             }
         }
         .padding(18)
-        .background(Color(.systemBackground))
+        .background(Theme.Colors.pageBackground)
         .clipShape(RoundedRectangle(cornerRadius: 26))
         .shadow(color: Color.black.opacity(0.07), radius: 12, y: 4)
     }
@@ -1900,9 +1897,9 @@ struct RestaurantOrdersView: View {
                 }
                 .padding(.horizontal, 24)
                 .padding(.vertical, 14)
-                .background(Theme.Colors.primaryGradient)
+                .background(Theme.Colors.primary)
                 .clipShape(Capsule())
-                .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.35), radius: 12, y: 4)
+                .shadow(color: Theme.Colors.primary.opacity(0.35), radius: 12, y: 4)
                 .padding(.top, 60)
                 .transition(.move(edge: .top).combined(with: .opacity))
                 .animation(.spring(response: 0.4, dampingFraction: 0.8), value: viewModel.showPickupConfirmed)
@@ -1927,7 +1924,7 @@ struct RestaurantOrdersView: View {
                 if !viewModel.pendingOrders.isEmpty {
                     Text("\(viewModel.pendingOrders.count)")
                         .font(.system(size: 15, weight: .black, design: .rounded))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                         .frame(width: 44, height: 44)
                         .background(.white)
                         .clipShape(Circle())
@@ -1947,7 +1944,7 @@ struct RestaurantOrdersView: View {
                     } label: {
                         Text(tab)
                             .font(.system(size: 13, weight: .bold, design: .rounded))
-                            .foregroundColor(selectedTab == idx ? Theme.Colors.primaryGradientStart : .white.opacity(0.7))
+                            .foregroundColor(selectedTab == idx ? Theme.Colors.primary : .white.opacity(0.7))
                             .padding(.horizontal, 14)
                             .padding(.vertical, 9)
                             .background(selectedTab == idx ? Color.white : Color.clear)
@@ -1961,7 +1958,7 @@ struct RestaurantOrdersView: View {
             .padding(.bottom, 44)
         }
         .padding(.horizontal, 20)
-        .background(Theme.Colors.primaryGradient)
+        .background(Theme.Colors.primary)
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40))
     }
 
@@ -2041,7 +2038,7 @@ struct RestaurantOrdersView: View {
             VStack(alignment: .trailing, spacing: 8) {
                 Text("$\(String(format: "%.2f", order.totalAmount))")
                     .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
                 Button("Details") { hapticFeedback(.light); selectedOrder = order }
                     .font(.system(size: 11, weight: .bold, design: .rounded))
                     .foregroundColor(Theme.Colors.secondaryLabel)
@@ -2052,7 +2049,7 @@ struct RestaurantOrdersView: View {
             }
         }
         .padding(16)
-        .background(Color(.systemBackground))
+        .background(Theme.Colors.pageBackground)
         .clipShape(RoundedRectangle(cornerRadius: 22))
         .shadow(color: Color.black.opacity(0.06), radius: 10, y: 3)
     }
@@ -2113,12 +2110,12 @@ struct RestaurantOrdersView: View {
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(Theme.Colors.primaryGradient)
+                .background(Theme.Colors.primary)
                 .clipShape(RoundedRectangle(cornerRadius: 16))
             }
         }
         .padding(16)
-        .background(Color(.systemBackground))
+        .background(Theme.Colors.pageBackground)
         .clipShape(RoundedRectangle(cornerRadius: 22))
         .shadow(color: Color.black.opacity(0.06), radius: 10, y: 3)
     }
@@ -2128,11 +2125,11 @@ struct RestaurantOrdersView: View {
         VStack(spacing: 16) {
             ZStack {
                 Circle()
-                    .fill(Theme.Colors.primaryGradientStart.opacity(0.08))
+                    .fill(Theme.Colors.primary.opacity(0.08))
                     .frame(width: 80, height: 80)
                 Image(systemName: icon)
                     .font(.system(size: 32))
-                    .foregroundStyle(Theme.Colors.primaryGradient)
+                    .foregroundStyle(Theme.Colors.primary)
             }
             VStack(spacing: 6) {
                 Text(title)
@@ -2246,7 +2243,7 @@ struct RestaurantProfileView: View {
                 .padding(.bottom, 44)
         }
         .padding(.horizontal, 20)
-        .background(Theme.Colors.primaryGradient)
+        .background(Theme.Colors.primary)
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40))
     }
 
@@ -2334,7 +2331,7 @@ struct RestaurantProfileView: View {
             )
         }
         .padding(18)
-        .background(Color(.systemBackground))
+        .background(Theme.Colors.pageBackground)
         .clipShape(RoundedRectangle(cornerRadius: 26))
         .shadow(color: Color.black.opacity(0.07), radius: 14, y: 5)
     }
@@ -2343,11 +2340,11 @@ struct RestaurantProfileView: View {
         HStack(spacing: 14) {
             ZStack {
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(Theme.Colors.primaryGradientStart.opacity(0.1))
+                    .fill(Theme.Colors.primary.opacity(0.1))
                     .frame(width: 36, height: 36)
                 Image(systemName: icon)
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
             }
             Text(value)
                 .font(.system(size: 13, weight: .medium, design: .rounded))
@@ -2369,7 +2366,7 @@ struct RestaurantProfileView: View {
             profileStatCell(value: String(format: "%.1f", appState.currentUser?.foodRescued ?? 0), label: "kg Rescued")
         }
         .padding(.vertical, 18)
-        .background(Color(.systemBackground))
+        .background(Theme.Colors.pageBackground)
         .clipShape(RoundedRectangle(cornerRadius: 22))
         .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
     }
@@ -2378,7 +2375,7 @@ struct RestaurantProfileView: View {
         VStack(spacing: 4) {
             Text(value)
                 .font(.system(size: 22, weight: .heavy, design: .rounded))
-                .foregroundStyle(Theme.Colors.primaryGradient)
+                .foregroundStyle(Theme.Colors.primary)
             Text(label)
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                 .foregroundColor(Theme.Colors.secondaryLabel)
@@ -2407,11 +2404,11 @@ struct RestaurantProfileView: View {
                         HStack(spacing: 14) {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(Theme.Colors.primaryGradientStart.opacity(0.12))
+                                    .fill(Theme.Colors.primary.opacity(0.12))
                                     .frame(width: 42, height: 42)
                                 Image(systemName: row.0)
                                     .font(.system(size: 15, weight: .semibold))
-                                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                                    .foregroundColor(Theme.Colors.primary)
                             }
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(row.1)
@@ -2436,7 +2433,7 @@ struct RestaurantProfileView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .background(Color(.systemBackground))
+            .background(Theme.Colors.pageBackground)
             .clipShape(RoundedRectangle(cornerRadius: 24))
             .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
         }

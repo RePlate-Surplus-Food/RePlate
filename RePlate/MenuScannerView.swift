@@ -172,9 +172,9 @@ struct MenuScannerView: View {
     @Environment(\.dismiss) var dismiss
     @StateObject private var scanner = MenuScannerService()
 
-    @State private var pickerItem: PhotosPickerItem?
     @State private var capturedImage: UIImage?
     @State private var showCamera = false
+    @State private var showLibraryPicker = false
     @State private var showSuccess = false
     @State private var priceValidationError: String?
 
@@ -220,10 +220,9 @@ struct MenuScannerView: View {
         .onChange(of: capturedImage) { _, img in
             if let img { scanner.scan(image: img) }
         }
-        .onChange(of: pickerItem) { _, item in
-            Task {
-                if let data = try? await item?.loadTransferable(type: Data.self),
-                   let img = UIImage(data: data) {
+        .sheet(isPresented: $showLibraryPicker) {
+            PHPickerBridge { images in
+                if let img = images.first {
                     capturedImage = img
                     scanner.scan(image: img)
                 }
@@ -236,7 +235,7 @@ struct MenuScannerView: View {
     private var scannerHeader: some View {
         ZStack(alignment: .top) {
             UnevenRoundedRectangle(bottomLeadingRadius: 36, bottomTrailingRadius: 36)
-                .fill(Theme.Colors.primaryGradient)
+                .fill(Theme.Colors.primary)
                 .ignoresSafeArea(edges: .top)
                 .frame(height: 148)
 
@@ -284,23 +283,23 @@ struct MenuScannerView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 22))
                     .overlay(
                         RoundedRectangle(cornerRadius: 22)
-                            .strokeBorder(Theme.Colors.primaryGradientStart.opacity(0.35), lineWidth: 1.5)
+                            .strokeBorder(Theme.Colors.primary.opacity(0.35), lineWidth: 1.5)
                     )
             } else {
                 ZStack {
                     RoundedRectangle(cornerRadius: 22)
-                        .fill(Theme.Colors.primaryGradientStart.opacity(0.06))
+                        .fill(Theme.Colors.primary.opacity(0.06))
                         .frame(height: 180)
                     RoundedRectangle(cornerRadius: 22)
                         .strokeBorder(
                             style: StrokeStyle(lineWidth: 2, dash: [8, 5])
                         )
-                        .foregroundColor(Theme.Colors.primaryGradientStart.opacity(0.3))
+                        .foregroundColor(Theme.Colors.primary.opacity(0.3))
                         .frame(height: 180)
                     VStack(spacing: 12) {
                         Image(systemName: "doc.viewfinder")
                             .font(.system(size: 46, weight: .thin))
-                            .foregroundStyle(Theme.Colors.primaryGradient)
+                            .foregroundStyle(Theme.Colors.primary)
                         Text("Take or upload a photo of your menu")
                             .font(.system(size: 14, weight: .medium, design: .rounded))
                             .foregroundColor(Theme.Colors.secondaryLabel)
@@ -319,26 +318,27 @@ struct MenuScannerView: View {
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .frame(height: 50)
-                            .background(Theme.Colors.primaryGradient)
+                            .background(Theme.Colors.primary)
                             .clipShape(RoundedRectangle(cornerRadius: 16))
                     }
                 }
 
-                PhotosPicker(selection: $pickerItem, matching: .images) {
+                Button { showLibraryPicker = true } label: {
                     Label("Library", systemImage: "photo.on.rectangle.angled")
                         .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
                         .background(
                             RoundedRectangle(cornerRadius: 16)
-                                .fill(Theme.Colors.primaryGradientStart.opacity(0.10))
+                                .fill(Theme.Colors.primary.opacity(0.10))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 16)
-                                        .strokeBorder(Theme.Colors.primaryGradientStart.opacity(0.25), lineWidth: 1.5)
+                                        .strokeBorder(Theme.Colors.primary.opacity(0.25), lineWidth: 1.5)
                                 )
                         )
                 }
+                .buttonStyle(.plain)
             }
         }
     }
@@ -383,7 +383,7 @@ struct MenuScannerView: View {
                 } label: {
                     Text(scanner.items.allSatisfy(\.isSelected) ? "None" : "All")
                         .font(.system(size: 13, weight: .bold, design: .rounded))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                 }
             }
 
@@ -435,11 +435,11 @@ struct MenuScannerView: View {
             .frame(height: 56)
             .background(
                 selectedCount > 0
-                    ? AnyShapeStyle(Theme.Colors.primaryGradient)
+                    ? AnyShapeStyle(Theme.Colors.primary)
                     : AnyShapeStyle(Color(.systemGray4))
             )
             .clipShape(RoundedRectangle(cornerRadius: 20))
-            .shadow(color: Theme.Colors.primaryGradientStart.opacity(selectedCount > 0 ? 0.3 : 0), radius: 12, y: 5)
+            .shadow(color: Theme.Colors.primary.opacity(selectedCount > 0 ? 0.3 : 0), radius: 12, y: 5)
         }
         .disabled(selectedCount == 0)
         .padding(.horizontal, 20)
@@ -466,7 +466,7 @@ struct MenuScannerView: View {
             Button { capturedImage = nil; scanner.scanError = nil } label: {
                 Text("Try Again")
                     .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
             }
         }
         .frame(maxWidth: .infinity)
@@ -489,7 +489,7 @@ struct MenuScannerView: View {
             Button { capturedImage = nil; scanner.hasScanned = false } label: {
                 Text("Try Another Photo")
                     .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
             }
         }
         .frame(maxWidth: .infinity)
@@ -506,7 +506,7 @@ struct MenuScannerView: View {
             VStack(spacing: 22) {
                 ZStack {
                     Circle()
-                        .fill(Theme.Colors.primaryGradient)
+                        .fill(Theme.Colors.primary)
                         .frame(width: 96, height: 96)
                     Image(systemName: "checkmark")
                         .font(.system(size: 42, weight: .bold))
@@ -544,7 +544,7 @@ struct ScannedItemCard: View {
                 ZStack {
                     Circle()
                         .fill(item.isSelected
-                            ? AnyShapeStyle(Theme.Colors.primaryGradient)
+                            ? AnyShapeStyle(Theme.Colors.primary)
                             : AnyShapeStyle(Color(.systemGray5)))
                         .frame(width: 28, height: 28)
                     if item.isSelected {
@@ -591,10 +591,10 @@ struct ScannedItemCard: View {
                         HStack(spacing: 2) {
                             Text("$")
                                 .font(.system(size: 14, weight: .bold, design: .rounded))
-                                .foregroundColor(Theme.Colors.primaryGradientStart)
+                                .foregroundColor(Theme.Colors.primary)
                             TextField("0.00", text: $item.discountedPrice)
                                 .font(.system(size: 14, weight: .bold, design: .rounded))
-                                .foregroundColor(Theme.Colors.primaryGradientStart)
+                                .foregroundColor(Theme.Colors.primary)
                                 .keyboardType(.decimalPad)
                                 .frame(width: 72)
                         }
@@ -618,11 +618,11 @@ struct ScannedItemCard: View {
                             Image(systemName: "chevron.down")
                                 .font(.system(size: 9, weight: .semibold))
                         }
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
                         .background(
-                            Capsule().fill(Theme.Colors.primaryGradientStart.opacity(0.1))
+                            Capsule().fill(Theme.Colors.primary.opacity(0.1))
                         )
                     }
                 }
@@ -654,12 +654,12 @@ private struct ScannerSpinner: View {
     var body: some View {
         ZStack {
             Circle()
-                .stroke(Theme.Colors.primaryGradientStart.opacity(0.15), lineWidth: 5)
+                .stroke(Theme.Colors.primary.opacity(0.15), lineWidth: 5)
             Circle()
                 .trim(from: 0.08, to: 0.78)
                 .stroke(
                     AngularGradient(
-                        colors: [Theme.Colors.primaryGradientStart, Theme.Colors.primaryGradientEnd],
+                        colors: [Theme.Colors.primary, Theme.Colors.primary],
                         center: .center
                     ),
                     style: StrokeStyle(lineWidth: 5, lineCap: .round)
@@ -667,7 +667,7 @@ private struct ScannerSpinner: View {
                 .rotationEffect(.degrees(angle))
             Image(systemName: "text.viewfinder")
                 .font(.system(size: 22, weight: .medium))
-                .foregroundColor(Theme.Colors.primaryGradientStart)
+                .foregroundColor(Theme.Colors.primary)
         }
         .onAppear {
             withAnimation(.linear(duration: 1.1).repeatForever(autoreverses: false)) {

@@ -176,7 +176,7 @@ struct AIAssistantView: View {
                 ZStack {
                     Circle()
                         .fill(LinearGradient(
-                            colors: [Theme.Colors.primaryGradientStart, Theme.Colors.primaryGradientEnd],
+                            colors: [Theme.Colors.primary, Theme.Colors.primary],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         ))
@@ -190,7 +190,7 @@ struct AIAssistantView: View {
                         .foregroundColor(Theme.Colors.label)
                     Text("Powered by Claude")
                         .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                 }
             }
             Text("Tell me what you're craving and I'll find the best surplus food deals near you — vegan, budget-friendly, whatever you need.")
@@ -217,15 +217,15 @@ struct AIAssistantView: View {
                     } label: {
                         Text(text)
                             .font(.system(size: 14, weight: .medium, design: .rounded))
-                            .foregroundColor(Theme.Colors.primaryGradientStart)
+                            .foregroundColor(Theme.Colors.primary)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 10)
                             .background(
                                 Capsule()
-                                    .fill(Theme.Colors.primaryGradientStart.opacity(0.1))
+                                    .fill(Theme.Colors.primary.opacity(0.1))
                                     .overlay(
                                         Capsule()
-                                            .stroke(Theme.Colors.primaryGradientStart.opacity(0.3), lineWidth: 1)
+                                            .stroke(Theme.Colors.primary.opacity(0.3), lineWidth: 1)
                                     )
                             )
                     }
@@ -258,7 +258,7 @@ struct AIAssistantView: View {
                                 (vm.inputText.trimmingCharacters(in: .whitespaces).isEmpty || vm.isLoading)
                                     ? AnyShapeStyle(Color(.systemGray4))
                                     : AnyShapeStyle(LinearGradient(
-                                        colors: [Theme.Colors.primaryGradientStart, Theme.Colors.primaryGradientEnd],
+                                        colors: [Theme.Colors.primary, Theme.Colors.primary],
                                         startPoint: .topLeading,
                                         endPoint: .bottomTrailing
                                     ))
@@ -291,7 +291,7 @@ private struct AIMessageBubble: View {
                     ZStack {
                         Circle()
                             .fill(LinearGradient(
-                                colors: [Theme.Colors.primaryGradientStart, Theme.Colors.primaryGradientEnd],
+                                colors: [Theme.Colors.primary, Theme.Colors.primary],
                                 startPoint: .topLeading, endPoint: .bottomTrailing
                             ))
                             .frame(width: 32, height: 32)
@@ -331,7 +331,7 @@ private struct AIMessageBubble: View {
                         .background(
                             RoundedRectangle(cornerRadius: 18, style: .continuous)
                                 .fill(LinearGradient(
-                                    colors: [Theme.Colors.primaryGradientStart, Theme.Colors.primaryGradientEnd],
+                                    colors: [Theme.Colors.primary, Theme.Colors.primary],
                                     startPoint: .topLeading, endPoint: .bottomTrailing
                                 ))
                         )
@@ -351,7 +351,7 @@ private struct RecommendationCard: View {
         HStack(spacing: 12) {
             ZStack {
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(Theme.Colors.primaryGradientStart.opacity(0.12))
+                    .fill(Theme.Colors.primary.opacity(0.12))
                     .frame(width: 44, height: 44)
                 Text("🍱")
                     .font(.system(size: 22))
@@ -365,14 +365,14 @@ private struct RecommendationCard: View {
                     Text(rec.price_label)
                         .font(.system(size: 13, weight: .bold, design: .rounded))
                         .foregroundColor(rec.price_label == "FREE"
-                            ? Theme.Colors.primaryGradientStart
+                            ? Theme.Colors.primary
                             : Theme.Colors.label)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
                         .background(
                             Capsule()
                                 .fill(rec.price_label == "FREE"
-                                    ? Theme.Colors.primaryGradientStart.opacity(0.12)
+                                    ? Theme.Colors.primary.opacity(0.12)
                                     : Color(.systemGray6))
                         )
                 }
@@ -388,7 +388,7 @@ private struct RecommendationCard: View {
                 .fill(Color(UIColor.systemBackground))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(Theme.Colors.primaryGradientStart.opacity(0.2), lineWidth: 1)
+                        .stroke(Theme.Colors.primary.opacity(0.2), lineWidth: 1)
                 )
                 .shadow(color: .black.opacity(0.04), radius: 4, x: 0, y: 1)
         )
@@ -405,7 +405,7 @@ private struct TypingIndicator: View {
             ZStack {
                 Circle()
                     .fill(LinearGradient(
-                        colors: [Theme.Colors.primaryGradientStart, Theme.Colors.primaryGradientEnd],
+                        colors: [Theme.Colors.primary, Theme.Colors.primary],
                         startPoint: .topLeading, endPoint: .bottomTrailing
                     ))
                     .frame(width: 32, height: 32)

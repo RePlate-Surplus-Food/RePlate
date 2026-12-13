@@ -46,9 +46,9 @@ struct PrimaryButton: View {
             .frame(maxWidth: .infinity)
             .frame(height: 56)
             .foregroundColor(.white)
-            .background(Theme.Colors.primaryGradient)
+            .background(Theme.Colors.primary)
             .cornerRadius(Theme.CornerRadius.xxl)
-            .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.3), radius: Theme.Shadows.md, y: Theme.Shadows.sm)
+            .shadow(color: Theme.Colors.primary.opacity(0.3), radius: Theme.Shadows.md, y: Theme.Shadows.sm)
         }
         .disabled(isLoading)
     }
@@ -80,7 +80,7 @@ struct SecondaryButton: View {
             }
             .frame(maxWidth: .infinity)
             .frame(height: 56)
-            .foregroundColor(Theme.Colors.primaryGradientStart)
+            .foregroundColor(Theme.Colors.primary)
             .background(Theme.Colors.secondaryBackground)
             .cornerRadius(Theme.CornerRadius.xxl)
         }
@@ -154,7 +154,7 @@ struct FoodListingCard: View {
                         if listing.isFree {
                             Badge("FREE", color: .green)
                         } else if listing.discountPercentage > 0 {
-                            Badge("\(listing.discountPercentage)% OFF", color: Theme.Colors.primaryGradientStart)
+                            Badge("\(listing.discountPercentage)% OFF", color: Theme.Colors.primary)
                         }
                         
                         if listing.isAlmostGone {
@@ -194,7 +194,7 @@ struct FoodListingCard: View {
                         } else {
                             Text("$\(String(format: "%.2f", listing.discountedPrice))")
                                 .font(Theme.Typography.title3)
-                                .foregroundColor(Theme.Colors.primaryGradientStart)
+                                .foregroundColor(Theme.Colors.primary)
                             
                             if listing.originalPrice > listing.discountedPrice {
                                 Text("$\(String(format: "%.2f", listing.originalPrice))")
@@ -319,7 +319,7 @@ struct OrderCard: View {
                             .foregroundColor(Theme.Colors.secondaryLabel)
                         Text("$\(String(format: "%.2f", order.totalAmount))")
                             .font(Theme.Typography.headline)
-                            .foregroundColor(Theme.Colors.primaryGradientStart)
+                            .foregroundColor(Theme.Colors.primary)
                     }
                 }
                 
@@ -330,7 +330,7 @@ struct OrderCard: View {
                             .foregroundColor(Theme.Colors.secondaryLabel)
                         Text(order.pickupCode)
                             .font(.system(size: 24, weight: .bold, design: .monospaced))
-                            .foregroundColor(Theme.Colors.primaryGradientStart)
+                            .foregroundColor(Theme.Colors.primary)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(Theme.Spacing.md)
@@ -365,7 +365,7 @@ struct StatCard: View {
         VStack(spacing: Theme.Spacing.sm) {
             Image(systemName: icon)
                 .font(.system(size: 32))
-                .foregroundStyle(gradient ? Theme.Colors.primaryGradient : LinearGradient(colors: [Theme.Colors.primaryGradientStart], startPoint: .top, endPoint: .bottom))
+                .foregroundStyle(gradient ? Theme.Colors.primary : Theme.Colors.primary)
             
             Text(value)
                 .font(Theme.Typography.title2)
@@ -409,7 +409,7 @@ struct EmptyStateView: View {
         VStack(spacing: Theme.Spacing.lg) {
             Image(systemName: icon)
                 .font(.system(size: 60))
-                .foregroundStyle(Theme.Colors.primaryGradient)
+                .foregroundStyle(Theme.Colors.primary)
             
             VStack(spacing: Theme.Spacing.sm) {
                 Text(title)
@@ -472,9 +472,9 @@ struct FAB: View {
                 .font(.system(size: 24, weight: .semibold))
                 .foregroundColor(.white)
                 .frame(width: 60, height: 60)
-                .background(Theme.Colors.primaryGradient)
+                .background(Theme.Colors.primary)
                 .clipShape(Circle())
-                .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.4), radius: 12, y: 6)
+                .shadow(color: Theme.Colors.primary.opacity(0.4), radius: 12, y: 6)
         }
     }
 }

@@ -55,7 +55,7 @@ private struct SubScreenHeader: View {
                 .padding(.bottom, 36)
         }
         .padding(.horizontal, 20)
-        .background(Theme.Colors.primaryGradient)
+        .background(Theme.Colors.primary)
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 32, bottomTrailingRadius: 32))
     }
 }
@@ -69,7 +69,7 @@ private struct FormCard<Content: View>: View {
             content
         }
         .padding(20)
-        .background(Color(.systemBackground))
+        .background(Theme.Colors.pageBackground)
         .clipShape(RoundedRectangle(cornerRadius: 24))
         .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
     }
@@ -97,9 +97,9 @@ private struct SaveButton: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 18)
-            .background(Theme.Colors.primaryGradient)
+            .background(Theme.Colors.primary)
             .clipShape(RoundedRectangle(cornerRadius: 20))
-            .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.32), radius: 10, y: 5)
+            .shadow(color: Theme.Colors.primary.opacity(0.32), radius: 10, y: 5)
         }
         .disabled(isSaving)
     }
@@ -217,11 +217,11 @@ struct RestaurantSettingsView: View {
             HStack(spacing: 14) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(Theme.Colors.primaryGradientStart.opacity(0.12))
+                        .fill(Theme.Colors.primary.opacity(0.12))
                         .frame(width: 42, height: 42)
                     Image(systemName: icon)
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
@@ -285,16 +285,16 @@ struct EditListingView: View {
                         sectionLabel("Photos")
                         ZStack {
                             RoundedRectangle(cornerRadius: 20)
-                                .fill(Theme.Colors.primaryGradientStart.opacity(0.06))
+                                .fill(Theme.Colors.primary.opacity(0.06))
                             RoundedRectangle(cornerRadius: 20)
                                 .stroke(
-                                    Theme.Colors.primaryGradientStart.opacity(0.35),
+                                    Theme.Colors.primary.opacity(0.35),
                                     style: StrokeStyle(lineWidth: 2, dash: [8, 5])
                                 )
                             VStack(spacing: 8) {
                                 Image(systemName: "photo.badge.plus")
                                     .font(.system(size: 32, weight: .medium))
-                                    .foregroundColor(Theme.Colors.primaryGradientStart.opacity(0.55))
+                                    .foregroundColor(Theme.Colors.primary.opacity(0.55))
                                 Text("Tap to update photos")
                                     .font(.system(size: 14, weight: .medium, design: .rounded))
                                     .foregroundColor(Theme.Colors.secondaryLabel)
@@ -336,7 +336,7 @@ struct EditListingView: View {
                                     }
                                     Spacer()
                                     Toggle("", isOn: $isFree)
-                                        .tint(Theme.Colors.primaryGradientStart)
+                                        .tint(Theme.Colors.primary)
                                 }
                                 if !isFree {
                                     Divider()
@@ -373,7 +373,7 @@ struct EditListingView: View {
                                     }
                                     Spacer()
                                     Toggle("", isOn: $availableUntilClose)
-                                        .tint(Theme.Colors.primaryGradientStart)
+                                        .tint(Theme.Colors.primary)
                                 }
                                 if !availableUntilClose {
                                     Divider()
@@ -441,7 +441,7 @@ struct RestaurantOrderDetailView: View {
                             .foregroundColor(isMarkedPickedUp ? .white : order.status.color)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 7)
-                            .background(isMarkedPickedUp ? Theme.Colors.primaryGradientStart : order.status.color.opacity(0.15))
+                            .background(isMarkedPickedUp ? Theme.Colors.primary : order.status.color.opacity(0.15))
                             .clipShape(Capsule())
                     }
                     .padding(.top, 20)
@@ -457,7 +457,7 @@ struct RestaurantOrderDetailView: View {
                         .padding(.bottom, 36)
                 }
                 .padding(.horizontal, 20)
-                .background(Theme.Colors.primaryGradient)
+                .background(Theme.Colors.primary)
                 .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 32, bottomTrailingRadius: 32))
 
                 VStack(spacing: 20) {
@@ -484,11 +484,11 @@ struct RestaurantOrderDetailView: View {
                                     HStack(spacing: 14) {
                                         ZStack {
                                             RoundedRectangle(cornerRadius: 12)
-                                                .fill(Theme.Colors.primaryGradientStart.opacity(0.12))
+                                                .fill(Theme.Colors.primary.opacity(0.12))
                                                 .frame(width: 44, height: 44)
                                             Image(systemName: listing.category.icon)
                                                 .font(.system(size: 18))
-                                                .foregroundColor(Theme.Colors.primaryGradientStart)
+                                                .foregroundColor(Theme.Colors.primary)
                                         }
                                         VStack(alignment: .leading, spacing: 4) {
                                             Text(listing.title)
@@ -501,7 +501,7 @@ struct RestaurantOrderDetailView: View {
                                         Spacer()
                                         Text(listing.isFree ? "FREE" : "$\(String(format: "%.2f", order.totalAmount))")
                                             .font(.system(size: 15, weight: .bold, design: .rounded))
-                                            .foregroundStyle(Theme.Colors.primaryGradient)
+                                            .foregroundStyle(Theme.Colors.primary)
                                     }
                                     .padding(.vertical, 4)
                                 }
@@ -515,7 +515,7 @@ struct RestaurantOrderDetailView: View {
                                     Spacer()
                                     Text("$\(String(format: "%.2f", order.totalAmount))")
                                         .font(.system(size: 20, weight: .heavy, design: .rounded))
-                                        .foregroundStyle(Theme.Colors.primaryGradient)
+                                        .foregroundStyle(Theme.Colors.primary)
                                 }
                                 .padding(.top, 14)
                             }
@@ -562,11 +562,11 @@ struct RestaurantOrderDetailView: View {
                             .padding(.vertical, 18)
                             .background(
                                 isMarkedPickedUp
-                                    ? LinearGradient(colors: [Color(.systemGray4)], startPoint: .leading, endPoint: .trailing)
-                                    : Theme.Colors.primaryGradient
+                                    ? Color(.systemGray4)
+                                    : Theme.Colors.primary
                             )
                             .clipShape(RoundedRectangle(cornerRadius: 20))
-                            .shadow(color: Theme.Colors.primaryGradientStart.opacity(isMarkedPickedUp ? 0 : 0.3), radius: 10, y: 5)
+                            .shadow(color: Theme.Colors.primary.opacity(isMarkedPickedUp ? 0 : 0.3), radius: 10, y: 5)
                         }
                         .disabled(isMarkedPickedUp)
 
@@ -580,14 +580,14 @@ struct RestaurantOrderDetailView: View {
                                 Text("Message Customer")
                                     .font(.system(size: 16, weight: .bold, design: .rounded))
                             }
-                            .foregroundColor(Theme.Colors.primaryGradientStart)
+                            .foregroundColor(Theme.Colors.primary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 17)
-                            .background(Color(.systemBackground))
+                            .background(Theme.Colors.pageBackground)
                             .clipShape(RoundedRectangle(cornerRadius: 20))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 20)
-                                    .stroke(Theme.Colors.primaryGradientStart.opacity(0.4), lineWidth: 1.5)
+                                    .stroke(Theme.Colors.primary.opacity(0.4), lineWidth: 1.5)
                             )
                         }
                     }
@@ -608,11 +608,11 @@ struct RestaurantOrderDetailView: View {
         HStack(spacing: 14) {
             ZStack {
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(Theme.Colors.primaryGradientStart.opacity(0.1))
+                    .fill(Theme.Colors.primary.opacity(0.1))
                     .frame(width: 36, height: 36)
                 Image(systemName: icon)
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(label.uppercased())
@@ -633,11 +633,11 @@ struct RestaurantOrderDetailView: View {
         HStack(spacing: 14) {
             ZStack {
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(Theme.Colors.primaryGradientStart.opacity(0.1))
+                    .fill(Theme.Colors.primary.opacity(0.1))
                     .frame(width: 36, height: 36)
                 Image(systemName: icon)
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
             }
             Text(label)
                 .font(.system(size: 14, weight: .medium, design: .rounded))
@@ -646,7 +646,7 @@ struct RestaurantOrderDetailView: View {
             if monospaced {
                 Text(value)
                     .font(.system(size: 16, weight: .bold, design: .monospaced))
-                    .foregroundStyle(Theme.Colors.primaryGradient)
+                    .foregroundStyle(Theme.Colors.primary)
             } else {
                 Text(value)
                     .font(.system(size: 14, weight: .semibold, design: .rounded))
@@ -709,7 +709,7 @@ private struct HoursRow: View {
                         if entry.isOpen {
                             Text("\(timeFormatter.string(from: entry.openTime)) – \(timeFormatter.string(from: entry.closeTime))")
                                 .font(.system(size: 13, weight: .medium, design: .rounded))
-                                .foregroundColor(Theme.Colors.primaryGradientStart)
+                                .foregroundColor(Theme.Colors.primary)
                                 .lineLimit(1)
 
                             Image(systemName: entry.isExpanded ? "chevron.up" : "chevron.down")
@@ -736,7 +736,7 @@ private struct HoursRow: View {
                 // Right: toggle lives outside the button to avoid tap-target conflict
                 Toggle("", isOn: $entry.isOpen)
                     .labelsHidden()
-                    .tint(Theme.Colors.primaryGradientStart)
+                    .tint(Theme.Colors.primary)
                     .padding(.trailing, 16)
                     .onChange(of: entry.isOpen) { _, open in
                         if !open {
@@ -773,7 +773,7 @@ private struct HoursRow: View {
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
                     }
-                    .background(Theme.Colors.primaryGradientStart.opacity(0.04))
+                    .background(Theme.Colors.primary.opacity(0.04))
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
@@ -794,7 +794,7 @@ struct OperatingHoursTable: View {
                 }
             }
         }
-        .background(Color(.systemBackground))
+        .background(Theme.Colors.pageBackground)
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(color: Color.black.opacity(0.05), radius: 10, y: 3)
     }
@@ -813,8 +813,8 @@ struct RestaurantDetailsEditView: View {
     @State private var schedule: [DaySchedule] = DaySchedule.defaultSchedule()
     @State private var isSaving = false
     @State private var saveError: String? = nil
-    @State private var logoItem: PhotosPickerItem? = nil
     @State private var logoImage: UIImage? = nil
+    @State private var showLogoPicker = false
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -829,40 +829,35 @@ struct RestaurantDetailsEditView: View {
                     // Logo upload area
                     HStack {
                         Spacer()
-                        PhotosPicker(selection: $logoItem, matching: .images) {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 24)
-                                    .fill(Theme.Colors.primaryGradientStart.opacity(0.07))
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 24)
+                                .fill(Theme.Colors.primary.opacity(0.07))
+                                .frame(width: 100, height: 100)
+                            RoundedRectangle(cornerRadius: 24)
+                                .stroke(
+                                    Theme.Colors.primary.opacity(0.35),
+                                    style: StrokeStyle(lineWidth: 2, dash: [8, 5])
+                                )
+                                .frame(width: 100, height: 100)
+                            if let img = logoImage {
+                                Image(uiImage: img)
+                                    .resizable().scaledToFill()
                                     .frame(width: 100, height: 100)
-                                RoundedRectangle(cornerRadius: 24)
-                                    .stroke(
-                                        Theme.Colors.primaryGradientStart.opacity(0.35),
-                                        style: StrokeStyle(lineWidth: 2, dash: [8, 5])
-                                    )
-                                    .frame(width: 100, height: 100)
-                                if let img = logoImage {
-                                    Image(uiImage: img)
-                                        .resizable().scaledToFill()
-                                        .frame(width: 100, height: 100)
-                                        .clipShape(RoundedRectangle(cornerRadius: 24))
-                                } else {
-                                    VStack(spacing: 6) {
-                                        Image(systemName: "camera.fill")
-                                            .font(.system(size: 22, weight: .medium))
-                                            .foregroundColor(Theme.Colors.primaryGradientStart.opacity(0.65))
-                                        Text("Logo")
-                                            .font(.system(size: 11, weight: .semibold, design: .rounded))
-                                            .foregroundColor(Theme.Colors.secondaryLabel)
-                                    }
+                                    .clipShape(RoundedRectangle(cornerRadius: 24))
+                            } else {
+                                VStack(spacing: 6) {
+                                    Image(systemName: "camera.fill")
+                                        .font(.system(size: 22, weight: .medium))
+                                        .foregroundColor(Theme.Colors.primary.opacity(0.65))
+                                    Text("Logo")
+                                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                                        .foregroundColor(Theme.Colors.secondaryLabel)
                                 }
                             }
                         }
-                        .onChange(of: logoItem) { _, item in
-                            Task {
-                                guard let data = try? await item?.loadTransferable(type: Data.self),
-                                      let ui = UIImage(data: data) else { return }
-                                logoImage = ui
-                            }
+                        .onTapGesture {
+                            hapticFeedback(.light)
+                            showLogoPicker = true
                         }
                         Spacer()
                     }
@@ -912,7 +907,7 @@ struct RestaurantDetailsEditView: View {
                                 HStack(spacing: 10) {
                                     Image(systemName: "globe")
                                         .font(.system(size: 15, weight: .semibold))
-                                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                                        .foregroundColor(Theme.Colors.primary)
                                         .frame(width: 22)
                                     TextField("Website URL (optional)", text: $websiteURL)
                                         .font(.system(size: 15, weight: .medium, design: .rounded))
@@ -950,6 +945,7 @@ struct RestaurantDetailsEditView: View {
                     }
 
                     SaveButton(isSaving: $isSaving) { await saveRestaurant() }
+
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 28)
@@ -959,6 +955,13 @@ struct RestaurantDetailsEditView: View {
         .ignoresSafeArea(edges: .top)
         .background(Theme.Colors.pageBackground)
         .task { await loadRestaurant() }
+        .sheet(isPresented: $showLogoPicker) {
+            PHPickerBridge { images in
+                if let ui = images.first {
+                    logoImage = ui
+                }
+            }
+        }
     }
 
     private func loadRestaurant() async {
@@ -1149,7 +1152,7 @@ struct LocationPickupEditView: View {
                                         .stroke(
                                             pickupInstructions.isEmpty
                                                 ? Color.clear
-                                                : Theme.Colors.primaryGradientStart.opacity(0.4),
+                                                : Theme.Colors.primary.opacity(0.4),
                                             lineWidth: 1.5
                                         )
                                 )
@@ -1289,14 +1292,14 @@ struct PaymentSettingsView: View {
                     HStack(spacing: 12) {
                         Image(systemName: "lock.shield.fill")
                             .font(.system(size: 18, weight: .semibold))
-                            .foregroundColor(Theme.Colors.primaryGradientStart)
+                            .foregroundColor(Theme.Colors.primary)
                         Text("Your payment information is encrypted and processed securely via our payment provider. Card data is never stored on-device.")
                             .font(.system(size: 13, weight: .medium, design: .rounded))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(16)
-                    .background(Theme.Colors.primaryGradientStart.opacity(0.08))
+                    .background(Theme.Colors.primary.opacity(0.08))
                     .clipShape(RoundedRectangle(cornerRadius: 18))
 
                     VStack(alignment: .leading, spacing: 12) {
@@ -1390,9 +1393,9 @@ struct NotificationsPreferencesView: View {
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 18)
-                            .background(Theme.Colors.primaryGradient)
+                            .background(Theme.Colors.primary)
                             .clipShape(RoundedRectangle(cornerRadius: 20))
-                            .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.32), radius: 10, y: 5)
+                            .shadow(color: Theme.Colors.primary.opacity(0.32), radius: 10, y: 5)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -1408,11 +1411,11 @@ struct NotificationsPreferencesView: View {
         HStack(spacing: 14) {
             ZStack {
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(Theme.Colors.primaryGradientStart.opacity(0.1))
+                    .fill(Theme.Colors.primary.opacity(0.1))
                     .frame(width: 36, height: 36)
                 Image(systemName: icon)
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
@@ -1424,7 +1427,7 @@ struct NotificationsPreferencesView: View {
             }
             Spacer()
             Toggle("", isOn: isOn)
-                .tint(Theme.Colors.primaryGradientStart)
+                .tint(Theme.Colors.primary)
         }
         .padding(.vertical, 14)
     }
@@ -1504,11 +1507,11 @@ struct HelpCenterView: View {
                                     HStack(spacing: 14) {
                                         ZStack {
                                             RoundedRectangle(cornerRadius: 12)
-                                                .fill(Theme.Colors.primaryGradientStart.opacity(0.12))
+                                                .fill(Theme.Colors.primary.opacity(0.12))
                                                 .frame(width: 40, height: 40)
                                             Image(systemName: category.icon)
                                                 .font(.system(size: 15, weight: .semibold))
-                                                .foregroundColor(Theme.Colors.primaryGradientStart)
+                                                .foregroundColor(Theme.Colors.primary)
                                         }
                                         Text(category.title)
                                             .font(.system(size: 16, weight: .bold, design: .rounded))
@@ -1539,7 +1542,7 @@ struct HelpCenterView: View {
                                     }
                                 }
                             }
-                            .background(Color(.systemBackground))
+                            .background(Theme.Colors.pageBackground)
                             .clipShape(RoundedRectangle(cornerRadius: 22))
                             .shadow(color: Color.black.opacity(0.06), radius: 10, y: 3)
                         }
@@ -1574,12 +1577,12 @@ struct HelpCenterView: View {
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 16)
-                                .background(Theme.Colors.primaryGradient)
+                                .background(Theme.Colors.primary)
                                 .clipShape(RoundedRectangle(cornerRadius: 18))
                         }
                     }
                     .padding(20)
-                    .background(Color(.systemBackground))
+                    .background(Theme.Colors.pageBackground)
                     .clipShape(RoundedRectangle(cornerRadius: 24))
                     .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
                 }
@@ -1598,11 +1601,11 @@ struct HelpCenterView: View {
             VStack(spacing: 10) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(Theme.Colors.primaryGradientStart.opacity(0.1))
+                        .fill(Theme.Colors.primary.opacity(0.1))
                         .frame(width: 52, height: 52)
                     Image(systemName: icon)
                         .font(.system(size: 20, weight: .semibold))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                 }
                 Text(label)
                     .font(.system(size: 12, weight: .bold, design: .rounded))
@@ -1612,7 +1615,7 @@ struct HelpCenterView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 20)
-            .background(Color(.systemBackground))
+            .background(Theme.Colors.pageBackground)
             .clipShape(RoundedRectangle(cornerRadius: 20))
             .shadow(color: Color.black.opacity(0.06), radius: 10, y: 3)
         }
@@ -1689,7 +1692,7 @@ struct ContactSupportView: View {
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 16)
                                                 .stroke(
-                                                    message.isEmpty ? Color.clear : Theme.Colors.primaryGradientStart.opacity(0.4),
+                                                    message.isEmpty ? Color.clear : Theme.Colors.primary.opacity(0.4),
                                                     lineWidth: 1.5
                                                 )
                                         )
@@ -1715,9 +1718,9 @@ struct ContactSupportView: View {
                             }
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 18)
-                            .background(Theme.Colors.primaryGradient)
+                            .background(Theme.Colors.primary)
                             .clipShape(RoundedRectangle(cornerRadius: 20))
-                            .shadow(color: Theme.Colors.primaryGradientStart.opacity(canSend ? 0.32 : 0), radius: 10, y: 5)
+                            .shadow(color: Theme.Colors.primary.opacity(canSend ? 0.32 : 0), radius: 10, y: 5)
                         }
                         .disabled(!canSend || isSending)
                         .opacity(canSend ? 1 : 0.5)
@@ -1778,14 +1781,14 @@ struct StaffAccountsView: View {
                     HStack(spacing: 12) {
                         Image(systemName: "envelope.badge.fill")
                             .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(Theme.Colors.primaryGradientStart)
+                            .foregroundColor(Theme.Colors.primary)
                         Text("Staff will receive an email invitation to download RePlate and join your restaurant.")
                             .font(.system(size: 13, weight: .medium, design: .rounded))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(16)
-                    .background(Theme.Colors.primaryGradientStart.opacity(0.08))
+                    .background(Theme.Colors.primary.opacity(0.08))
                     .clipShape(RoundedRectangle(cornerRadius: 18))
 
                     // Add form / button
@@ -1825,7 +1828,7 @@ struct StaffAccountsView: View {
             HStack(spacing: 12) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(Theme.Colors.primaryGradient)
+                        .fill(Theme.Colors.primary)
                         .frame(width: 38, height: 38)
                     Image(systemName: "plus")
                         .font(.system(size: 15, weight: .bold))
@@ -1833,11 +1836,11 @@ struct StaffAccountsView: View {
                 }
                 Text("Add Staff Member")
                     .font(.system(size: 16, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
                 Spacer()
             }
             .padding(18)
-            .background(Color(.systemBackground))
+            .background(Theme.Colors.pageBackground)
             .clipShape(RoundedRectangle(cornerRadius: 22))
             .shadow(color: Color.black.opacity(0.07), radius: 10, y: 3)
         }
@@ -1871,12 +1874,8 @@ struct StaffAccountsView: View {
                                         .padding(.vertical, 9)
                                         .background(
                                             newRole == role
-                                                ? Theme.Colors.primaryGradient
-                                                : LinearGradient(
-                                                    colors: [Color(.systemGray6)],
-                                                    startPoint: .leading,
-                                                    endPoint: .trailing
-                                                )
+                                                ? Theme.Colors.primary
+                                                : Color(.systemGray6)
                                         )
                                         .clipShape(Capsule())
                                 }
@@ -1911,7 +1910,7 @@ struct StaffAccountsView: View {
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
-                        .background(Theme.Colors.primaryGradient)
+                        .background(Theme.Colors.primary)
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                         .opacity(canSend ? 1 : 0.5)
                         .disabled(!canSend)
@@ -1926,11 +1925,11 @@ struct StaffAccountsView: View {
         HStack(spacing: 14) {
             ZStack {
                 Circle()
-                    .fill(Theme.Colors.primaryGradientStart.opacity(0.12))
+                    .fill(Theme.Colors.primary.opacity(0.12))
                     .frame(width: 44, height: 44)
                 Text(String(member.name.prefix(1)).uppercased())
                     .font(.system(size: 17, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(member.name)
@@ -1943,10 +1942,10 @@ struct StaffAccountsView: View {
             Spacer()
             Text(member.role)
                 .font(.system(size: 11, weight: .bold, design: .rounded))
-                .foregroundColor(Theme.Colors.primaryGradientStart)
+                .foregroundColor(Theme.Colors.primary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
-                .background(Theme.Colors.primaryGradientStart.opacity(0.1))
+                .background(Theme.Colors.primary.opacity(0.1))
                 .clipShape(Capsule())
 
             Button {
@@ -1964,7 +1963,7 @@ struct StaffAccountsView: View {
             }
         }
         .padding(14)
-        .background(Color(.systemBackground))
+        .background(Theme.Colors.pageBackground)
         .clipShape(RoundedRectangle(cornerRadius: 20))
         .shadow(color: Color.black.opacity(0.06), radius: 8, y: 3)
     }
@@ -2027,7 +2026,7 @@ struct MessageCustomerView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 44) // safe area
-            .background(Theme.Colors.primaryGradient)
+            .background(Theme.Colors.primary)
             .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 32, bottomTrailingRadius: 32))
 
             // Message list
@@ -2073,7 +2072,7 @@ struct MessageCustomerView: View {
                             .fill(
                                 messageText.trimmingCharacters(in: .whitespaces).isEmpty
                                     ? Color(.systemGray4)
-                                    : Theme.Colors.primaryGradientStart
+                                    : Theme.Colors.primary
                             )
                             .frame(width: 44, height: 44)
                         Image(systemName: "arrow.up")
@@ -2107,12 +2106,8 @@ struct MessageCustomerView: View {
                     .padding(.vertical, 12)
                     .background(
                         message.isFromRestaurant
-                            ? Theme.Colors.primaryGradient
-                            : LinearGradient(
-                                colors: [Color(.systemBackground)],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
+                            ? Theme.Colors.primary
+                            : Color(.systemBackground)
                     )
                     .clipShape(
                         UnevenRoundedRectangle(

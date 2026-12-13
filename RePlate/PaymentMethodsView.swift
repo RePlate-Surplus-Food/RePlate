@@ -55,7 +55,7 @@ struct PaymentMethodsView: View {
             HStack(spacing: 12) {
                 ZStack {
                     Circle()
-                        .fill(Theme.Colors.primaryGradient)
+                        .fill(Theme.Colors.primary)
                         .frame(width: 40, height: 40)
                     Image(systemName: "plus")
                         .font(.system(size: 16, weight: .bold))
@@ -63,14 +63,14 @@ struct PaymentMethodsView: View {
                 }
                 Text("Add Payment Method")
                     .font(.system(size: 16, weight: .semibold, design: .rounded))
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(Theme.Colors.tertiaryLabel)
             }
             .padding(16)
-            .background(Color(.systemBackground))
+            .background(Theme.Colors.pageBackground)
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .shadow(color: Color.black.opacity(0.05), radius: 8, y: 2)
         }
@@ -99,13 +99,13 @@ struct PaymentMethodsView: View {
         HStack(spacing: 8) {
             Image(systemName: "lock.shield.fill")
                 .font(.system(size: 14))
-                .foregroundColor(Theme.Colors.primaryGradientStart)
+                .foregroundColor(Theme.Colors.primary)
             Text("Payments secured by Stripe — card numbers are never stored on our servers.")
                 .font(.system(size: 12))
                 .foregroundColor(Theme.Colors.secondaryLabel)
         }
         .padding(14)
-        .background(Theme.Colors.primaryGradientStart.opacity(0.06))
+        .background(Theme.Colors.primary.opacity(0.06))
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }
@@ -129,7 +129,7 @@ private struct SavedMethodRow: View {
         switch method.type {
         case .applePay:  return .primary
         case .paypal:    return Color(hex: "003087")
-        case .card:      return Theme.Colors.primaryGradientStart
+        case .card:      return Theme.Colors.primary
         case .googlePay: return Color(hex: "4285F4")
         }
     }
@@ -161,10 +161,10 @@ private struct SavedMethodRow: View {
             if method.isDefault {
                 Text("Default")
                     .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(Theme.Colors.primaryGradientStart.opacity(0.1))
+                    .background(Theme.Colors.primary.opacity(0.1))
                     .clipShape(Capsule())
             }
 
@@ -175,7 +175,7 @@ private struct SavedMethodRow: View {
             }
         }
         .padding(16)
-        .background(Color(.systemBackground))
+        .background(Theme.Colors.pageBackground)
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .shadow(color: Color.black.opacity(0.05), radius: 8, y: 2)
     }
@@ -233,7 +233,7 @@ struct AddPaymentMethodSheet: View {
                         // Add Card
                         paymentOptionRow(
                             icon: "creditcard.fill",
-                            iconBg: Theme.Colors.primaryGradientStart,
+                            iconBg: Theme.Colors.primary,
                             iconColor: .white,
                             title: "Credit or Debit Card",
                             subtitle: "Visa, Mastercard, Amex, Discover"
@@ -249,7 +249,7 @@ struct AddPaymentMethodSheet: View {
                 HStack(spacing: 6) {
                     Image(systemName: "lock.fill")
                         .font(.system(size: 11))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                     Text("Secured by Stripe — your card details are never stored on our servers.")
                         .font(.system(size: 11))
                         .foregroundColor(Theme.Colors.secondaryLabel)
@@ -313,7 +313,7 @@ struct AddPaymentMethodSheet: View {
                     .foregroundColor(Theme.Colors.tertiaryLabel)
             }
             .padding(16)
-            .background(Color(.systemBackground))
+            .background(Theme.Colors.pageBackground)
             .clipShape(RoundedRectangle(cornerRadius: 18))
             .shadow(color: Color.black.opacity(0.05), radius: 8, y: 2)
         }
@@ -351,7 +351,7 @@ struct AddPaymentMethodSheet: View {
             Color.black.opacity(0.35).ignoresSafeArea()
             VStack(spacing: 16) {
                 ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: Theme.Colors.primaryGradientStart))
+                    .progressViewStyle(CircularProgressViewStyle(tint: Theme.Colors.primary))
                     .scaleEffect(1.4)
                 Text("Connecting to \(addedProvider)…")
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
@@ -369,7 +369,7 @@ struct AddPaymentMethodSheet: View {
             VStack(spacing: 12) {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 48))
-                    .foregroundStyle(Theme.Colors.primaryGradient)
+                    .foregroundStyle(Theme.Colors.primary)
                 Text("\(addedProvider) added!")
                     .font(.system(size: 17, weight: .bold, design: .rounded))
                     .foregroundColor(Theme.Colors.label)
@@ -457,7 +457,7 @@ struct AddCardView: View {
                                     }
                                 Image(systemName: brandIcon)
                                     .font(.system(size: 20))
-                                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                                    .foregroundColor(Theme.Colors.primary)
                             }
                             .padding(14)
                             .background(Color(.systemGray6))
@@ -527,9 +527,9 @@ struct AddCardView: View {
                             }
                         }
                         .frame(maxWidth: .infinity).frame(height: 56)
-                        .background(Theme.Colors.primaryGradient)
+                        .background(Theme.Colors.primary)
                         .clipShape(RoundedRectangle(cornerRadius: 20))
-                        .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.3), radius: 12, y: 5)
+                        .shadow(color: Theme.Colors.primary.opacity(0.3), radius: 12, y: 5)
                     }
                     .disabled(isProcessing)
 
@@ -537,13 +537,13 @@ struct AddCardView: View {
                     HStack(alignment: .top, spacing: 8) {
                         Image(systemName: "lock.shield.fill")
                             .font(.system(size: 13))
-                            .foregroundColor(Theme.Colors.primaryGradientStart)
+                            .foregroundColor(Theme.Colors.primary)
                         Text("Your card details are encrypted and sent directly to Stripe. RePlate never sees or stores your card number, CVV, or full expiry.")
                             .font(.system(size: 12))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                     }
                     .padding(14)
-                    .background(Theme.Colors.primaryGradientStart.opacity(0.06))
+                    .background(Theme.Colors.primary.opacity(0.06))
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
                 .padding(20)
@@ -563,9 +563,9 @@ struct AddCardView: View {
     private var cardPreview: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 20)
-                .fill(Theme.Colors.primaryGradient)
+                .fill(Theme.Colors.primary)
                 .frame(height: 190)
-                .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.35), radius: 16, y: 8)
+                .shadow(color: Theme.Colors.primary.opacity(0.35), radius: 16, y: 8)
 
             VStack(alignment: .leading, spacing: 0) {
                 HStack {

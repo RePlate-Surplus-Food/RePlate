@@ -117,7 +117,7 @@ struct PremiumFoodListingCard: View {
                         HStack(spacing: Theme.Spacing.xs) {
                             Image(systemName: "fork.knife")
                                 .font(.system(size: 12))
-                                .foregroundColor(Theme.Colors.primaryGradientStart)
+                                .foregroundColor(Theme.Colors.primary)
                             
                             Text(restaurant.name)
                                 .font(Theme.Typography.subheadlineMedium)
@@ -145,7 +145,7 @@ struct PremiumFoodListingCard: View {
                                 ForEach(Array(listing.dietaryInfo.prefix(3)), id: \.self) { diet in
                                     PremiumBadge(
                                         text: diet.rawValue,
-                                        style: .subtle(Theme.Colors.primaryGradientStart)
+                                        style: .subtle(Theme.Colors.primary)
                                     )
                                 }
                             }
@@ -162,7 +162,7 @@ struct PremiumFoodListingCard: View {
                                 Text("FREE")
                                     .font(Theme.Typography.title2)
                                     .fontWeight(.bold)
-                                    .foregroundStyle(Theme.Colors.primaryGradient)
+                                    .foregroundStyle(Theme.Colors.primary)
                             } else {
                                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                                     Text("$\(String(format: "%.2f", listing.discountedPrice))")
@@ -345,7 +345,7 @@ struct PremiumListingDetailView: View {
             // Category Badge
             PremiumBadge(
                 text: listing.category.rawValue,
-                style: .subtle(Theme.Colors.primaryGradientStart)
+                style: .subtle(Theme.Colors.primary)
             )
             
             // Title
@@ -360,7 +360,7 @@ struct PremiumListingDetailView: View {
                     Text("FREE")
                         .font(Theme.Typography.display)
                         .fontWeight(.heavy)
-                        .foregroundStyle(Theme.Colors.primaryGradient)
+                        .foregroundStyle(Theme.Colors.primary)
                 } else {
                     Text("$\(String(format: "%.2f", listing.discountedPrice))")
                         .font(Theme.Typography.display)
@@ -388,7 +388,7 @@ struct PremiumListingDetailView: View {
             // Quantity Available
             HStack(spacing: Theme.Spacing.xs) {
                 Image(systemName: "bag.fill")
-                    .foregroundStyle(Theme.Colors.primaryGradient)
+                    .foregroundStyle(Theme.Colors.primary)
                 Text("\(listing.availableQuantity) available")
                     .font(Theme.Typography.bodyMedium)
                     .foregroundColor(Theme.Colors.label)
@@ -441,7 +441,7 @@ struct PremiumListingDetailView: View {
                                 Text(diet.rawValue)
                             }
                             .font(Theme.Typography.caption)
-                            .foregroundColor(Theme.Colors.primaryGradientStart)
+                            .foregroundColor(Theme.Colors.primary)
                             .padding(.horizontal, Theme.Spacing.sm)
                             .padding(.vertical, Theme.Spacing.xs)
                             .background(Theme.Colors.accent.opacity(0.2))
@@ -530,7 +530,7 @@ struct PremiumListingDetailView: View {
                 HStack {
                     Image(systemName: "mappin.and.ellipse")
                         .font(.system(size: 20))
-                        .foregroundStyle(Theme.Colors.primaryGradient)
+                        .foregroundStyle(Theme.Colors.primary)
                     
                     Text("Pickup Information")
                         .font(Theme.Typography.headline)
@@ -574,7 +574,7 @@ struct PremiumListingDetailView: View {
             HStack(spacing: Theme.Spacing.base) {
                 Image(systemName: "leaf.circle.fill")
                     .font(.system(size: 40))
-                    .foregroundStyle(Theme.Colors.primaryGradient)
+                    .foregroundStyle(Theme.Colors.primary)
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Environmental Impact")
@@ -616,7 +616,7 @@ struct QuickInfoCard: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Image(systemName: icon)
                 .font(.system(size: 16))
-                .foregroundStyle(Theme.Colors.primaryGradient)
+                .foregroundStyle(Theme.Colors.primary)
             
             Text(title)
                 .font(Theme.Typography.caption)
@@ -766,7 +766,7 @@ struct ClaimListingSheet: View {
                                 } label: {
                                     Image(systemName: "minus.circle.fill")
                                         .font(.system(size: 22))
-                                        .foregroundStyle(Theme.Colors.primaryGradient)
+                                        .foregroundStyle(Theme.Colors.primary)
                                 }
                                 .disabled(selectedQuantity <= 1)
 
@@ -781,7 +781,7 @@ struct ClaimListingSheet: View {
                                 } label: {
                                     Image(systemName: "plus.circle.fill")
                                         .font(.system(size: 22))
-                                        .foregroundStyle(Theme.Colors.primaryGradient)
+                                        .foregroundStyle(Theme.Colors.primary)
                                 }
                                 .disabled(selectedQuantity >= listing.availableQuantity)
                             }
@@ -797,7 +797,7 @@ struct ClaimListingSheet: View {
                                 Spacer()
                                 Text("Free")
                                     .font(.system(size: 18, weight: .bold))
-                                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                                    .foregroundColor(Theme.Colors.primary)
                             }
                         } else {
                             HStack {
@@ -807,7 +807,7 @@ struct ClaimListingSheet: View {
                                 VStack(alignment: .trailing, spacing: 2) {
                                     Text("$\(String(format: "%.2f", totalPrice))")
                                         .font(.system(size: 20, weight: .bold))
-                                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                                        .foregroundColor(Theme.Colors.primary)
                                     Text("Saved $\(String(format: "%.2f", (listing.originalPrice - listing.discountedPrice) * Double(selectedQuantity)))")
                                         .font(.system(size: 12))
                                         .foregroundColor(.green)
@@ -816,20 +816,20 @@ struct ClaimListingSheet: View {
                         }
                     }
                     .padding(20)
-                    .background(Color(.systemBackground))
+                    .background(Theme.Colors.pageBackground)
                     .clipShape(RoundedRectangle(cornerRadius: 20))
                     .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
 
                     // Pickup info
                     HStack(spacing: 12) {
                         Image(systemName: "clock.fill")
-                            .foregroundColor(Theme.Colors.primaryGradientStart)
+                            .foregroundColor(Theme.Colors.primary)
                         Text("Pick up from \(listing.restaurantName). Bring your pickup code.")
                             .font(.system(size: 13))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                     }
                     .padding(14)
-                    .background(Theme.Colors.primaryGradientStart.opacity(0.06))
+                    .background(Theme.Colors.primary.opacity(0.06))
                     .clipShape(RoundedRectangle(cornerRadius: 14))
 
                     // Security note for paid listings
@@ -837,7 +837,7 @@ struct ClaimListingSheet: View {
                         HStack(spacing: 10) {
                             Image(systemName: "lock.fill")
                                 .font(.system(size: 13))
-                                .foregroundColor(Theme.Colors.primaryGradientStart)
+                                .foregroundColor(Theme.Colors.primary)
                             // SECURITY: Stripe handles card tokenization; no raw card data stored
                             Text("Payments secured by Stripe. Card data is never stored on your device.")
                                 .font(.system(size: 12))
@@ -907,7 +907,7 @@ struct ClaimListingSheet: View {
             VStack(spacing: 20) {
                 ZStack {
                     Circle()
-                        .fill(Theme.Colors.primaryGradientStart)
+                        .fill(Theme.Colors.primary)
                         .frame(width: 80, height: 80)
                     Image(systemName: "checkmark")
                         .font(.system(size: 34, weight: .bold))

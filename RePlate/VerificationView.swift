@@ -110,7 +110,7 @@ struct VerificationGateView: View {
                         .font(.system(size: 17, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity).frame(height: 56)
-                        .background(Theme.Colors.primaryGradient)
+                        .background(Theme.Colors.primary)
                         .clipShape(RoundedRectangle(cornerRadius: 20))
                         .shadow(color: Color(hex: "118b50").opacity(0.35), radius: 12, y: 5)
                 }
@@ -191,7 +191,7 @@ struct RestaurantVerificationView: View {
                         .padding(.bottom, 60)
                     }
                 }
-                .background(Color(.systemBackground))
+                .background(Theme.Colors.pageBackground)
                 .navigationTitle("Restaurant Verification")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -230,7 +230,7 @@ struct RestaurantVerificationView: View {
                 } label: {
                     Text(section)
                         .font(.system(size: 12, weight: .bold, design: .rounded))
-                        .foregroundColor(currentSection == idx ? Theme.Colors.primaryGradientStart : Theme.Colors.secondaryLabel)
+                        .foregroundColor(currentSection == idx ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
                         .padding(.horizontal, 12).padding(.vertical, 10)
                         .background(currentSection == idx ? Color(.systemBackground) : Color.clear)
                         .clipShape(Capsule())
@@ -361,7 +361,7 @@ struct RestaurantVerificationView: View {
                 .frame(maxWidth: .infinity).frame(height: 58)
                 .background(
                     canSubmit
-                        ? AnyShapeStyle(Theme.Colors.primaryGradient)
+                        ? AnyShapeStyle(Theme.Colors.primary)
                         : AnyShapeStyle(Color(.systemGray4))
                 )
                 .clipShape(RoundedRectangle(cornerRadius: 20))
@@ -409,7 +409,7 @@ struct RestaurantVerificationView: View {
             HStack(alignment: .top, spacing: 14) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 8)
-                        .fill(binding.wrappedValue ? Theme.Colors.primaryGradientStart : Color(.systemGray5))
+                        .fill(binding.wrappedValue ? Theme.Colors.primary : Color(.systemGray5))
                         .frame(width: 28, height: 28)
                     if binding.wrappedValue {
                         Image(systemName: "checkmark")
@@ -443,7 +443,7 @@ struct RestaurantVerificationView: View {
             Spacer()
             ZStack {
                 Circle()
-                    .fill(Theme.Colors.primaryGradient)
+                    .fill(Theme.Colors.primary)
                     .frame(width: 100, height: 100)
                     .shadow(color: Color(hex: "118b50").opacity(0.4), radius: 20, y: 8)
                 Image(systemName: "checkmark.seal.fill")
@@ -466,7 +466,7 @@ struct RestaurantVerificationView: View {
                 reviewStep("3", text: "Verification approved & badge applied")
             }
             .padding(20)
-            .background(Color(.systemBackground))
+            .background(Theme.Colors.pageBackground)
             .clipShape(RoundedRectangle(cornerRadius: 26))
             .shadow(color: Color.black.opacity(0.07), radius: 14, y: 5)
             .padding(.horizontal, 24)
@@ -476,20 +476,20 @@ struct RestaurantVerificationView: View {
                     .font(.system(size: 17, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity).frame(height: 56)
-                    .background(Theme.Colors.primaryGradient)
+                    .background(Theme.Colors.primary)
                     .clipShape(RoundedRectangle(cornerRadius: 20))
                     .shadow(color: Color(hex: "118b50").opacity(0.35), radius: 12, y: 5)
             }
             .padding(.horizontal, 24).padding(.bottom, 48)
         }
-        .background(Color(.systemBackground))
+        .background(Theme.Colors.pageBackground)
     }
 
     private func reviewStep(_ step: String, text: String) -> some View {
         HStack(spacing: 14) {
             ZStack {
                 Circle()
-                    .fill(Theme.Colors.primaryGradient)
+                    .fill(Theme.Colors.primary)
                     .frame(width: 30, height: 30)
                 Text(step)
                     .font(.system(size: 13, weight: .black, design: .rounded))
@@ -570,12 +570,12 @@ private struct UploadRow: View {
                     .padding(.horizontal, 16).padding(.vertical, 8)
                     .background(uploaded
                         ? AnyShapeStyle(Color(.systemGray5))
-                        : AnyShapeStyle(Theme.Colors.primaryGradient))
+                        : AnyShapeStyle(Theme.Colors.primary))
                     .clipShape(Capsule())
             }
         }
         .padding(16)
-        .background(Color(.systemBackground))
+        .background(Theme.Colors.pageBackground)
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(color: Color.black.opacity(0.05), radius: 8, y: 3)
         .fileImporter(

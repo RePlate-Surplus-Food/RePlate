@@ -3,7 +3,7 @@
 //  RePlate
 //
 //  Created by Jyotika Sadani on 5/26/26.
-//  Redesigned to match RePlate 2.0 Figma — playful, bold, food-first.
+//  Redesigned: cream/olive palette, no gradient headers, animated search + expandable FAB.
 //
 
 import SwiftUI
@@ -14,484 +14,288 @@ import Supabase
 struct HomeView: View {
     @EnvironmentObject var appState: AppState
     @StateObject private var viewModel = HomeViewModel()
+    @ObservedObject private var locationService = LocationService.shared
     @State private var selectedListing: FoodListing?
     @State private var showNotifications = false
     @State private var showAIAssistant = false
+    @State private var selectedCategory: String = "All"
     @Environment(\.colorScheme) var colorScheme
 
+    var filteredListings: [FoodListing] {
+        guard selectedCategory != "All" else { return viewModel.listings }
+        return viewModel.listings.filter { $0.category.rawValue.lowercased() == selectedCategory.lowercased() }
+    }
+
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            LazyVStack(spacing: 0) {
-                homeHeader
-                categoriesSection
-                freshlyRescuedSection
+        ZStack(alignment: .bottomTrailing) {
+            ScrollView(showsIndicators: false) {
+                LazyVStack(spacing: 0) {
+                    topBar
+                    statRow
+                    categoriesRow
+                    listingsStack
+                }
+                .padding(.bottom, 110)
             }
+            .background(Theme.Colors.pageBackground)
+            .refreshable { await viewModel.refreshListings() }
+            .task { await viewModel.loadListings() }
+
+            AnimatedFAB(
+                icon: appState.currentUser?.accountType == .restaurant ? "plus" : "sparkles",
+                label: appState.currentUser?.accountType == .restaurant ? "Post surplus" : "AI pick"
+            ) {
+                hapticFeedback(.medium)
+                showAIAssistant = true
+            }
+            .padding(.trailing, 20)
             .padding(.bottom, 100)
         }
-        .background(Color(.systemBackground))
-        .ignoresSafeArea(edges: .top)
-        .refreshable { await viewModel.refreshListings() }
-        .task { await viewModel.loadListings() }
-        .sheet(item: $selectedListing) { listing in
-            ListingDetailView(listing: listing)
-        }
-        .sheet(isPresented: $showNotifications) {
-            NotificationsView()
-        }
+        .sheet(item: $selectedListing) { ListingDetailView(listing: $0) }
+        .sheet(isPresented: $showNotifications) { NotificationsView() }
         .sheet(isPresented: $showAIAssistant) {
-            AIAssistantView()
-                .environmentObject(appState)
+            AIAssistantView().environmentObject(appState)
         }
     }
 
-    // MARK: - Hero Header
-    private var homeHeader: some View {
-        ZStack(alignment: .top) {
-            // Adaptive gradient — light: fresh bright green / dark: deep forest
-            LinearGradient(
-                colors: colorScheme == .dark
-                    ? [Color(hex: "030d06"), Color(hex: "0a3d1e"), Theme.Colors.primaryGradientStart]
-                    : [Color(hex: "0f7a46"), Color(hex: "17a05e"), Color(hex: "22bc74")],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea(edges: .top)
-
-            // Animated floating gradient bubbles
-            HeaderBubbles()
-                .ignoresSafeArea(edges: .top)
-
-            VStack(alignment: .leading, spacing: 0) {
-
-                // ── Top bar ──────────────────────────────────
-                HStack {
-                    HStack(spacing: 8) {
-                        Image(systemName: "location.fill")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundColor(Theme.Colors.accent)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("YOUR LOCATION")
-                                .font(.system(size: 9, weight: .bold))
-                                .foregroundColor(.white.opacity(0.50))
-                                .tracking(1.5)
-                            Text(appState.currentUser != nil ? "Downtown Manhattan" : "San Francisco, CA")
-                                .font(.system(size: 14, weight: .bold, design: .rounded))
-                                .foregroundColor(.white)
-                        }
-                    }
-                    Spacer()
-                    Button {
-                        hapticFeedback(.light)
-                        showNotifications = true
-                    } label: {
-                        ZStack(alignment: .topTrailing) {
-                            Circle()
-                                .fill(.white.opacity(0.12))
-                                .frame(width: 42, height: 42)
-                            Image(systemName: "bell.fill")
-                                .font(.system(size: 17))
-                                .foregroundColor(.white)
-                                .frame(width: 42, height: 42)
-                            Circle()
-                                .fill(Theme.Colors.accent)
-                                .frame(width: 9, height: 9)
-                                .overlay(Circle().stroke(Color.black.opacity(0.3), lineWidth: 1))
-                                .offset(x: 1, y: -1)
-                        }
-                    }
+    // MARK: - Top bar
+    private var topBar: some View {
+        HStack(alignment: .center) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("YOUR LOCATION")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundColor(Theme.Colors.secondaryLabel)
+                    .tracking(1.2)
+                HStack(spacing: 4) {
+                    Image(systemName: "location.fill")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(Theme.Colors.primary)
+                    Text(locationService.locationString)
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundColor(Theme.Colors.label)
                 }
-                .padding(.top, 60)
-                .padding(.bottom, 28)
-
-                // ── Big stat ──────────────────────────────────
-                Text("Available near you")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(.white.opacity(0.60))
-                    .padding(.bottom, 6)
-
-                HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    Text(viewModel.isLoading ? "--" : "\(viewModel.listings.count)")
-                        .font(.system(size: 58, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
-                    Text(" meals")
-                        .font(.system(size: 26, weight: .semibold, design: .rounded))
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [Theme.Colors.accent, Color(hex: "a8f0c6")],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .padding(.leading, 4)
-                }
-                .padding(.bottom, 10)
-
-                // Badge
-                HStack(spacing: 5) {
-                    Image(systemName: "arrow.up.right")
-                        .font(.system(size: 11, weight: .bold))
-                    Text("rescued today near you")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                }
-                .foregroundColor(Theme.Colors.accent)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(Capsule().fill(Theme.Colors.accent.opacity(0.15)))
-                .padding(.bottom, 24)
-
-                // ── Glass impact card ─────────────────────────
-                HStack(spacing: 0) {
-                    headerStatCell(value: "1.2k", label: "kg saved")
-                    Rectangle().fill(.white.opacity(0.15)).frame(width: 1, height: 32)
-                    headerStatCell(value: "340", label: "CO₂ reduced")
-                    Rectangle().fill(.white.opacity(0.15)).frame(width: 1, height: 32)
-                    headerStatCell(value: "$8.2k", label: "value rescued")
-                }
-                .padding(.vertical, 18)
-                .background(
-                    RoundedRectangle(cornerRadius: 20)
-                        .fill(.white.opacity(0.10))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 20)
-                                .stroke(.white.opacity(0.18), lineWidth: 1)
-                        )
-                )
-                .padding(.bottom, 18)
-
-                // ── Action pills ──────────────────────────────
-                HStack(spacing: 10) {
-                    NavigationLink(destination: SearchView()) {
-                        headerActionPill(icon: "magnifyingglass", title: "Search")
-                    }
-                    Button {
-                        hapticFeedback(.light)
-                        viewModel.toggleMapView()
-                    } label: {
-                        headerActionPill(icon: "map.fill", title: "Map View")
-                    }
-                    Button {
-                        hapticFeedback(.light)
-                        showAIAssistant = true
-                    } label: {
-                        headerActionPill(icon: "sparkles", title: "AI Pick")
-                    }
-                }
-                .padding(.bottom, 28)
             }
-            .padding(.horizontal, 20)
+            Spacer()
+            Button {
+                hapticFeedback(.light)
+                showNotifications = true
+            } label: {
+                ZStack(alignment: .topTrailing) {
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(Theme.Colors.creamCard)
+                        .frame(width: 40, height: 40)
+                        .shadow(color: Color.black.opacity(0.06), radius: 6, y: 2)
+                    Image(systemName: "bell.fill")
+                        .font(.system(size: 16))
+                        .foregroundColor(Theme.Colors.label)
+                        .frame(width: 40, height: 40)
+                    Circle()
+                        .fill(Theme.Colors.accentMauve)
+                        .frame(width: 8, height: 8)
+                        .offset(x: 1, y: -1)
+                }
+            }
         }
-        .clipShape(UnevenRoundedRectangle(topLeadingRadius: 0, bottomLeadingRadius: 32, bottomTrailingRadius: 32, topTrailingRadius: 0))
+        .padding(.horizontal, 20)
+        .padding(.top, 60)
+        .padding(.bottom, 20)
     }
 
-    private func headerStatCell(value: String, label: String) -> some View {
-        VStack(spacing: 3) {
-            Text(value)
-                .font(.system(size: 17, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
-            Text(label)
-                .font(.system(size: 11, weight: .medium))
-                .foregroundColor(.white.opacity(0.55))
+    // MARK: - Stat + search
+    private var statRow: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(viewModel.isLoading ? "--" : "\(filteredListings.count)")
+                    .font(.system(size: 52, weight: .heavy, design: .rounded))
+                    .foregroundColor(Theme.Colors.primary)
+                    .contentTransition(.numericText())
+                Text("meals available")
+                    .font(.system(size: 17, weight: .semibold, design: .rounded))
+                    .foregroundColor(Theme.Colors.secondaryLabel)
+                    .padding(.leading, 2)
+                    .padding(.bottom, 4)
+            }
+            ExpandingSearchBar(placeholder: "Search restaurants or dish…") { _ in }
         }
-        .frame(maxWidth: .infinity)
-    }
-
-    private func headerActionPill(icon: String, title: String) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(.system(size: 13, weight: .semibold))
-            Text(title)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-        }
-        .foregroundColor(.white)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 11)
-        .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(.white.opacity(0.14))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14)
-                        .stroke(.white.opacity(0.22), lineWidth: 1)
-                )
-        )
+        .padding(.horizontal, 20)
+        .padding(.bottom, 8)
     }
 
     // MARK: - Categories
-    private var categoriesSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("Categories")
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.Colors.label)
-                Spacer()
-                Button("View All") {
-                    hapticFeedback(.light)
-                    appState.selectedTab = .search
+    private var categoriesRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(["All"] + foodCategoryLabels, id: \.self) { cat in
+                    Button {
+                        hapticFeedback(.light)
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                            selectedCategory = cat
+                        }
+                    } label: {
+                        Text(cat)
+                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .foregroundColor(selectedCategory == cat ? .white : Theme.Colors.label)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 7)
+                            .background(
+                                Capsule()
+                                    .fill(selectedCategory == cat ? Theme.Colors.primary : Theme.Colors.creamCard)
+                            )
+                    }
+                    .buttonStyle(.plain)
                 }
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundColor(Theme.Colors.primaryGradientStart)
             }
             .padding(.horizontal, 20)
-            .padding(.top, 24)
-            .padding(.bottom, 16)
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 14) {
-                    ForEach(foodCategories, id: \.label) { cat in
-                        CategoryPill(cat: cat)
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 8)
-            }
+            .padding(.vertical, 10)
         }
-        .background(Color(.systemBackground))
     }
 
-    // MARK: - Freshly Rescued
-    private var freshlyRescuedSection: some View {
+    // MARK: - Listings
+    private var listingsStack: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("Freshly Rescued")
+                Text("Freshly rescued")
                     .font(.system(size: 20, weight: .bold, design: .rounded))
                     .foregroundColor(Theme.Colors.label)
                 Spacer()
                 HStack(spacing: 4) {
-                    Image(systemName: "leaf.fill")
-                        .font(.system(size: 11))
-                    Text("New Today")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                    Image(systemName: "leaf.fill").font(.system(size: 10, weight: .bold))
+                    Text("Near you").font(.system(size: 11, weight: .bold, design: .rounded))
                 }
-                .foregroundColor(Theme.Colors.primaryGradientStart)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Theme.Colors.primaryGradientStart.opacity(0.12))
+                .foregroundColor(Theme.Colors.primary)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background(Theme.Colors.primary.opacity(0.1))
                 .clipShape(Capsule())
             }
             .padding(.horizontal, 20)
-            .padding(.top, 28)
-            .padding(.bottom, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 14)
 
             if viewModel.isLoading {
-                ProgressView()
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 40)
-            } else {
-                VStack(spacing: 28) {
-                    ForEach(viewModel.listings) { listing in
-                        FigmaListingCard(listing: listing) {
-                            selectedListing = listing
-                        }
-                    }
+                ForEach(0..<3, id: \.self) { _ in
+                    ListingCardSkeleton()
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 16)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 12)
+            } else if filteredListings.isEmpty {
+                EmptyListingsView().padding(.top, 40)
+            } else {
+                ForEach(filteredListings) { listing in
+                    ListingCard(listing: listing) { selectedListing = listing }
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 16)
+                }
             }
         }
     }
 
-    // MARK: - Data
-    private let foodCategories: [(icon: String, label: String, color: Color)] = [
-        // Cuisines
-        ("flame.fill",                        "Indian",        Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("fork.knife.circle.fill",            "Italian",       Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("leaf.arrow.circlepath",             "Mexican",       Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("fish.fill",                         "Japanese",      Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("globe.asia.australia.fill",          "Asian",         Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("flame.circle.fill",                 "Korean",        Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("cup.and.saucer.fill",               "Chinese",       Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("leaf.circle.fill",                  "Thai",          Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("sun.horizon.fill",                  "Mediterranean", Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("takeoutbag.and.cup.and.straw.fill", "American",      Theme.Colors.primaryGradientStart.opacity(0.10)),
-        // Meal times
-        ("sunrise.fill",                      "Breakfast",     Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("sun.max.fill",                      "Lunch",         Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("moon.stars.fill",                   "Dinner",        Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("takeoutbag.and.cup.and.straw",      "Snacks",        Theme.Colors.primaryGradientStart.opacity(0.10)),
-        // Food types
-        ("birthday.cake.fill",                "Desserts",      Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("birthday.cake",                     "Bakery",        Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("carrot",                            "Produce",       Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("cup.and.saucer",                    "Beverages",     Theme.Colors.primaryGradientStart.opacity(0.10)),
-    ]
+    private let foodCategoryLabels = ["Indian", "Italian", "Japanese", "Mexican",
+                                       "Asian", "Breakfast", "Lunch", "Dinner",
+                                       "Desserts", "Bakery", "Vegan", "Beverages"]
 }
 
-// MARK: - Floating Header Bubbles
-private struct HeaderBubbles: View {
-    @State private var phase = false
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(
-                    RadialGradient(colors: [Theme.Colors.accent.opacity(0.55), .clear],
-                                   center: .center, startRadius: 0, endRadius: 80)
-                )
-                .frame(width: 160)
-                .blur(radius: 30)
-                .offset(x: phase ? 130 : 100, y: phase ? 40 : 70)
-                .animation(.easeInOut(duration: 7).repeatForever(autoreverses: true), value: phase)
-
-            Circle()
-                .fill(
-                    RadialGradient(colors: [Color(hex: "a8f0c6").opacity(0.45), .clear],
-                                   center: .center, startRadius: 0, endRadius: 60)
-                )
-                .frame(width: 120)
-                .blur(radius: 25)
-                .offset(x: phase ? -110 : -80, y: phase ? 160 : 120)
-                .animation(.easeInOut(duration: 9).repeatForever(autoreverses: true), value: phase)
-
-            Circle()
-                .fill(
-                    RadialGradient(colors: [Color.white.opacity(0.18), .clear],
-                                   center: .center, startRadius: 0, endRadius: 50)
-                )
-                .frame(width: 90)
-                .blur(radius: 18)
-                .offset(x: phase ? 60 : 30, y: phase ? 240 : 200)
-                .animation(.easeInOut(duration: 6).repeatForever(autoreverses: true).delay(1), value: phase)
-
-            Circle()
-                .fill(
-                    RadialGradient(colors: [Theme.Colors.primaryGradientEnd.opacity(0.5), .clear],
-                                   center: .center, startRadius: 0, endRadius: 70)
-                )
-                .frame(width: 130)
-                .blur(radius: 28)
-                .offset(x: phase ? -50 : -20, y: phase ? 60 : 30)
-                .animation(.easeInOut(duration: 8).repeatForever(autoreverses: true).delay(2), value: phase)
-        }
-        .onAppear { phase = true }
-        .allowsHitTesting(false)
-    }
-}
-
-// MARK: - Category Pill
-private struct CategoryPill: View {
-    let cat: (icon: String, label: String, color: Color)
-
-    var body: some View {
-        VStack(spacing: 6) {
-            Image(systemName: cat.icon)
-                .font(.system(size: 24, weight: .semibold))
-                .foregroundColor(Theme.Colors.primaryGradientStart)
-            Text(cat.label)
-                .font(.system(size: 11, weight: .bold, design: .rounded))
-                .foregroundColor(.secondary)
-        }
-        .frame(width: 76, height: 96)
-        .background(
-            RoundedRectangle(cornerRadius: 24)
-                .fill(cat.color)
-                .shadow(color: Color.black.opacity(0.04), radius: 6, y: 3)
-        )
-    }
-}
-
-// MARK: - Figma-style Listing Card
-struct FigmaListingCard: View {
+// MARK: - Listing Card
+struct ListingCard: View {
     let listing: FoodListing
     let onTap: () -> Void
+    @State private var pressed = false
 
     var body: some View {
-        Button(action: { onTap(); hapticFeedback(.light) }) {
+        Button {
+            hapticFeedback(.light)
+            onTap()
+        } label: {
             VStack(alignment: .leading, spacing: 0) {
-                // Image
+                // Food photo
                 ZStack(alignment: .bottom) {
-                    AsyncImage(url: nil) { _ in
-                        Rectangle()
-                            .fill(
-                                LinearGradient(
-                                    colors: [
-                                        Theme.Colors.primaryGradientStart.opacity(0.3),
-                                        Theme.Colors.primaryGradientEnd.opacity(0.5)
-                                    ],
-                                    startPoint: .topLeading, endPoint: .bottomTrailing
-                                )
-                            )
-                    } placeholder: {
-                        ZStack {
-                            Theme.Colors.primaryGradient
-                            Image(systemName: listing.category.icon)
-                                .font(.system(size: 48, weight: .medium))
-                                .foregroundColor(.white.opacity(0.8))
+                    AsyncImage(url: URL(string: listing.imageURLs.first ?? "")) { phase in
+                        switch phase {
+                        case .success(let img):
+                            img.resizable().aspectRatio(contentMode: .fill)
+                        default:
+                            ZStack {
+                                Theme.Colors.creamCard
+                                Image(systemName: listing.category.icon)
+                                    .font(.system(size: 42, weight: .light))
+                                    .foregroundColor(Theme.Colors.primary.opacity(0.4))
+                            }
                         }
                     }
-                    .frame(height: 200)
+                    .frame(height: 190)
                     .clipped()
 
-                    // Tags overlay
-                    HStack {
-                        ForEach(listing.dietaryInfo.prefix(2), id: \.self) { tag in
-                            Text(tag.rawValue)
-                                .font(.system(size: 10, weight: .bold, design: .rounded))
-                                .foregroundColor(.white)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(.black.opacity(0.35).blendMode(.normal))
-                                .background(.ultraThinMaterial)
-                                .clipShape(Capsule())
+                    HStack(alignment: .bottom) {
+                        DietaryTagsRow(tags: Array(listing.dietaryInfo.prefix(2)))
+                        Spacer()
+                        DiscountBadge(pct: Int(listing.savingsPercentage))
+                    }
+                    .padding(12)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(listing.restaurantName)
+                                .font(.system(size: 16, weight: .bold, design: .rounded))
+                                .foregroundColor(Theme.Colors.accentMauve)
+                            Text(listing.title)
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundColor(Theme.Colors.secondaryLabel)
+                                .lineLimit(1)
                         }
                         Spacer()
+                        VStack(alignment: .trailing, spacing: 1) {
+                            Text("$\(String(format: "%.2f", listing.discountedPrice))")
+                                .font(.system(size: 18, weight: .bold, design: .rounded))
+                                .foregroundColor(Theme.Colors.primary)
+                            Text("$\(String(format: "%.2f", listing.originalPrice))")
+                                .font(.system(size: 11))
+                                .foregroundColor(Theme.Colors.tertiaryLabel)
+                                .strikethrough()
+                        }
                     }
-                    .padding(14)
 
-                    // Rating badge
-                    VStack {
-                        HStack {
-                            Spacer()
+                    HStack(spacing: 10) {
+                        HStack(spacing: 3) {
+                            Image(systemName: "clock").font(.system(size: 10))
+                            Text("Pickup 6–8 PM").font(.system(size: 11, weight: .medium, design: .rounded))
+                        }
+                        HStack(spacing: 3) {
+                            Image(systemName: "location").font(.system(size: 10))
+                            Text("0.5 mi").font(.system(size: 11, weight: .medium, design: .rounded))
+                        }
+                        Spacer()
+                        if listing.quantityAvailable <= 3 {
                             HStack(spacing: 3) {
-                                Image(systemName: "star.fill")
-                                    .font(.system(size: 11))
-                                    .foregroundColor(Color(hex: "F5A623"))
-                                Text("4.8")
-                                    .font(.system(size: 12, weight: .bold, design: .rounded))
-                                    .foregroundColor(Theme.Colors.label)
+                                Image(systemName: "flame.fill").font(.system(size: 9)).foregroundColor(Theme.Colors.accentMauve)
+                                Text("\(listing.quantityAvailable) left")
+                                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                                    .foregroundColor(Theme.Colors.accentMauve)
                             }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(.regularMaterial)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                        }
-                        Spacer()
-                    }
-                    .padding(14)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 28))
-
-                // Info row
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(listing.restaurantName)
-                            .font(.system(size: 18, weight: .bold, design: .rounded))
-                            .foregroundColor(Theme.Colors.label)
-                        HStack(spacing: 14) {
-                            Label("Pickup: 6–8 PM", systemImage: "clock")
-                                .font(.system(size: 12, weight: .medium, design: .rounded))
-                                .foregroundColor(Theme.Colors.secondaryLabel)
-                            Label("0.5 mi", systemImage: "location")
-                                .font(.system(size: 12, weight: .medium, design: .rounded))
-                                .foregroundColor(Theme.Colors.secondaryLabel)
                         }
                     }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text("$\(String(format: "%.2f", listing.discountedPrice))")
-                            .font(.system(size: 20, weight: .bold, design: .rounded))
-                            .foregroundColor(Theme.Colors.primaryGradientStart)
-                        Text("$\(String(format: "%.2f", listing.originalPrice))")
-                            .font(.system(size: 12, weight: .medium, design: .rounded))
-                            .foregroundColor(Theme.Colors.secondaryLabel)
-                            .strikethrough()
-                    }
+                    .foregroundColor(Theme.Colors.secondaryLabel)
                 }
-                .padding(.top, 14)
-                .padding(.horizontal, 4)
+                .padding(.top, 10)
+                .padding(.horizontal, 2)
             }
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 20)
+                    .fill(Theme.Colors.creamCard)
+                    .shadow(color: Color.black.opacity(0.07), radius: 10, x: 0, y: 3)
+            )
         }
-        .buttonStyle(PlainButtonStyle())
-        // §1.2: Long-press context menu for reporting inappropriate listings
+        .buttonStyle(.plain)
+        .scaleEffect(pressed ? 0.97 : 1.0)
+        .animation(.spring(response: 0.25, dampingFraction: 0.75), value: pressed)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in pressed = true }
+                .onEnded   { _ in pressed = false }
+        )
         .contextMenu {
             Button(role: .destructive) {
                 Task {
@@ -512,101 +316,216 @@ struct FigmaListingCard: View {
     }
 }
 
+// MARK: - Dietary tag row (extracted to aid type-checking)
+private struct DietaryTagsRow: View {
+    let tags: [FoodListing.DietaryInfo]
+    var body: some View {
+        HStack(spacing: 5) {
+            ForEach(tags, id: \.self) { tag in
+                Text(tag.rawValue)
+                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(.black.opacity(0.45), in: Capsule())
+            }
+        }
+    }
+}
+
+// MARK: - Discount badge
+private struct DiscountBadge: View {
+    let pct: Int
+    var body: some View {
+        Text("\(pct)% off")
+            .font(.system(size: 11, weight: .bold, design: .rounded))
+            .foregroundColor(.white)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 4)
+            .background(Theme.Colors.primary, in: Capsule())
+    }
+}
+
+// MARK: - Skeleton loader
+struct ListingCardSkeleton: View {
+    @State private var shimmer = false
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Theme.Colors.creamCard)
+                .frame(height: 190)
+            VStack(alignment: .leading, spacing: 8) {
+                RoundedRectangle(cornerRadius: 4).fill(Theme.Colors.creamCard).frame(width: 140, height: 14)
+                RoundedRectangle(cornerRadius: 4).fill(Theme.Colors.creamCard).frame(width: 100, height: 11)
+            }
+            .padding(.top, 10)
+            .padding(.horizontal, 2)
+        }
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 20)
+                .fill(shimmer ? Theme.Colors.secondaryBackground.opacity(0.6) : Theme.Colors.creamCard)
+        )
+        .onAppear {
+            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { shimmer = true }
+        }
+    }
+}
+
+// MARK: - Empty state
+struct EmptyListingsView: View {
+    var body: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "leaf.circle")
+                .font(.system(size: 56, weight: .light))
+                .foregroundColor(Theme.Colors.primary.opacity(0.4))
+            Text("No listings right now")
+                .font(.system(size: 17, weight: .semibold, design: .rounded))
+                .foregroundColor(Theme.Colors.label)
+            Text("Check back soon — restaurants post surplus food throughout the day.")
+                .font(.system(size: 13))
+                .foregroundColor(Theme.Colors.secondaryLabel)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 40)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
 // MARK: - Listing Detail View (sheet)
 struct ListingDetailView: View {
     let listing: FoodListing
     @Environment(\.dismiss) var dismiss
+    @State private var rating: Int = 0
 
     var body: some View {
         NavigationView {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
-                    // Hero image placeholder
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 0) {
+                    // Hero image
                     ZStack {
-                        Theme.Colors.primaryGradient
-                        Image(systemName: listing.category.icon)
-                            .font(.system(size: 64))
-                            .foregroundColor(.white.opacity(0.8))
+                        AsyncImage(url: URL(string: listing.imageURLs.first ?? "")) { phase in
+                            switch phase {
+                            case .success(let img): img.resizable().aspectRatio(contentMode: .fill)
+                            default:
+                                ZStack {
+                                    Theme.Colors.creamCard
+                                    Image(systemName: listing.category.icon)
+                                        .font(.system(size: 56, weight: .light))
+                                        .foregroundColor(Theme.Colors.primary.opacity(0.4))
+                                }
+                            }
+                        }
+                        .frame(height: 240)
+                        .clipped()
                     }
-                    .frame(height: 260)
-                    .clipShape(RoundedRectangle(cornerRadius: 24))
-                    .padding(.horizontal, Theme.Spacing.lg)
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
 
-                    VStack(alignment: .leading, spacing: Theme.Spacing.md) {
-                        Text(listing.title)
-                            .font(Theme.Typography.title2)
-                            .foregroundColor(Theme.Colors.label)
+                    VStack(alignment: .leading, spacing: 0) {
                         Text(listing.restaurantName)
-                            .font(Theme.Typography.subheadline)
-                            .foregroundColor(Theme.Colors.secondaryLabel)
-                        Text(listing.description)
-                            .font(Theme.Typography.body)
-                            .foregroundColor(Theme.Colors.secondaryLabel)
+                            .font(.system(size: 13, weight: .bold, design: .rounded))
+                            .foregroundColor(Theme.Colors.accentMauve)
+                            .padding(.top, 18)
 
-                        // Price row
-                        HStack {
+                        Text(listing.title)
+                            .font(.system(size: 24, weight: .bold, design: .rounded))
+                            .foregroundColor(Theme.Colors.label)
+                            .padding(.top, 4)
+
+                        HStack(spacing: 6) {
+                            ForEach(listing.dietaryInfo.prefix(3), id: \.self) { tag in
+                                Text(tag.rawValue)
+                                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                                    .foregroundColor(Theme.Colors.primary)
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 4)
+                                    .background(Capsule().fill(Theme.Colors.primary.opacity(0.1)))
+                            }
+                        }
+                        .padding(.top, 10)
+
+                        Text(listing.description)
+                            .font(.system(size: 14))
+                            .foregroundColor(Theme.Colors.secondaryLabel)
+                            .lineSpacing(3)
+                            .padding(.top, 12)
+
+                        HStack(alignment: .firstTextBaseline) {
                             Text("$\(String(format: "%.2f", listing.discountedPrice))")
                                 .font(.system(size: 32, weight: .bold, design: .rounded))
-                                .foregroundStyle(Theme.Colors.primaryGradient)
+                                .foregroundColor(Theme.Colors.primary)
                             Text("$\(String(format: "%.2f", listing.originalPrice))")
-                                .font(Theme.Typography.title3)
-                                .foregroundColor(Theme.Colors.secondaryLabel)
+                                .font(.system(size: 15, weight: .medium))
+                                .foregroundColor(Theme.Colors.tertiaryLabel)
                                 .strikethrough()
+                                .padding(.leading, 4)
                             Spacer()
-                            Text("\(Int(listing.savingsPercentage))% off")
-                                .font(.system(size: 13, weight: .bold, design: .rounded))
-                                .foregroundColor(Theme.Colors.primaryGradientStart)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(Theme.Colors.primaryGradientStart.opacity(0.12))
-                                .clipShape(Capsule())
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text("Pickup by").font(.system(size: 11)).foregroundColor(Theme.Colors.secondaryLabel)
+                                Text("8:00 PM").font(.system(size: 14, weight: .bold, design: .rounded)).foregroundColor(Theme.Colors.label)
+                            }
                         }
+                        .padding(.top, 16)
 
-                        PrimaryButton("Reserve Now") {
+                        HStack(spacing: 10) {
+                            Image(systemName: "leaf.fill").font(.system(size: 16)).foregroundColor(Theme.Colors.accentMauve)
+                            Text("Saves ~0.8 kg CO₂ and keeps this meal out of landfill.")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundColor(Theme.Colors.accentMauve)
+                        }
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(Theme.Colors.accentMauve.opacity(0.08)))
+                        .padding(.top, 14)
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Rate this listing")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundColor(Theme.Colors.secondaryLabel)
+                            PeekRating(value: $rating, count: 5)
+                        }
+                        .padding(.top, 18)
+
+                        PrimaryButton("Reserve now · $\(String(format: "%.2f", listing.discountedPrice))") {
                             hapticFeedback(.success)
                             dismiss()
                         }
-                        .padding(.top, Theme.Spacing.sm)
+                        .padding(.top, 20)
                     }
-                    .padding(.horizontal, Theme.Spacing.lg)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 40)
                 }
-                .padding(.bottom, 40)
             }
+            .background(Theme.Colors.pageBackground)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Close") { dismiss() }
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                    Button("Close") { dismiss() }.foregroundColor(Theme.Colors.primary)
                 }
             }
         }
     }
 }
 
-// MARK: - Notifications View (placeholder)
-// §4.5.4: Push notification preferences — explicit opt-in required;
-// users must always be able to opt out of marketing notifications.
+// MARK: - Notifications View
+// §4.5.4: Push notification preferences — explicit opt-in required.
 struct NotificationsView: View {
     @Environment(\.dismiss) var dismiss
-
     @State private var permissionStatus: UNAuthorizationStatus = .notDetermined
     @State private var orderUpdates    = true
     @State private var newListingsNearby = true
-    @State private var marketingOffers  = false  // off by default — §4.5.4 requires opt-in
+    @State private var marketingOffers  = false
     @State private var reminders        = true
 
     var body: some View {
         NavigationView {
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 24) {
-                    // System permission card
-                    permissionCard
-                        .padding(.top, 16)
-
+                VStack(spacing: 20) {
+                    permissionCard.padding(.top, 16)
                     if permissionStatus == .authorized || permissionStatus == .provisional {
                         preferencesSection
                     }
-
                     Spacer(minLength: 40)
                 }
                 .padding(.horizontal, 20)
@@ -617,176 +536,121 @@ struct NotificationsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") { dismiss() }
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                    Button("Done") { dismiss() }.foregroundColor(Theme.Colors.primary)
                 }
             }
             .task { await refreshPermissionStatus() }
         }
     }
 
-    // MARK: - System Permission Card
-
     private var permissionCard: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 14) {
             ZStack {
-                Circle()
-                    .fill(permissionStatus == .authorized
-                          ? Theme.Colors.primaryGradientStart.opacity(0.12)
-                          : Color(.systemGray5))
-                    .frame(width: 72, height: 72)
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(permissionStatus == .authorized ? Theme.Colors.primary.opacity(0.1) : Color(.systemGray5))
+                    .frame(width: 64, height: 64)
                 Image(systemName: permissionStatus == .authorized ? "bell.fill" : "bell.slash.fill")
-                    .font(.system(size: 30))
-                    .foregroundColor(permissionStatus == .authorized
-                                     ? Theme.Colors.primaryGradientStart
-                                     : Theme.Colors.secondaryLabel)
+                    .font(.system(size: 26))
+                    .foregroundColor(permissionStatus == .authorized ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
             }
-
-            VStack(spacing: 6) {
+            VStack(spacing: 5) {
                 Text(permissionStatus == .authorized ? "Notifications are on" : "Turn on notifications")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(.system(size: 16, weight: .bold, design: .rounded))
                     .foregroundColor(Theme.Colors.label)
                 Text(permissionStatus == .authorized
                      ? "You'll be notified about order updates and listings near you."
-                     : "Stay updated when your order is ready and new deals drop nearby. You can customise or turn off at any time.")
-                    .font(.system(size: 14))
+                     : "Stay updated when your order is ready and new deals drop nearby.")
+                    .font(.system(size: 13))
                     .foregroundColor(Theme.Colors.secondaryLabel)
                     .multilineTextAlignment(.center)
             }
-
             if permissionStatus == .notDetermined {
-                // §4.5.4: First-time explicit opt-in request
-                Button {
-                    Task { await requestPermission() }
-                } label: {
-                    Text("Enable Notifications")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                Button { Task { await requestPermission() } } label: {
+                    Text("Enable notifications")
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
-                        .frame(maxWidth: .infinity).frame(height: 52)
-                        .background(Theme.Colors.primaryGradient)
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .frame(maxWidth: .infinity).frame(height: 48)
+                        .background(Theme.Colors.primary)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
             } else if permissionStatus == .denied {
                 Button {
-                    if let url = URL(string: UIApplication.openSettingsURLString) {
-                        UIApplication.shared.open(url)
-                    }
+                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                 } label: {
-                    Text("Open Settings")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
-                        .frame(maxWidth: .infinity).frame(height: 52)
-                        .background(Theme.Colors.primaryGradientStart.opacity(0.1))
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                    Text("Open settings")
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .foregroundColor(Theme.Colors.primary)
+                        .frame(maxWidth: .infinity).frame(height: 48)
+                        .background(Theme.Colors.primary.opacity(0.1))
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
             }
         }
-        .padding(20)
-        .background(Color(.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .shadow(color: Color.black.opacity(0.06), radius: 10, y: 3)
+        .padding(18)
+        .background(Theme.Colors.creamCard)
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .shadow(color: Color.black.opacity(0.05), radius: 8, y: 2)
     }
-
-    // MARK: - Notification Preferences
 
     private var preferencesSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             Text("What to notify me about")
-                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .font(.system(size: 12, weight: .bold, design: .rounded))
                 .foregroundColor(Theme.Colors.secondaryLabel)
                 .tracking(0.5)
-                .padding(.horizontal, 4)
-
+                .padding(.horizontal, 2)
             VStack(spacing: 0) {
-                notifRow(
-                    icon: "bag.fill",
-                    iconColor: Theme.Colors.primaryGradientStart,
-                    title: "Order Updates",
-                    subtitle: "Ready for pickup, confirmed, changes",
-                    value: $orderUpdates
-                )
-                Divider().padding(.leading, 64)
-                notifRow(
-                    icon: "location.fill",
-                    iconColor: Color(hex: "FF6B35"),
-                    title: "Nearby Listings",
-                    subtitle: "New surplus food posted close to you",
-                    value: $newListingsNearby
-                )
-                Divider().padding(.leading, 64)
-                notifRow(
-                    icon: "clock.fill",
-                    iconColor: Color(hex: "5856D6"),
-                    title: "Pickup Reminders",
-                    subtitle: "Reminded before your pickup window closes",
-                    value: $reminders
-                )
-                Divider().padding(.leading, 64)
-                // §4.5.4: Marketing must be opt-in, with clear description of what will be sent
-                notifRow(
-                    icon: "tag.fill",
-                    iconColor: Color(hex: "FF9500"),
-                    title: "Deals & Promotions",
-                    subtitle: "Special offers from restaurants you follow",
-                    value: $marketingOffers
-                )
+                notifRow(icon: "bag.fill", iconColor: Theme.Colors.primary,
+                         title: "Order updates", subtitle: "Ready for pickup, confirmed", value: $orderUpdates)
+                Divider().padding(.leading, 60)
+                notifRow(icon: "location.fill", iconColor: Theme.Colors.accentMauve,
+                         title: "Nearby listings", subtitle: "New surplus food posted close to you", value: $newListingsNearby)
+                Divider().padding(.leading, 60)
+                notifRow(icon: "clock.fill", iconColor: Color(hex: "5856D6"),
+                         title: "Pickup reminders", subtitle: "Reminded before your window closes", value: $reminders)
+                Divider().padding(.leading, 60)
+                notifRow(icon: "tag.fill", iconColor: Color(hex: "FF9500"),
+                         title: "Deals & promotions", subtitle: "Special offers from restaurants", value: $marketingOffers)
             }
-            .background(Color(.systemBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 20))
-            .shadow(color: Color.black.opacity(0.06), radius: 10, y: 3)
+            .background(Theme.Colors.creamCard)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .shadow(color: Color.black.opacity(0.05), radius: 8, y: 2)
 
-            Text("You can always manage these in your iPhone's Settings → Notifications → RePlate.")
-                .font(.system(size: 12))
+            Text("Manage these in Settings → Notifications → RePlate.")
+                .font(.system(size: 11))
                 .foregroundColor(Theme.Colors.tertiaryLabel)
-                .padding(.horizontal, 4)
+                .padding(.horizontal, 2)
         }
     }
 
-    private func notifRow(
-        icon: String, iconColor: Color,
-        title: String, subtitle: String,
-        value: Binding<Bool>
-    ) -> some View {
-        HStack(spacing: 14) {
+    private func notifRow(icon: String, iconColor: Color, title: String, subtitle: String, value: Binding<Bool>) -> some View {
+        HStack(spacing: 12) {
             ZStack {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(iconColor.opacity(0.12))
-                    .frame(width: 40, height: 40)
-                Image(systemName: icon)
-                    .font(.system(size: 17))
-                    .foregroundColor(iconColor)
+                RoundedRectangle(cornerRadius: 9)
+                    .fill(iconColor.opacity(0.1))
+                    .frame(width: 36, height: 36)
+                Image(systemName: icon).font(.system(size: 15)).foregroundColor(iconColor)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(Theme.Colors.label)
-                Text(subtitle)
-                    .font(.system(size: 12))
-                    .foregroundColor(Theme.Colors.secondaryLabel)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.system(size: 14, weight: .semibold, design: .rounded)).foregroundColor(Theme.Colors.label)
+                Text(subtitle).font(.system(size: 11)).foregroundColor(Theme.Colors.secondaryLabel)
             }
             Spacer()
-            Toggle("", isOn: value)
-                .labelsHidden()
-                .tint(Theme.Colors.primaryGradientStart)
+            Toggle("", isOn: value).labelsHidden().tint(Theme.Colors.primary)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
     }
-
-    // MARK: - Permission Helpers
 
     private func refreshPermissionStatus() async {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         permissionStatus = settings.authorizationStatus
     }
-
     private func requestPermission() async {
         do {
             let granted = try await UNUserNotificationCenter.current()
                 .requestAuthorization(options: [.alert, .sound, .badge])
             permissionStatus = granted ? .authorized : .denied
-        } catch {
-            permissionStatus = .denied
-        }
+        } catch { permissionStatus = .denied }
     }
 }

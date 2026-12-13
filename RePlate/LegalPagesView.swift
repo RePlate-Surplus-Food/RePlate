@@ -45,7 +45,7 @@ struct LegalPageView: View {
                     HStack(spacing: 14) {
                         ZStack {
                             RoundedRectangle(cornerRadius: 16)
-                                .fill(Theme.Colors.primaryGradient)
+                                .fill(Theme.Colors.primary)
                                 .frame(width: 56, height: 56)
                             Image(systemName: page.icon)
                                 .font(.system(size: 24, weight: .semibold))
@@ -130,7 +130,7 @@ private struct BulletList: View {
                 HStack(alignment: .top, spacing: 10) {
                     Text("•")
                         .font(.system(size: 14, weight: .bold))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                     Text(item)
                         .font(.system(size: 14, weight: .regular, design: .rounded))
                         .foregroundColor(Theme.Colors.secondaryLabel)

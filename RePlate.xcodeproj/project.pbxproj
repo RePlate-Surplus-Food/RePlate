@@ -280,6 +280,7 @@
 				DEVELOPMENT_TEAM = UBP8JR5HB5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "RePlate uses your camera to scan restaurant menus and automatically import food items into your listings.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "RePlate uses your location to show surplus food and restaurants near you.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "RePlate accesses your photo library so you can select menu images to scan and import food items.";
@@ -303,7 +304,6 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				XROS_DEPLOYMENT_TARGET = 26.2;
 			};
 			name = Debug;
 		};
@@ -317,6 +317,7 @@
 				DEVELOPMENT_TEAM = UBP8JR5HB5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "RePlate uses your camera to scan restaurant menus and automatically import food items into your listings.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "RePlate uses your location to show surplus food and restaurants near you.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "RePlate accesses your photo library so you can select menu images to scan and import food items.";
@@ -340,7 +341,6 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				XROS_DEPLOYMENT_TARGET = 26.2;
 			};
 			name = Release;
 		};

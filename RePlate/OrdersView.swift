@@ -62,7 +62,7 @@ struct OrdersView: View {
                             .frame(width: 44, height: 44)
                         Text("\(viewModel.pendingOrders.count)")
                             .font(.system(size: 18, weight: .black, design: .rounded))
-                            .foregroundColor(Theme.Colors.primaryGradientStart)
+                            .foregroundColor(Theme.Colors.primary)
                     }
                 }
             }
@@ -70,7 +70,7 @@ struct OrdersView: View {
             .padding(.bottom, 44)
         }
         .padding(.horizontal, 20)
-        .background(Theme.Colors.primaryGradient)
+        .background(Theme.Colors.primary)
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40))
     }
 
@@ -81,7 +81,7 @@ struct OrdersView: View {
             pillTabButton(title: "Completed", index: 1)
         }
         .padding(6)
-        .background(Color(.systemBackground))
+        .background(Theme.Colors.pageBackground)
         .clipShape(RoundedRectangle(cornerRadius: 26))
         .shadow(color: Color.black.opacity(0.09), radius: 14, y: 5)
         .padding(.horizontal, 20)
@@ -103,7 +103,7 @@ struct OrdersView: View {
                 .background(
                     Group {
                         if viewModel.selectedTab == index {
-                            Theme.Colors.primaryGradient
+                            Theme.Colors.primary
                                 .clipShape(RoundedRectangle(cornerRadius: 20))
                         }
                     }
@@ -178,11 +178,11 @@ struct OrdersView: View {
         VStack(spacing: 16) {
             ZStack {
                 Circle()
-                    .fill(Theme.Colors.primaryGradientStart.opacity(0.1))
+                    .fill(Theme.Colors.primary.opacity(0.1))
                     .frame(width: 100, height: 100)
                 Image(systemName: icon)
                     .font(.system(size: 44, weight: .medium))
-                    .foregroundColor(Theme.Colors.primaryGradientStart.opacity(0.5))
+                    .foregroundColor(Theme.Colors.primary.opacity(0.5))
             }
             VStack(spacing: 6) {
                 Text(title)
@@ -217,11 +217,11 @@ private struct OrderSummaryCard: View {
                 HStack(alignment: .center, spacing: 0) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 16)
-                            .fill(Theme.Colors.primaryGradientStart.opacity(0.12))
+                            .fill(Theme.Colors.primary.opacity(0.12))
                             .frame(width: 52, height: 52)
                         Image(systemName: "fork.knife.circle.fill")
                             .font(.system(size: 28))
-                            .foregroundStyle(Theme.Colors.primaryGradient)
+                            .foregroundStyle(Theme.Colors.primary)
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
@@ -260,7 +260,7 @@ private struct OrderSummaryCard: View {
                             .tracking(1.5)
                         Text(order.pickupCode)
                             .font(.system(size: 22, weight: .black, design: .monospaced))
-                            .foregroundStyle(Theme.Colors.primaryGradient)
+                            .foregroundStyle(Theme.Colors.primary)
                     }
 
                     Spacer()
@@ -274,7 +274,7 @@ private struct OrderSummaryCard: View {
                         HStack(spacing: 4) {
                             Image(systemName: "clock.fill")
                                 .font(.system(size: 11))
-                                .foregroundColor(Theme.Colors.primaryGradientStart)
+                                .foregroundColor(Theme.Colors.primary)
                             Text(order.pickupWindowStart.formatted(date: .omitted, time: .shortened))
                                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                                 .foregroundColor(Theme.Colors.label)
@@ -296,7 +296,7 @@ private struct OrderSummaryCard: View {
                 }
                 .padding(20)
             }
-            .background(Color(.systemBackground))
+            .background(Theme.Colors.pageBackground)
             .clipShape(RoundedRectangle(cornerRadius: 24))
             .shadow(color: Color.black.opacity(0.07), radius: 14, y: 5)
         }
@@ -406,16 +406,16 @@ struct OrderDetailView: View {
                 // SECURITY: this code must be validated server-side; client display is for UX only
                 Text(order.pickupCode)
                     .font(.system(size: 48, weight: .bold, design: .monospaced))
-                    .foregroundStyle(Theme.Colors.primaryGradient)
+                    .foregroundStyle(Theme.Colors.primary)
 
                 // Countdown timer until pickup window closes
                 HStack(spacing: 4) {
                     Image(systemName: "clock.fill")
                         .font(.system(size: 12))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                     Text("Expires in \(pickupCountdown)")
                         .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                 }
 
                 Text("Show this code to the restaurant")
@@ -463,7 +463,7 @@ struct OrderDetailView: View {
             HStack(spacing: Theme.Spacing.md) {
                 Image(systemName: "fork.knife.circle.fill")
                     .font(.system(size: 40))
-                    .foregroundStyle(Theme.Colors.primaryGradient)
+                    .foregroundStyle(Theme.Colors.primary)
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(restaurant.name)
@@ -474,7 +474,7 @@ struct OrderDetailView: View {
                         .foregroundColor(Theme.Colors.secondaryLabel)
                     Text(restaurant.phoneNumber)
                         .font(Theme.Typography.caption)
-                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                        .foregroundColor(Theme.Colors.primary)
                 }
 
                 Spacer()
@@ -541,7 +541,7 @@ struct OrderDetailView: View {
                 }
             }
             .font(Theme.Typography.headline)
-            .foregroundColor(Theme.Colors.primaryGradientStart)
+            .foregroundColor(Theme.Colors.primary)
 
             if order.status == .pending && !isCancelled {
                 Button("Cancel Order") {
@@ -590,7 +590,7 @@ struct TimelineItem: View {
             Image(systemName: icon)
                 .font(.title3)
                 .foregroundColor(
-                    isCompleted ? Theme.Colors.primaryGradientStart : Theme.Colors.tertiaryLabel
+                    isCompleted ? Theme.Colors.primary : Theme.Colors.tertiaryLabel
                 )
                 .frame(width: 24)
 

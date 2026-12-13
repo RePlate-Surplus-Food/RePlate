@@ -112,7 +112,7 @@ struct PostSurplusView: View {
                         ))
                 }
             }
-            .background(Color(.systemBackground))
+            .background(Theme.Colors.pageBackground)
             .animation(.spring(response: 0.38, dampingFraction: 0.86), value: step)
 
             // Success overlay
@@ -160,7 +160,7 @@ struct PostSurplusView: View {
                     ForEach(1...5, id: \.self) { s in
                         Capsule()
                             .fill(s <= step
-                                  ? Theme.Colors.primaryGradientStart
+                                  ? Theme.Colors.primary
                                   : Color(.systemGray5))
                             .frame(width: s == step ? 28 : 20, height: 5)
                             .animation(.spring(response: 0.35, dampingFraction: 0.8), value: step)
@@ -195,9 +195,9 @@ struct PostSurplusView: View {
             // Upload zone
             ZStack {
                 RoundedRectangle(cornerRadius: 32)
-                    .fill(Theme.Colors.primaryGradientStart.opacity(0.04))
+                    .fill(Theme.Colors.primary.opacity(0.04))
                 RoundedRectangle(cornerRadius: 32)
-                    .stroke(Theme.Colors.primaryGradientStart.opacity(0.22),
+                    .stroke(Theme.Colors.primary.opacity(0.22),
                             style: StrokeStyle(lineWidth: 2, dash: [10, 6]))
                 VStack(spacing: 16) {
                     ZStack {
@@ -208,8 +208,8 @@ struct PostSurplusView: View {
                         Image(systemName: hasPhoto ? "checkmark.circle.fill" : "photo.on.rectangle.angled")
                             .font(.system(size: 34, weight: .medium))
                             .foregroundStyle(hasPhoto
-                                ? AnyShapeStyle(Theme.Colors.primaryGradientStart)
-                                : AnyShapeStyle(Theme.Colors.primaryGradient))
+                                ? AnyShapeStyle(Theme.Colors.primary)
+                                : AnyShapeStyle(Theme.Colors.primary))
                     }
                     Text(hasPhoto ? "Photo Added" : "Upload Photo")
                         .font(.system(size: 16, weight: .bold, design: .rounded))
@@ -259,7 +259,7 @@ struct PostSurplusView: View {
                                 VStack(spacing: 8) {
                                     Image(systemName: cat.icon)
                                         .font(.system(size: 22, weight: .medium))
-                                        .foregroundColor(foodType == cat.name ? .white : Theme.Colors.primaryGradientStart)
+                                        .foregroundColor(foodType == cat.name ? .white : Theme.Colors.primary)
                                     Text(cat.name.uppercased())
                                         .font(.system(size: 9, weight: .black, design: .rounded))
                                         .tracking(0.5)
@@ -267,8 +267,8 @@ struct PostSurplusView: View {
                                 }
                                 .frame(maxWidth: .infinity).padding(.vertical, 14)
                                 .background(foodType == cat.name
-                                    ? Theme.Colors.primaryGradient
-                                    : LinearGradient(colors: [Color(.systemBackground)], startPoint: .leading, endPoint: .trailing))
+                                    ? Theme.Colors.primary
+                                    : Color(.systemBackground))
                                 .clipShape(RoundedRectangle(cornerRadius: 22))
                                 .overlay(RoundedRectangle(cornerRadius: 22)
                                     .stroke(foodType == cat.name ? Color.clear : Color(.systemGray4), lineWidth: 1))
@@ -290,7 +290,7 @@ struct PostSurplusView: View {
                                     .frame(width: 52, height: 52)
                                 Image(systemName: "minus")
                                     .font(.system(size: 18, weight: .bold))
-                                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                                    .foregroundColor(Theme.Colors.primary)
                             }
                         }
                         Spacer()
@@ -308,7 +308,7 @@ struct PostSurplusView: View {
                                     .frame(width: 52, height: 52)
                                 Image(systemName: "plus")
                                     .font(.system(size: 18, weight: .bold))
-                                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                                    .foregroundColor(Theme.Colors.primary)
                             }
                         }
                     }
@@ -346,8 +346,8 @@ struct PostSurplusView: View {
                     ZStack {
                         RoundedRectangle(cornerRadius: 16)
                             .fill(isFree
-                                  ? Theme.Colors.primaryGradient
-                                  : LinearGradient(colors: [Color(.systemGray6)], startPoint: .leading, endPoint: .trailing))
+                                  ? Theme.Colors.primary
+                                  : Color(.systemGray6))
                             .frame(width: 48, height: 48)
                         Image(systemName: "heart.fill")
                             .font(.system(size: 20))
@@ -356,7 +356,7 @@ struct PostSurplusView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Offer for Free")
                             .font(.system(size: 16, weight: .black, design: .rounded))
-                            .foregroundColor(isFree ? Theme.Colors.primaryGradientStart : Theme.Colors.label)
+                            .foregroundColor(isFree ? Theme.Colors.primary : Theme.Colors.label)
                         Text("Maximum community impact")
                             .font(.system(size: 12, weight: .medium, design: .rounded))
                             .foregroundColor(Theme.Colors.secondaryLabel)
@@ -364,7 +364,7 @@ struct PostSurplusView: View {
                     Spacer()
                     ZStack {
                         Circle()
-                            .fill(isFree ? Theme.Colors.primaryGradientStart : Color(.systemGray5))
+                            .fill(isFree ? Theme.Colors.primary : Color(.systemGray5))
                             .frame(width: 26, height: 26)
                         if isFree {
                             Image(systemName: "checkmark")
@@ -377,8 +377,8 @@ struct PostSurplusView: View {
                 .background(isFree ? Theme.Colors.accent.opacity(0.4) : Color(.systemBackground))
                 .clipShape(RoundedRectangle(cornerRadius: 26))
                 .overlay(RoundedRectangle(cornerRadius: 26)
-                    .stroke(isFree ? Theme.Colors.primaryGradientStart.opacity(0.4) : Color(.systemGray4), lineWidth: 1.5))
-                .shadow(color: isFree ? Theme.Colors.primaryGradientStart.opacity(0.15) : Color.black.opacity(0.04),
+                    .stroke(isFree ? Theme.Colors.primary.opacity(0.4) : Color(.systemGray4), lineWidth: 1.5))
+                .shadow(color: isFree ? Theme.Colors.primary.opacity(0.15) : Color.black.opacity(0.04),
                         radius: 10, y: 4)
             }
             .buttonStyle(PlainButtonStyle())
@@ -390,23 +390,23 @@ struct PostSurplusView: View {
                         HStack(spacing: 12) {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 14)
-                                    .fill(Theme.Colors.primaryGradientStart.opacity(0.1))
+                                    .fill(Theme.Colors.primary.opacity(0.1))
                                     .frame(width: 46, height: 46)
                                 Image(systemName: "dollarsign")
                                     .font(.system(size: 20, weight: .bold))
-                                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                                    .foregroundColor(Theme.Colors.primary)
                             }
                             ZStack(alignment: .leading) {
                                 if originalDigits.isEmpty {
                                     Text("0.00")
                                         .font(.system(size: 34, weight: .black, design: .rounded))
                                         .foregroundColor(Color(.systemGray4))
+                                        .allowsHitTesting(false)
                                 }
                                 TextField("", text: $originalDigits)
                                     .font(.system(size: 34, weight: .black, design: .rounded))
-                                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                                    .foregroundColor(Theme.Colors.primary)
                                     .keyboardType(.numberPad)
-                                    .opacity(originalDigits.isEmpty ? 0 : 1)
                                     .onChange(of: originalDigits) { _, v in
                                         let digits = v.filter { $0.isNumber }
                                         originalDigits = digits.count <= 8 ? digits : String(digits.prefix(8))
@@ -435,7 +435,7 @@ struct PostSurplusView: View {
                                         .tracking(1.0)
                                     Text(manualOverride ? displayOverride : displaySuggested)
                                         .font(.system(size: 32, weight: .heavy, design: .rounded))
-                                        .foregroundStyle(Theme.Colors.primaryGradient)
+                                        .foregroundStyle(Theme.Colors.primary)
                                 }
                                 Spacer()
                                 // Strikethrough original
@@ -451,7 +451,7 @@ struct PostSurplusView: View {
                                 }
                             }
                             .padding(18)
-                            .background(Theme.Colors.primaryGradientStart.opacity(0.06))
+                            .background(Theme.Colors.primary.opacity(0.06))
                             .clipShape(RoundedRectangle(cornerRadius: 22))
 
                             // Manual override
@@ -463,21 +463,21 @@ struct PostSurplusView: View {
                                 } label: {
                                     Text("Override price")
                                         .font(.system(size: 12, weight: .bold, design: .rounded))
-                                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                                        .foregroundColor(Theme.Colors.primary)
                                 }
                             } else {
                                 HStack(spacing: 12) {
                                     ZStack {
                                         RoundedRectangle(cornerRadius: 12)
-                                            .fill(Theme.Colors.primaryGradientStart.opacity(0.1))
+                                            .fill(Theme.Colors.primary.opacity(0.1))
                                             .frame(width: 38, height: 38)
                                         Image(systemName: "dollarsign")
                                             .font(.system(size: 16, weight: .bold))
-                                            .foregroundColor(Theme.Colors.primaryGradientStart)
+                                            .foregroundColor(Theme.Colors.primary)
                                     }
                                     TextField("", text: $overrideDigits)
                                         .font(.system(size: 22, weight: .heavy, design: .rounded))
-                                        .foregroundColor(Theme.Colors.primaryGradientStart)
+                                        .foregroundColor(Theme.Colors.primary)
                                         .keyboardType(.numberPad)
                                         .onChange(of: overrideDigits) { _, v in
                                             let d = v.filter { $0.isNumber }
@@ -562,11 +562,11 @@ struct PostSurplusView: View {
                                 .foregroundColor(.white) }
                         }
                         .padding(.horizontal, 18).padding(.vertical, 16)
-                        .background(selected ? Theme.Colors.primaryGradient
-                                    : LinearGradient(colors: [Color(.systemBackground)], startPoint: .leading, endPoint: .trailing))
+                        .background(selected ? Theme.Colors.primary
+                                    : Color(.systemBackground))
                         .clipShape(RoundedRectangle(cornerRadius: 24))
                         .overlay(RoundedRectangle(cornerRadius: 24).stroke(selected ? Color.clear : Color(.systemGray4), lineWidth: 1))
-                        .shadow(color: selected ? Theme.Colors.primaryGradientStart.opacity(0.25) : Color.black.opacity(0.04),
+                        .shadow(color: selected ? Theme.Colors.primary.opacity(0.25) : Color.black.opacity(0.04),
                                 radius: 10, y: 4)
                     }
                     .buttonStyle(PlainButtonStyle())
@@ -585,10 +585,10 @@ struct PostSurplusView: View {
                             displayedComponents: [.date, .hourAndMinute]
                         )
                         .datePickerStyle(.graphical)
-                        .tint(Theme.Colors.primaryGradientStart)
+                        .tint(Theme.Colors.primary)
                     }
                     .padding(20)
-                    .background(Color(.systemBackground))
+                    .background(Theme.Colors.pageBackground)
                     .clipShape(RoundedRectangle(cornerRadius: 26))
                     .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
                     .transition(.opacity.combined(with: .move(edge: .top)))
@@ -619,10 +619,10 @@ struct PostSurplusView: View {
                     RoundedRectangle(cornerRadius: 28)
                         .fill(Theme.Colors.accent.opacity(0.5))
                         .frame(width: 76, height: 76)
-                        .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.2), radius: 12, y: 6)
+                        .shadow(color: Theme.Colors.primary.opacity(0.2), radius: 12, y: 6)
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 30, weight: .semibold))
-                        .foregroundStyle(Theme.Colors.primaryGradient)
+                        .foregroundStyle(Theme.Colors.primary)
                 }
                 Text("Review Listing")
                     .font(.system(size: 28, weight: .heavy, design: .rounded))
@@ -640,7 +640,7 @@ struct PostSurplusView: View {
                     if hasPhoto {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: 36))
-                            .foregroundColor(Theme.Colors.primaryGradientStart.opacity(0.6))
+                            .foregroundColor(Theme.Colors.primary.opacity(0.6))
                     } else {
                         VStack(spacing: 6) {
                             Image(systemName: "photo")
@@ -662,10 +662,10 @@ struct PostSurplusView: View {
                             if !foodType.isEmpty {
                                 Text(foodType.uppercased())
                                     .font(.system(size: 9, weight: .black, design: .rounded))
-                                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                                    .foregroundColor(Theme.Colors.primary)
                                     .tracking(0.8)
                                     .padding(.horizontal, 10).padding(.vertical, 4)
-                                    .background(Theme.Colors.primaryGradientStart.opacity(0.1))
+                                    .background(Theme.Colors.primary.opacity(0.1))
                                     .clipShape(Capsule())
                             }
                         }
@@ -673,7 +673,7 @@ struct PostSurplusView: View {
                         VStack(alignment: .trailing, spacing: 4) {
                             Text(isFree ? "Free" : (manualOverride ? displayOverride : displaySuggested))
                                 .font(.system(size: 24, weight: .heavy, design: .rounded))
-                                .foregroundStyle(Theme.Colors.primaryGradient)
+                                .foregroundStyle(Theme.Colors.primary)
                             Text("Qty: \(quantity)")
                                 .font(.system(size: 11, weight: .bold, design: .rounded))
                                 .foregroundColor(Theme.Colors.secondaryLabel)
@@ -683,7 +683,7 @@ struct PostSurplusView: View {
                     HStack(spacing: 10) {
                         Image(systemName: "clock.fill")
                             .font(.system(size: 13))
-                            .foregroundColor(Theme.Colors.primaryGradientStart)
+                            .foregroundColor(Theme.Colors.primary)
                         Text("Pickup: \(pickupLabel)")
                             .font(.system(size: 13, weight: .bold, design: .rounded))
                             .foregroundColor(Theme.Colors.secondaryLabel)
@@ -695,7 +695,7 @@ struct PostSurplusView: View {
                 }
                 .padding(18)
             }
-            .background(Color(.systemBackground))
+            .background(Theme.Colors.pageBackground)
             .clipShape(RoundedRectangle(cornerRadius: 30))
             .shadow(color: Color.black.opacity(0.08), radius: 18, y: 6)
 
@@ -728,6 +728,9 @@ struct PostSurplusView: View {
                         await listingVM.postListing()
                         isPosting = false
                         if listingVM.showSuccess { withAnimation { showSuccess = true } }
+                        if let err = listingVM.postError {
+                            showValidationError(err)
+                        }
                     }
                 } label: {
                     ZStack {
@@ -744,9 +747,9 @@ struct PostSurplusView: View {
                         }
                     }
                     .frame(maxWidth: .infinity).frame(height: 56)
-                    .background(Theme.Colors.primaryGradient)
+                    .background(Theme.Colors.primary)
                     .clipShape(RoundedRectangle(cornerRadius: 24))
-                    .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.3), radius: 12, y: 6)
+                    .shadow(color: Theme.Colors.primary.opacity(0.3), radius: 12, y: 6)
                 }
                 .disabled(isPosting)
             }
@@ -812,9 +815,9 @@ struct PostSurplusView: View {
                 }
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity).frame(height: 56)
-                .background(Theme.Colors.primaryGradient)
+                .background(Theme.Colors.primary)
                 .clipShape(RoundedRectangle(cornerRadius: 24))
-                .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.3), radius: 10, y: 5)
+                .shadow(color: Theme.Colors.primary.opacity(0.3), radius: 10, y: 5)
             }
             .buttonStyle(PlainButtonStyle())
         }
@@ -826,11 +829,11 @@ struct PostSurplusView: View {
                 Text(label).font(.system(size: 17, weight: .heavy, design: .rounded))
                 Image(systemName: "chevron.right").font(.system(size: 14, weight: .black))
             }
-            .foregroundColor(Theme.Colors.primaryGradientStart)
+            .foregroundColor(Theme.Colors.primary)
             .frame(maxWidth: .infinity).frame(height: 56)
             .background(Theme.Colors.accent)
             .clipShape(RoundedRectangle(cornerRadius: 24))
-            .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.15), radius: 10, y: 5)
+            .shadow(color: Theme.Colors.primary.opacity(0.15), radius: 10, y: 5)
         }
         .buttonStyle(PlainButtonStyle())
     }
@@ -843,7 +846,7 @@ struct PostSurplusView: View {
                 .foregroundColor(style == .gradient ? .white : Theme.Colors.label)
                 .frame(maxWidth: .infinity).frame(height: 52)
                 .background(style == .gradient
-                    ? AnyShapeStyle(Theme.Colors.primaryGradient)
+                    ? AnyShapeStyle(Theme.Colors.primary)
                     : AnyShapeStyle(Color(.systemGray6)))
                 .clipShape(RoundedRectangle(cornerRadius: 22))
                 .overlay {
@@ -925,9 +928,9 @@ private struct SuccessOverlayView: View {
                 // Celebration icon
                 ZStack {
                     Circle()
-                        .fill(Theme.Colors.primaryGradient)
+                        .fill(Theme.Colors.primary)
                         .frame(width: 120, height: 120)
-                        .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.4), radius: 24, y: 8)
+                        .shadow(color: Theme.Colors.primary.opacity(0.4), radius: 24, y: 8)
                     Image(systemName: "checkmark")
                         .font(.system(size: 52, weight: .bold))
                         .foregroundColor(.white)
@@ -953,7 +956,7 @@ private struct SuccessOverlayView: View {
                     summaryRow(icon: "leaf.fill", label: "Impact", value: "Reducing food waste")
                 }
                 .padding(20)
-                .background(Color(.systemBackground))
+                .background(Theme.Colors.pageBackground)
                 .clipShape(RoundedRectangle(cornerRadius: 26))
                 .shadow(color: Color.black.opacity(0.08), radius: 18, y: 6)
                 .padding(.horizontal, 24)
@@ -965,9 +968,9 @@ private struct SuccessOverlayView: View {
                         .font(.system(size: 18, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity).frame(height: 58)
-                        .background(Theme.Colors.primaryGradient)
+                        .background(Theme.Colors.primary)
                         .clipShape(RoundedRectangle(cornerRadius: 22))
-                        .shadow(color: Theme.Colors.primaryGradientStart.opacity(0.35), radius: 12, y: 6)
+                        .shadow(color: Theme.Colors.primary.opacity(0.35), radius: 12, y: 6)
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 48)
@@ -996,7 +999,7 @@ private struct SuccessOverlayView: View {
         HStack(spacing: 14) {
             Image(systemName: icon)
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundColor(Theme.Colors.primaryGradientStart)
+                .foregroundColor(Theme.Colors.primary)
                 .frame(width: 24)
             Text(label)
                 .font(.system(size: 14, weight: .medium, design: .rounded))

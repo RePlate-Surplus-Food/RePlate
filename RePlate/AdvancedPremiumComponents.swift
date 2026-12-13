@@ -27,7 +27,7 @@ struct PremiumSearchBar: View {
             HStack(spacing: Theme.Spacing.sm) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(isFocused ? Theme.Colors.primaryGradient : LinearGradient(colors: [Theme.Colors.secondaryLabel], startPoint: .top, endPoint: .bottom))
+                    .foregroundStyle(isFocused ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
                 
                 TextField(placeholder, text: $text)
                     .font(Theme.Typography.body)
@@ -52,7 +52,7 @@ struct PremiumSearchBar: View {
             .cornerRadius(Theme.CornerRadius.base)
             .overlay(
                 RoundedRectangle(cornerRadius: Theme.CornerRadius.base)
-                    .stroke(isFocused ? Theme.Colors.primaryGradientStart : Color.clear, lineWidth: 2)
+                    .stroke(isFocused ? Theme.Colors.primary : Color.clear, lineWidth: 2)
             )
             .animation(Theme.Animation.springSnappy, value: isFocused)
             
@@ -62,7 +62,7 @@ struct PremiumSearchBar: View {
                     text = ""
                 }
                 .font(Theme.Typography.callout)
-                .foregroundColor(Theme.Colors.primaryGradientStart)
+                .foregroundColor(Theme.Colors.primary)
                 .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
@@ -103,9 +103,9 @@ struct FilterChip: View {
             .background(
                 Group {
                     if isSelected {
-                        Theme.Colors.primaryGradient
+                        Theme.Colors.primary
                     } else {
-                        LinearGradient(colors: [Theme.Colors.secondaryBackground], startPoint: .leading, endPoint: .trailing)
+                        Theme.Colors.secondaryBackground
                     }
                 }
             )
@@ -142,7 +142,7 @@ struct PremiumMapPreview: View {
             ZStack(alignment: .topTrailing) {
                 Map(position: $position) {
                     Marker(restaurantName, coordinate: coordinate)
-                        .tint(Theme.Colors.primaryGradientStart)
+                        .tint(Theme.Colors.primary)
                 }
                 .frame(height: 200)
                 .cornerRadius(Theme.CornerRadius.card)
@@ -375,7 +375,7 @@ struct PremiumSegmentedControl: View {
                         .background(
                             Group {
                                 if selectedIndex == index {
-                                    Theme.Colors.primaryGradient
+                                    Theme.Colors.primary
                                         .matchedGeometryEffect(id: "segment", in: animation)
                                 }
                             }
@@ -414,7 +414,7 @@ struct QuantityStepper: View {
             } label: {
                 Image(systemName: "minus")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(quantity > min ? Theme.Colors.primaryGradientStart : Theme.Colors.tertiaryLabel)
+                    .foregroundColor(quantity > min ? Theme.Colors.primary : Theme.Colors.tertiaryLabel)
                     .frame(width: 40, height: 40)
                     .background(Theme.Colors.secondaryBackground)
                     .cornerRadius(Theme.CornerRadius.xs)
@@ -442,9 +442,9 @@ struct QuantityStepper: View {
                     .background(
                         Group {
                             if quantity < max {
-                                Theme.Colors.primaryGradient
+                                Theme.Colors.primary
                             } else {
-                                LinearGradient(colors: [Theme.Colors.secondaryBackground], startPoint: .leading, endPoint: .trailing)
+                                Theme.Colors.secondaryBackground
                             }
                         }
                     )
@@ -493,7 +493,7 @@ struct PremiumRefreshIndicator: View {
         if isRefreshing {
             HStack(spacing: Theme.Spacing.sm) {
                 ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: Theme.Colors.primaryGradientStart))
+                    .progressViewStyle(CircularProgressViewStyle(tint: Theme.Colors.primary))
                 Text("Refreshing...")
                     .font(Theme.Typography.subheadline)
                     .foregroundColor(Theme.Colors.secondaryLabel)

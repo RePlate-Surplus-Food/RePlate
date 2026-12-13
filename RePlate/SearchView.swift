@@ -98,7 +98,7 @@ struct SearchView: View {
             HStack(spacing: 12) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(Theme.Colors.primaryGradientStart)
+                    .foregroundColor(Theme.Colors.primary)
 
                 TextField("Search food, restaurants...", text: $viewModel.searchQuery)
                     .font(.system(size: 16, weight: .medium))
@@ -127,7 +127,7 @@ struct SearchView: View {
             Spacer().frame(height: 52)
         }
         .padding(.horizontal, 20)
-        .background(Theme.Colors.primaryGradient)
+        .background(Theme.Colors.primary)
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40))
     }
 
@@ -144,7 +144,7 @@ struct SearchView: View {
                     hapticFeedback(.light)
                 }
                 .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundColor(Theme.Colors.primaryGradientStart)
+                .foregroundColor(Theme.Colors.primary)
             }
             .padding(.horizontal, 20)
 
@@ -175,7 +175,7 @@ struct SearchView: View {
                     }
                 }
             }
-            .background(Color(.systemBackground))
+            .background(Theme.Colors.pageBackground)
             .clipShape(RoundedRectangle(cornerRadius: 24))
             .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
             .padding(.horizontal, 20)
@@ -215,7 +215,7 @@ struct SearchView: View {
                         VStack(spacing: 8) {
                             Image(systemName: cat.icon)
                                 .font(.system(size: 26, weight: .semibold))
-                                .foregroundColor(Theme.Colors.primaryGradientStart)
+                                .foregroundColor(Theme.Colors.primary)
                             Text(cat.label)
                                 .font(.system(size: 12, weight: .bold, design: .rounded))
                                 .foregroundColor(Theme.Colors.label)
@@ -251,11 +251,11 @@ struct SearchView: View {
         VStack(spacing: 20) {
             ZStack {
                 Circle()
-                    .fill(Theme.Colors.primaryGradientStart.opacity(0.1))
+                    .fill(Theme.Colors.primary.opacity(0.1))
                     .frame(width: 100, height: 100)
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 44, weight: .medium))
-                    .foregroundColor(Theme.Colors.primaryGradientStart.opacity(0.5))
+                    .foregroundColor(Theme.Colors.primary.opacity(0.5))
             }
             VStack(spacing: 8) {
                 Text("No Results Found")
@@ -284,7 +284,7 @@ struct SearchView: View {
 
             VStack(spacing: 28) {
                 ForEach(viewModel.searchResults) { listing in
-                    FigmaListingCard(listing: listing) {
+                    FoodListingCard(listing: listing) {
                         selectedListing = listing
                     }
                 }
@@ -296,27 +296,27 @@ struct SearchView: View {
     // MARK: - Category Data
     private let searchCategories: [(icon: String, label: String, color: Color)] = [
         // Cuisines
-        ("flame.fill",                        "Indian",        Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("fork.knife.circle.fill",            "Italian",       Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("leaf.arrow.circlepath",             "Mexican",       Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("fish.fill",                         "Japanese",      Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("bowl.fill",                         "Asian",         Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("flame.circle.fill",                 "Korean",        Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("cup.and.saucer.fill",               "Chinese",       Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("leaf.circle.fill",                  "Thai",          Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("sun.horizon.fill",                  "Mediterranean", Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("takeoutbag.and.cup.and.straw.fill", "American",      Theme.Colors.primaryGradientStart.opacity(0.10)),
+        ("flame.fill",                        "Indian",        Theme.Colors.primary.opacity(0.10)),
+        ("fork.knife.circle.fill",            "Italian",       Theme.Colors.primary.opacity(0.10)),
+        ("leaf.arrow.circlepath",             "Mexican",       Theme.Colors.primary.opacity(0.10)),
+        ("fish.fill",                         "Japanese",      Theme.Colors.primary.opacity(0.10)),
+        ("bowl.fill",                         "Asian",         Theme.Colors.primary.opacity(0.10)),
+        ("flame.circle.fill",                 "Korean",        Theme.Colors.primary.opacity(0.10)),
+        ("cup.and.saucer.fill",               "Chinese",       Theme.Colors.primary.opacity(0.10)),
+        ("leaf.circle.fill",                  "Thai",          Theme.Colors.primary.opacity(0.10)),
+        ("sun.horizon.fill",                  "Mediterranean", Theme.Colors.primary.opacity(0.10)),
+        ("takeoutbag.and.cup.and.straw.fill", "American",      Theme.Colors.primary.opacity(0.10)),
         // Meal times
-        ("sunrise.fill",                      "Breakfast",     Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("sun.max.fill",                      "Lunch",         Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("moon.stars.fill",                   "Dinner",        Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("takeoutbag.and.cup.and.straw",      "Snacks",        Theme.Colors.primaryGradientStart.opacity(0.10)),
+        ("sunrise.fill",                      "Breakfast",     Theme.Colors.primary.opacity(0.10)),
+        ("sun.max.fill",                      "Lunch",         Theme.Colors.primary.opacity(0.10)),
+        ("moon.stars.fill",                   "Dinner",        Theme.Colors.primary.opacity(0.10)),
+        ("takeoutbag.and.cup.and.straw",      "Snacks",        Theme.Colors.primary.opacity(0.10)),
         // Food types
-        ("birthday.cake.fill",                "Desserts",      Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("birthday.cake",                     "Bakery",        Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("carrot",                            "Produce",       Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("cup.and.saucer",                    "Beverages",     Theme.Colors.primaryGradientStart.opacity(0.10)),
-        ("fork.knife",                        "Meals",         Theme.Colors.primaryGradientStart.opacity(0.10)),
+        ("birthday.cake.fill",                "Desserts",      Theme.Colors.primary.opacity(0.10)),
+        ("birthday.cake",                     "Bakery",        Theme.Colors.primary.opacity(0.10)),
+        ("carrot",                            "Produce",       Theme.Colors.primary.opacity(0.10)),
+        ("cup.and.saucer",                    "Beverages",     Theme.Colors.primary.opacity(0.10)),
+        ("fork.knife",                        "Meals",         Theme.Colors.primary.opacity(0.10)),
     ]
 }
 
@@ -397,12 +397,8 @@ struct FiltersView: View {
                         .padding(.vertical, Theme.Spacing.sm)
                         .background(
                             localFilters.categories.contains(category)
-                                ? Theme.Colors.primaryGradient
-                                : LinearGradient(
-                                    colors: [Theme.Colors.secondaryBackground],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
+                                ? Theme.Colors.primary
+                                : Theme.Colors.secondaryBackground
                         )
                         .cornerRadius(Theme.CornerRadius.md)
                     }
@@ -432,12 +428,8 @@ struct FiltersView: View {
                             .padding(.vertical, Theme.Spacing.sm)
                             .background(
                                 localFilters.maxDistance == distance
-                                    ? Theme.Colors.primaryGradient
-                                    : LinearGradient(
-                                        colors: [Theme.Colors.secondaryBackground],
-                                        startPoint: .leading,
-                                        endPoint: .trailing
-                                    )
+                                    ? Theme.Colors.primary
+                                    : Theme.Colors.secondaryBackground
                             )
                             .cornerRadius(Theme.CornerRadius.md)
                     }
@@ -488,12 +480,8 @@ struct FiltersView: View {
                         .padding(.vertical, Theme.Spacing.sm)
                         .background(
                             localFilters.dietaryRestrictions.contains(info)
-                                ? Theme.Colors.primaryGradient
-                                : LinearGradient(
-                                    colors: [Theme.Colors.secondaryBackground],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
+                                ? Theme.Colors.primary
+                                : Theme.Colors.secondaryBackground
                         )
                         .cornerRadius(Theme.CornerRadius.md)
                     }
