@@ -333,39 +333,58 @@ struct MainTabView: View {
 // MARK: - Custom Tab Bar
 struct CustomTabBar: View {
     @Binding var selectedTab: AppState.Tab
-    
+
     var body: some View {
         HStack(spacing: 0) {
             ForEach(AppState.Tab.allCases, id: \.self) { tab in
+                let isSelected = selectedTab == tab
                 Button {
-                    withAnimation(.easeInOut(duration: 0.3)) {
+                    withAnimation(.spring(response: 0.3)) {
                         selectedTab = tab
                     }
                     hapticFeedback(.light)
                 } label: {
                     VStack(spacing: 4) {
-                        Image(systemName: selectedTab == tab ? tab.iconFilled : tab.icon)
-                            .font(.system(size: 22))
-                            .foregroundColor(selectedTab == tab ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
-                            .scaleEffect(selectedTab == tab ? 1.1 : 1.0)
-                            .animation(.spring(response: 0.3, dampingFraction: 0.6), value: selectedTab)
+                        Image(systemName: isSelected ? tab.iconFilled : tab.icon)
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundColor(isSelected ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
+                            .frame(width: 52, height: 30)
+                            .background(
+                                Capsule().fill(Theme.Colors.primary.opacity(isSelected ? 0.14 : 0))
+                            )
 
                         Text(tab.rawValue)
-                            .font(Theme.Typography.caption2)
-                            .foregroundColor(selectedTab == tab ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
+                            .font(.system(size: 10, weight: isSelected ? .bold : .medium, design: .rounded))
+                            .foregroundColor(isSelected ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, Theme.Spacing.sm)
+                    .contentShape(Rectangle())
                 }
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .padding(.horizontal, Theme.Spacing.sm)
-        .padding(.top, Theme.Spacing.sm)
-        .padding(.bottom, Theme.Spacing.md)
-        .liquidGlass(cornerRadius: Theme.CornerRadius.xl)
-        .shadow(color: Color.black.opacity(0.10), radius: 20, y: -3)
-        .padding(.horizontal, Theme.Spacing.md)
-        .padding(.bottom, Theme.Spacing.sm)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 10)
+        .modifier(GlassCapsule())
+        .padding(.horizontal, 16)
+        .padding(.bottom, 24)
+        // Measure from the screen edge, not the home-indicator inset.
+        .frame(maxHeight: .infinity, alignment: .bottom)
+        .ignoresSafeArea(.container, edges: .bottom)
+    }
+}
+
+/// Liquid Glass on iOS 26, frosted blur on earlier versions.
+private struct GlassCapsule: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.glassEffect(.regular.interactive(), in: .capsule)
+        } else {
+            content
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(Capsule().stroke(Color.white.opacity(0.35), lineWidth: 1))
+                .shadow(color: Color.black.opacity(0.14), radius: 18, y: 8)
+        }
     }
 }
 
