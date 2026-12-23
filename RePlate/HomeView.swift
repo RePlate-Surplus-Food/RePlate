@@ -267,10 +267,10 @@ struct ListingCard: View {
                             Text("0.5 mi").font(.system(size: 11, weight: .medium, design: .rounded))
                         }
                         Spacer()
-                        if listing.quantityAvailable <= 3 {
+                        if listing.quantity <= 3 {
                             HStack(spacing: 3) {
                                 Image(systemName: "flame.fill").font(.system(size: 9)).foregroundColor(Theme.Colors.accentMauve)
-                                Text("\(listing.quantityAvailable) left")
+                                Text("\(listing.quantity) left")
                                     .font(.system(size: 11, weight: .bold, design: .rounded))
                                     .foregroundColor(Theme.Colors.accentMauve)
                             }
