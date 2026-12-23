@@ -4,7 +4,7 @@
 //
 //  Created by Jyotika Sadani on 5/26/26.
 //  Auth flow — RePlate 2.0:
-//    • OnboardingView       → 3-slide paginated welcome flow
+//    • OnboardingView       → single opening screen (soft orbs)
 //    • AuthenticationView   → "Join the Movement" card-picker
 //    • SignInView           → labeled form + Sign in with Apple
 //    • SignUpView           → customer account creation
@@ -28,304 +28,84 @@ struct RePlateIconView: View {
     }
 }
 
-// MARK: - Onboarding Page Data
-private struct OnboardingPageData {
-    let icon: String
-    let iconColors: [Color]
-    let badge: String
-    let badgeIcon: String
-    let title: String
-    let subtitle: String
-    let highlights: [(icon: String, label: String, color: Color)]
-}
-
-// MARK: - Onboarding View (3-slide paginated flow)
+// MARK: - Onboarding View (single opening screen)
 struct OnboardingView: View {
-    @EnvironmentObject var appState: AppState
-    @State private var currentPage = 0
-    @State private var showAuth    = false
-    @State private var showSignIn  = false
-    @State private var blobPhase   = false
-
-    private let pages: [OnboardingPageData] = [
-        .init(
-            icon: "fork.knife",
-            iconColors: [Color(hex: "118b50"), Color(hex: "5db996")],
-            badge: "50–80% off",
-            badgeIcon: "tag.fill",
-            title: "Rescue Surplus Food",
-            subtitle: "Restaurants post their daily leftovers at a fraction of the original price.",
-            highlights: [
-                ("bag.fill",   "Same-day pickup",    Color(hex: "118b50")),
-                ("sparkles",   "Fresh & verified",   Color(hex: "5db996")),
-                ("percent",    "Up to 80% savings",  Color(hex: "3aa76d")),
-            ]
-        ),
-        .init(
-            icon: "leaf.fill",
-            iconColors: [Color(hex: "3aa76d"), Color(hex: "5db996")],
-            badge: "1M+ meals rescued",
-            badgeIcon: "globe.americas.fill",
-            title: "Every Meal Counts",
-            subtitle: "Join thousands reducing food waste and carbon emissions, one meal at a time.",
-            highlights: [
-                ("scalemass.fill",  "2.3M lbs food saved",    Color(hex: "118b50")),
-                ("cloud.fill",      "3.2M kg CO₂ prevented",  Color(hex: "5db996")),
-                ("person.3.fill",   "40K+ happy customers",   Color(hex: "3aa76d")),
-            ]
-        ),
-        .init(
-            icon: "heart.fill",
-            iconColors: [Color(hex: "118b50"), Color(hex: "5db996")],
-            badge: "Community",
-            badgeIcon: "heart.fill",
-            title: "Be Part of the Change",
-            subtitle: "A growing community of food-lovers and local restaurants making a real difference.",
-            highlights: [
-                ("building.2.fill",     "500+ partner restaurants",  Color(hex: "118b50")),
-                ("star.fill",           "4.8 avg rating",            Color(hex: "5db996")),
-                ("arrow.2.circlepath",  "Zero food wasted",          Color(hex: "3aa76d")),
-            ]
-        ),
-    ]
+    @State private var showAuth = false
+    @State private var drift    = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [
-                    Theme.Colors.primary.opacity(0.07),
-                    Theme.Colors.primary.opacity(0.03),
-                    Color(.systemBackground)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            ).ignoresSafeArea()
-            blobBackground
-            VStack(spacing: 0) {
-                skipRow
-                pageCarousel
-                pageIndicators
-                bottomActions.padding(.bottom, 48)
-            }
-        }
-        .fullScreenCover(isPresented: $showAuth)  { AuthenticationView() }
-        .sheet(isPresented: $showSignIn)           { SignInView() }
-    }
+            Theme.Colors.pageBackground.ignoresSafeArea()
+            orbs.ignoresSafeArea()
 
-    @ViewBuilder
-    private var skipRow: some View {
-        HStack {
-            Spacer()
-            if currentPage < pages.count - 1 {
-                Button("Skip") {
-                    hapticFeedback(.light)
-                    withAnimation(.easeInOut(duration: 0.35)) { currentPage = pages.count - 1 }
-                }
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundColor(Theme.Colors.secondaryLabel)
-            }
-        }
-        .frame(height: 44)
-        .padding(.horizontal, 24)
-        .padding(.top, 8)
-    }
+            VStack(alignment: .leading, spacing: 32) {
+                Spacer()
 
-    private var pageCarousel: some View {
-        TabView(selection: $currentPage) {
-            ForEach(Array(pages.enumerated()), id: \.offset) { idx, page in
-                OnboardingPageView(page: page).tag(idx)
-            }
-        }
-        .tabViewStyle(.page(indexDisplayMode: .never))
-        .animation(.easeInOut(duration: 0.35), value: currentPage)
-    }
-
-    private var pageIndicators: some View {
-        HStack(spacing: 8) {
-            ForEach(0..<pages.count, id: \.self) { i in
-                Capsule()
-                    .fill(i == currentPage ? Theme.Colors.primary : Color(.systemGray4))
-                    .frame(width: i == currentPage ? 24 : 8, height: 8)
-                    .animation(.spring(response: 0.3, dampingFraction: 0.8), value: currentPage)
-            }
-        }
-        .padding(.bottom, 24)
-    }
-
-    @ViewBuilder
-    private var bottomActions: some View {
-        if currentPage < pages.count - 1 {
-            nextPageButton
-        } else {
-            finalPageButtons
-        }
-    }
-
-    private var nextPageButton: some View {
-        Button {
-            hapticFeedback(.light)
-            withAnimation(.easeInOut(duration: 0.35)) { currentPage += 1 }
-        } label: {
-            HStack(spacing: 8) {
-                Text("Next").font(.system(size: 17, weight: .bold, design: .rounded))
-                Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold))
-            }
-            .foregroundColor(.white)
-            .frame(maxWidth: .infinity).frame(height: 56)
-            .background(Theme.Colors.primary)
-            .clipShape(RoundedRectangle(cornerRadius: 20))
-            .shadow(color: Theme.Colors.primary.opacity(0.35), radius: 12, y: 5)
-        }
-        .padding(.horizontal, 24)
-    }
-
-    private var finalPageButtons: some View {
-        VStack(spacing: 12) {
-            Button { hapticFeedback(.medium); showAuth = true } label: {
-                Text("Get Started")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity).frame(height: 56)
-                    .background(Theme.Colors.primary)
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                    .shadow(color: Theme.Colors.primary.opacity(0.35), radius: 12, y: 5)
-            }
-            Button { hapticFeedback(.light); showSignIn = true } label: {
-                Text("Log In")
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
-                    .foregroundColor(Theme.Colors.primary)
-                    .frame(maxWidth: .infinity).frame(height: 56)
-                    .background(Color(.systemGray6))
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color(.systemGray5), lineWidth: 1))
-            }
-        }
-        .padding(.horizontal, 24)
-    }
-
-    private var blobBackground: some View {
-        ZStack {
-            // Top-left: deep green
-            Circle()
-                .fill(Theme.Colors.primary.opacity(0.45))
-                .frame(width: 340)
-                .blur(radius: 75)
-                .offset(x: blobPhase ? -100 : -60, y: blobPhase ? -240 : -180)
-                .animation(.easeInOut(duration: 9).repeatForever(autoreverses: true), value: blobPhase)
-            // Bottom-right: teal
-            Circle()
-                .fill(Theme.Colors.primary.opacity(0.50))
-                .frame(width: 320)
-                .blur(radius: 70)
-                .offset(x: blobPhase ? 150 : 100, y: blobPhase ? 360 : 290)
-                .animation(.easeInOut(duration: 11).repeatForever(autoreverses: true), value: blobPhase)
-            // Bottom-left: lime accent
-            Circle()
-                .fill(Theme.Colors.accent.opacity(0.55))
-                .frame(width: 270)
-                .blur(radius: 65)
-                .offset(x: blobPhase ? -130 : -80, y: blobPhase ? 280 : 340)
-                .animation(.easeInOut(duration: 8).repeatForever(autoreverses: true).delay(1), value: blobPhase)
-            // Top-right: primary light
-            Circle()
-                .fill(Theme.Colors.primaryLight.opacity(0.42))
-                .frame(width: 220)
-                .blur(radius: 60)
-                .offset(x: blobPhase ? 160 : 110, y: blobPhase ? -190 : -130)
-                .animation(.easeInOut(duration: 10).repeatForever(autoreverses: true).delay(0.5), value: blobPhase)
-        }
-        .ignoresSafeArea()
-        .onAppear { blobPhase = true }
-    }
-}
-
-// MARK: - Onboarding Page View
-private struct OnboardingPageView: View {
-    let page: OnboardingPageData
-
-    var body: some View {
-        VStack(spacing: 0) {
-            // Hero circle + badge
-            ZStack(alignment: .topTrailing) {
-                ZStack {
-                    Circle()
-                        .fill(LinearGradient(
-                            colors: page.iconColors,
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ))
-                        .frame(width: 176, height: 176)
-                        .shadow(color: page.iconColors[0].opacity(0.35), radius: 24, y: 8)
-                    Image("RePlateLogo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 142, height: 142)
-                        .offset(x: -6, y: -8)
-                }
-                .overlay(Circle().stroke(Theme.Colors.accent, lineWidth: 3))
-
-                HStack(spacing: 4) {
-                    Image(systemName: page.badgeIcon)
-                        .font(.system(size: 9, weight: .bold))
-                    Text(page.badge)
-                        .font(.system(size: 10, weight: .black, design: .rounded))
-                }
-                .foregroundColor(Theme.Colors.primary)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Theme.Colors.accent)
-                .clipShape(Capsule())
-                .shadow(color: Color.black.opacity(0.06), radius: 8, y: 3)
-                .offset(x: 12, y: -6)
-            }
-            .padding(.bottom, 26)
-
-            // Title + subtitle
-            VStack(spacing: 10) {
-                Text(page.title)
-                    .font(.system(size: 28, weight: .heavy, design: .rounded))
+                Text("GOOD FOOD\nDESERVES A\nSECOND\nPLATE.")
+                    .font(.system(size: 46, weight: .bold))
                     .foregroundColor(Theme.Colors.label)
-                    .multilineTextAlignment(.center)
-                Text(page.subtitle)
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
-                    .foregroundColor(Theme.Colors.secondaryLabel)
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(3)
-                    .padding(.horizontal, 8)
-            }
-            .padding(.bottom, 24)
+                    .minimumScaleFactor(0.6)
+                    .accessibilityLabel("Good food deserves a second plate.")
+                    .accessibilityAddTraits(.isHeader)
 
-            // Highlights
-            VStack(spacing: 10) {
-                ForEach(Array(page.highlights.enumerated()), id: \.offset) { _, h in
-                    HStack(spacing: 14) {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(h.color.opacity(0.14))
-                                .frame(width: 40, height: 40)
-                            Image(systemName: h.icon)
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundColor(h.color)
-                        }
-                        Text(h.label)
-                            .font(.system(size: 14, weight: .bold, design: .rounded))
-                            .foregroundColor(Theme.Colors.label)
-                        Spacer()
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 18))
-                            .foregroundColor(h.color.opacity(0.7))
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                    .liquidGlass(cornerRadius: 16)
+                Button {
+                    hapticFeedback(.medium)
+                    showAuth = true
+                } label: {
+                    Text("Get started")
+                        .font(.system(size: 17, weight: .semibold, design: .rounded))
+                        .foregroundColor(Theme.Colors.primaryDark)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 60)
+                        .background(Color.white, in: Capsule())
+                        .shadow(color: Color.black.opacity(0.08), radius: 14, y: 6)
                 }
             }
-            .padding(.horizontal, 16)
-
-            Spacer()
+            .padding(.horizontal, 28)
+            .padding(.bottom, 24)
         }
-        .padding(.top, 20)
-        .padding(.horizontal, 16)
+        .readableStatusBar()
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 8).repeatForever(autoreverses: true)) { drift = true }
+        }
+        .fullScreenCover(isPresented: $showAuth) { AuthenticationView() }
+    }
+
+    // Soft olive and mauve orbs that drift slowly behind the headline.
+    private var orbs: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+
+            orb(light: Color(hex: "E3C3D0"), deep: Theme.Colors.accentMauve.opacity(0.6), size: w * 0.78)
+                .position(x: w * 0.86, y: h * 0.08)
+                .offset(x: drift ? -10 : 0, y: drift ? 16 : 0)
+
+            ZStack {
+                orb(light: Color(hex: "C9D39A"), deep: Theme.Colors.primary.opacity(0.55), size: w * 0.98)
+                Ellipse()
+                    .fill(Color.white.opacity(0.4))
+                    .frame(width: w * 0.23, height: w * 0.29)
+                    .rotationEffect(.degrees(-35))
+                    .offset(x: -w * 0.06, y: -w * 0.18)
+            }
+            .position(x: w * 0.18, y: h * 0.38)
+            .offset(x: drift ? 14 : 0, y: drift ? -18 : 0)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func orb(light: Color, deep: Color, size: CGFloat) -> some View {
+        Circle()
+            .fill(RadialGradient(
+                colors: [light, deep],
+                center: UnitPoint(x: 0.35, y: 0.35),
+                startRadius: 0,
+                endRadius: size * 0.7
+            ))
+            .frame(width: size, height: size)
     }
 }
 
@@ -340,7 +120,7 @@ struct AuthenticationView: View {
 
     var body: some View {
         ZStack {
-            Color(.systemBackground).ignoresSafeArea()
+            Theme.Colors.pageBackground.ignoresSafeArea()
 
             Circle()
                 .fill(Theme.Colors.primary.opacity(0.12))
@@ -355,7 +135,7 @@ struct AuthenticationView: View {
                         Button { dismiss() } label: {
                             ZStack {
                                 Circle()
-                                    .fill(Color(.systemGray6))
+                                    .fill(Theme.Colors.creamCard)
                                     .frame(width: 42, height: 42)
                                 Image(systemName: "chevron.left")
                                     .font(.system(size: 16, weight: .semibold))
@@ -421,6 +201,7 @@ struct AuthenticationView: View {
                 .padding(.bottom, 10)
             }
         }
+        .readableStatusBar()
         .sheet(isPresented: $showSignIn)            { SignInView() }
         .sheet(isPresented: $showRestaurantSignUp)  { RestaurantSignUpView() }
         .sheet(isPresented: $showCustomerSignUp)    { SignUpView(accountType: .customer) }
@@ -487,7 +268,7 @@ private struct AccountTypePickerCard: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
-            .background(RoundedRectangle(cornerRadius: 28).fill(Color(.secondarySystemBackground)))
+            .background(RoundedRectangle(cornerRadius: 28).fill(Theme.Colors.creamCard))
             .shadow(color: Color.black.opacity(0.07), radius: 14, y: 5)
             .contentShape(RoundedRectangle(cornerRadius: 28))
         }

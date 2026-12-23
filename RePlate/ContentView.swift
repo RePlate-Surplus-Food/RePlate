@@ -340,6 +340,7 @@ struct MainTabView: View {
             CustomTabBar(selectedTab: $appState.selectedTab)
         }
         .ignoresSafeArea(.keyboard)
+        .onAppear { LightStatusBarContainerVC.resetLightBackgrounds() }
     }
 }
 

@@ -135,10 +135,41 @@ final class LightStatusBarContainerVC: UIViewController {
     }
 
     // ── Status bar ──────────────────────────────────────────────────────────
-    override var preferredStatusBarStyle:  UIStatusBarStyle { .lightContent }
+    /// Number of visible screens with a light background (see `readableStatusBar`).
+    private static var lightBackgrounds = 0
+
+    static func lightBackground(appeared: Bool) {
+        lightBackgrounds = max(0, lightBackgrounds + (appeared ? 1 : -1))
+        refreshStatusBar()
+    }
+
+    /// The signed-in tabs all have olive headers, so always use white icons there.
+    static func resetLightBackgrounds() {
+        lightBackgrounds = 0
+        refreshStatusBar()
+    }
+
+    private static func refreshStatusBar() {
+        UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.windows.first?.rootViewController }
+            .forEach { $0.setNeedsStatusBarAppearanceUpdate() }
+    }
+
+    override var preferredStatusBarStyle: UIStatusBarStyle {
+        // `.default` is dark icons in light mode and white icons in dark mode.
+        Self.lightBackgrounds > 0 ? .default : .lightContent
+    }
     override var prefersStatusBarHidden:   Bool             { false }
 
     // Do NOT defer to children — we own the style globally.
     override var childForStatusBarStyle:   UIViewController? { nil }
     override var childForStatusBarHidden:  UIViewController? { nil }
+}
+
+extension View {
+    /// Use on cream or white screens, where white status bar icons disappear.
+    func readableStatusBar() -> some View {
+        onAppear { LightStatusBarContainerVC.lightBackground(appeared: true) }
+            .onDisappear { LightStatusBarContainerVC.lightBackground(appeared: false) }
+    }
 }
