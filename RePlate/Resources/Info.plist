@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- App Identity -->
+	<key>CFBundleDisplayName</key>
+	<string>RePlate</string>
+	<key>CFBundleName</key>
+	<string>RePlate</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleVersion</key>
+	<string>4</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+
+	<!-- Privacy Descriptions (required for App Store) -->
+	<key>NSCameraUsageDescription</key>
+	<string>RePlate uses your camera to take photos of surplus food for your listings.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>RePlate accesses your photo library so you can choose images for food listings.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>RePlate saves your impact share card to your photo library.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>RePlate uses your location to show surplus food available near you.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>RePlate uses your location to alert you about nearby deals.</string>
+	<key>NSUserNotificationsUsageDescription</key>
+	<string>RePlate sends pickup reminders and new deal alerts to help you save food.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>RePlate uses Face ID for fast, secure sign-in.</string>
+
+	<!-- Background Modes -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+
+	<!-- App Transport Security -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<false/>
+	</dict>
+
+	<!-- URL Schemes -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>replate</string>
+			</array>
+		</dict>
+	</array>
+
+	<!-- Launch screen: required for modern device resolution (without this iOS runs app in 320×480 compat mode) -->
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>Background</string>
+	</dict>
+
+	<!-- Force full-screen on iOS 26+ (opt out of windowed/floating mode) -->
+	<key>UIRequiresFullScreen</key>
+	<true/>
+
+	<!-- Scene Configuration (SwiftUI lifecycle) -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default Configuration</string>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+</dict>
+</plist>
