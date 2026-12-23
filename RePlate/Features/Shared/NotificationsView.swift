@@ -47,8 +47,9 @@ struct NotificationsView: View {
                 .contentMargins(.bottom, 96, for: .scrollContent)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Color.rBackground.ignoresSafeArea())
         .task { await notifService.loadNotifications() }
-        .background(Color.rBackground)
         .navigationTitle("Notifications")
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
