@@ -42,6 +42,7 @@ struct ProfileView: View {
             .padding(.bottom, 100)
         }
         .ignoresSafeArea(edges: .top)
+        .statusBarBacking()
         .background(Theme.Colors.pageBackground)
         .task { await viewModel.loadProfile() }
         .sheet(isPresented: $showEditProfile) { EditProfileView() }

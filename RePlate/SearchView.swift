@@ -38,6 +38,7 @@ struct SearchView: View {
             .padding(.bottom, 100)
         }
         .ignoresSafeArea(edges: .top)
+        .statusBarBacking()
         .background(Theme.Colors.pageBackground)
         .sheet(isPresented: $viewModel.showFilters) {
             FiltersView(filters: $viewModel.filters) {
@@ -300,7 +301,7 @@ struct SearchView: View {
         ("fork.knife.circle.fill",            "Italian",       Theme.Colors.primary.opacity(0.10)),
         ("leaf.arrow.circlepath",             "Mexican",       Theme.Colors.primary.opacity(0.10)),
         ("fish.fill",                         "Japanese",      Theme.Colors.primary.opacity(0.10)),
-        ("bowl.fill",                         "Asian",         Theme.Colors.primary.opacity(0.10)),
+        ("globe.asia.australia.fill",         "Asian",         Theme.Colors.primary.opacity(0.10)),
         ("flame.circle.fill",                 "Korean",        Theme.Colors.primary.opacity(0.10)),
         ("cup.and.saucer.fill",               "Chinese",       Theme.Colors.primary.opacity(0.10)),
         ("leaf.circle.fill",                  "Thai",          Theme.Colors.primary.opacity(0.10)),

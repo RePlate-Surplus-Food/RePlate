@@ -23,22 +23,37 @@ struct HomeView: View {
 
     var filteredListings: [FoodListing] {
         guard selectedCategory != "All" else { return viewModel.listings }
-        return viewModel.listings.filter { $0.category.rawValue.lowercased() == selectedCategory.lowercased() }
+        let wanted = selectedCategory.lowercased()
+        return viewModel.listings.filter { listing in
+            listing.category.rawValue.lowercased() == wanted
+                || listing.dietaryInfo.contains { $0.rawValue.lowercased() == wanted }
+        }
+    }
+
+    private var headerTitle: String {
+        if viewModel.isLoading { return "Finding meals…" }
+        let count = filteredListings.count
+        return "\(count) \(count == 1 ? "meal" : "meals") available"
     }
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
-            ScrollView(showsIndicators: false) {
-                LazyVStack(spacing: 0) {
-                    topBar
-                    statRow
-                    categoriesRow
-                    listingsStack
+            // Fixed olive header, same structure as Orders and Messages
+            VStack(spacing: 0) {
+                homeHeader
+
+                ScrollView(showsIndicators: false) {
+                    LazyVStack(spacing: 0) {
+                        searchButton
+                        categoriesRow
+                        listingsStack
+                    }
+                    .padding(.bottom, 110)
                 }
-                .padding(.bottom, 110)
+                .refreshable { await viewModel.refreshListings() }
             }
+            .ignoresSafeArea(edges: .top)
             .background(Theme.Colors.pageBackground)
-            .refreshable { await viewModel.refreshListings() }
             .task { await viewModel.loadListings() }
 
             AnimatedFAB(
@@ -58,22 +73,23 @@ struct HomeView: View {
         }
     }
 
-    // MARK: - Top bar
-    private var topBar: some View {
-        HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("YOUR LOCATION")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundColor(Theme.Colors.secondaryLabel)
-                    .tracking(1.2)
+    // MARK: - Header
+    private var homeHeader: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(headerTitle)
+                    .font(.system(size: 30, weight: .heavy, design: .rounded))
+                    .foregroundColor(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .contentTransition(.numericText())
                 HStack(spacing: 4) {
                     Image(systemName: "location.fill")
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(Theme.Colors.primary)
                     Text(locationService.locationString)
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(Theme.Colors.label)
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
                 }
+                .foregroundColor(.white.opacity(0.8))
             }
             Spacer()
             Button {
@@ -81,44 +97,56 @@ struct HomeView: View {
                 showNotifications = true
             } label: {
                 ZStack(alignment: .topTrailing) {
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(Theme.Colors.creamCard)
-                        .frame(width: 40, height: 40)
-                        .shadow(color: Color.black.opacity(0.06), radius: 6, y: 2)
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(.white.opacity(0.2))
+                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(.white.opacity(0.3), lineWidth: 1))
+                        .frame(width: 48, height: 48)
                     Image(systemName: "bell.fill")
-                        .font(.system(size: 16))
-                        .foregroundColor(Theme.Colors.label)
-                        .frame(width: 40, height: 40)
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundColor(.white)
+                        .frame(width: 48, height: 48)
                     Circle()
                         .fill(Theme.Colors.accentMauve)
-                        .frame(width: 8, height: 8)
-                        .offset(x: 1, y: -1)
+                        .frame(width: 10, height: 10)
+                        .overlay(Circle().stroke(.white, lineWidth: 1.5))
+                        .offset(x: 3, y: -3)
                 }
             }
+            .accessibilityLabel("Notifications")
         }
-        .padding(.horizontal, 20)
         .padding(.top, 60)
-        .padding(.bottom, 20)
+        .padding(.bottom, 44)
+        .padding(.horizontal, 20)
+        .background(Theme.Colors.primary)
+        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40))
     }
 
-    // MARK: - Stat + search
-    private var statRow: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(viewModel.isLoading ? "--" : "\(filteredListings.count)")
-                    .font(.system(size: 52, weight: .heavy, design: .rounded))
+    // MARK: - Search (opens the Search tab)
+    private var searchButton: some View {
+        Button {
+            hapticFeedback(.light)
+            withAnimation { appState.selectedTab = .search }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(Theme.Colors.primary)
-                    .contentTransition(.numericText())
-                Text("meals available")
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
-                    .foregroundColor(Theme.Colors.secondaryLabel)
-                    .padding(.leading, 2)
-                    .padding(.bottom, 4)
+                Text("Search food, restaurants...")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundColor(Theme.Colors.tertiaryLabel)
+                Spacer()
             }
-            ExpandingSearchBar(placeholder: "Search restaurants or dish…") { _ in }
+            .padding(16)
+            .background(
+                RoundedRectangle(cornerRadius: 20)
+                    .fill(Color(.systemBackground))
+                    .shadow(color: Color.black.opacity(0.06), radius: 14, y: 4)
+            )
         }
+        .buttonStyle(.plain)
         .padding(.horizontal, 20)
-        .padding(.bottom, 8)
+        .padding(.top, 20)
+        .padding(.bottom, 4)
     }
 
     // MARK: - Categories
@@ -215,7 +243,7 @@ struct ListingCard: View {
                             img.resizable().aspectRatio(contentMode: .fill)
                         default:
                             ZStack {
-                                Theme.Colors.creamCard
+                                Theme.Colors.primary.opacity(0.08)
                                 Image(systemName: listing.category.icon)
                                     .font(.system(size: 42, weight: .light))
                                     .foregroundColor(Theme.Colors.primary.opacity(0.4))
@@ -260,7 +288,7 @@ struct ListingCard: View {
                     HStack(spacing: 10) {
                         HStack(spacing: 3) {
                             Image(systemName: "clock").font(.system(size: 10))
-                            Text("Pickup 6–8 PM").font(.system(size: 11, weight: .medium, design: .rounded))
+                            Text("Pickup \(listing.pickupStartTime.formatted(date: .omitted, time: .shortened))–\(listing.pickupEndTime.formatted(date: .omitted, time: .shortened))").font(.system(size: 11, weight: .medium, design: .rounded))
                         }
                         HStack(spacing: 3) {
                             Image(systemName: "location").font(.system(size: 10))

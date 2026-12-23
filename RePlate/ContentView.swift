@@ -201,6 +201,19 @@ extension View {
     }
 }
 
+// MARK: - Status bar backing
+extension View {
+    /// Keeps the white status bar readable once an olive header scrolls away.
+    func statusBarBacking() -> some View {
+        overlay(alignment: .top) {
+            Theme.Colors.primary
+                .frame(height: 54)
+                .ignoresSafeArea(edges: .top)
+                .allowsHitTesting(false)
+        }
+    }
+}
+
 // MARK: - Bubble Squiggle Lines
 struct SquiggleDecor: View {
     var color: Color = .white
