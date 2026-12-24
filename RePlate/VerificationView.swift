@@ -27,8 +27,8 @@ enum RestaurantVerificationStatus: String, Codable {
     var color: Color {
         switch self {
         case .unverified: return .orange
-        case .pending:    return Color(hex: "5db996")
-        case .verified:   return Color(hex: "118b50")
+        case .pending:    return Theme.Colors.primary
+        case .verified:   return Theme.Colors.primary
         case .rejected:   return .red
         }
     }
@@ -55,10 +55,10 @@ struct VerificationGateView: View {
                 .padding(.top, 40)
 
                 Text("Verification Required")
-                    .font(.system(size: 26, weight: .heavy, design: .rounded))
+                    .font(.system(size: 26, weight: .heavy))
                     .foregroundColor(Theme.Colors.label)
                 Text("You must complete restaurant verification before creating listings or accepting orders.")
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                    .font(.system(size: 15, weight: .medium))
                     .foregroundColor(Theme.Colors.secondaryLabel)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
@@ -68,7 +68,7 @@ struct VerificationGateView: View {
             // What you unlock
             VStack(alignment: .leading, spacing: 12) {
                 Text("AFTER VERIFICATION YOU CAN:")
-                    .font(.system(size: 10, weight: .black, design: .rounded))
+                    .font(.system(size: 10, weight: .black))
                     .foregroundColor(Theme.Colors.tertiaryLabel)
                     .tracking(1.0)
                     .padding(.horizontal, 24)
@@ -82,18 +82,18 @@ struct VerificationGateView: View {
                     HStack(spacing: 14) {
                         ZStack {
                             RoundedRectangle(cornerRadius: 10)
-                                .fill(Color(hex: "118b50").opacity(0.12))
+                                .fill(Theme.Colors.primary.opacity(0.12))
                                 .frame(width: 36, height: 36)
                             Image(systemName: icon)
                                 .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(Color(hex: "118b50"))
+                                .foregroundColor(Theme.Colors.primary)
                         }
                         Text(text)
-                            .font(.system(size: 15, weight: .medium, design: .rounded))
+                            .font(.system(size: 15, weight: .medium))
                             .foregroundColor(Theme.Colors.label)
                         Spacer()
                         Image(systemName: "checkmark.circle.fill")
-                            .foregroundColor(Color(hex: "118b50").opacity(0.6))
+                            .foregroundColor(Theme.Colors.primary.opacity(0.6))
                     }
                     .padding(.horizontal, 24)
                 }
@@ -107,20 +107,20 @@ struct VerificationGateView: View {
                     showVerification = true
                 } label: {
                     Text("Start Verification")
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .font(.system(size: 17, weight: .bold))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity).frame(height: 56)
                         .background(Theme.Colors.primary)
                         .clipShape(RoundedRectangle(cornerRadius: 20))
-                        .shadow(color: Color(hex: "118b50").opacity(0.35), radius: 12, y: 5)
+                        .shadow(color: Theme.Colors.primary.opacity(0.35), radius: 12, y: 5)
                 }
 
                 Button { dismiss() } label: {
                     Text("Maybe Later")
-                        .font(.system(size: 16, weight: .semibold, design: .rounded))
+                        .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(Theme.Colors.secondaryLabel)
                         .frame(maxWidth: .infinity).frame(height: 50)
-                        .background(Color(.systemGray6))
+                        .background(Theme.Colors.sand.opacity(0.35))
                         .clipShape(RoundedRectangle(cornerRadius: 18))
                 }
             }
@@ -229,20 +229,20 @@ struct RestaurantVerificationView: View {
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { currentSection = idx }
                 } label: {
                     Text(section)
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .font(.system(size: 12, weight: .bold))
                         .foregroundColor(currentSection == idx ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
                         .padding(.horizontal, 12).padding(.vertical, 10)
-                        .background(currentSection == idx ? Color(.systemBackground) : Color.clear)
+                        .background(currentSection == idx ? Theme.Colors.creamCard : Color.clear)
                         .clipShape(Capsule())
                 }
             }
         }
         .padding(4)
-        .background(Color(.systemGray6))
+        .background(Theme.Colors.sand.opacity(0.35))
         .clipShape(Capsule())
         .padding(.horizontal, 24)
         .padding(.vertical, 12)
-        .background(Color(.systemBackground).shadow(color: Color.black.opacity(0.04), radius: 4, y: 2))
+        .background(Theme.Colors.creamCard.shadow(color: Color.black.opacity(0.04), radius: 4, y: 2))
     }
 
     // MARK: Section 0 — Document Uploads
@@ -288,16 +288,16 @@ struct RestaurantVerificationView: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(label.uppercased())
-                .font(.system(size: 10, weight: .black, design: .rounded))
+                .font(.system(size: 10, weight: .black))
                 .foregroundColor(Theme.Colors.tertiaryLabel).tracking(1.0)
             TextField(placeholder, text: text)
-                .font(.system(size: 16, weight: .medium, design: .rounded))
+                .font(.system(size: 16, weight: .medium))
                 .keyboardType(keyboard)
                 .padding(.horizontal, 18).padding(.vertical, 16)
-                .background(Color(.systemGray6))
+                .background(Theme.Colors.sand.opacity(0.35))
                 .clipShape(RoundedRectangle(cornerRadius: 16))
                 .overlay(RoundedRectangle(cornerRadius: 16)
-                    .stroke(!text.wrappedValue.isEmpty ? Color(hex: "118b50").opacity(0.4) : Color.clear, lineWidth: 1.5))
+                    .stroke(!text.wrappedValue.isEmpty ? Theme.Colors.primary.opacity(0.4) : Color.clear, lineWidth: 1.5))
         }
     }
 
@@ -355,17 +355,17 @@ struct RestaurantVerificationView: View {
                     Image(systemName: canSubmit ? "checkmark.seal.fill" : "lock.fill")
                         .font(.system(size: 16, weight: .bold))
                     Text(canSubmit ? "Submit for Official Verification" : "Complete All Requirements to Submit")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .font(.system(size: 16, weight: .bold))
                 }
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity).frame(height: 58)
                 .background(
                     canSubmit
                         ? AnyShapeStyle(Theme.Colors.primary)
-                        : AnyShapeStyle(Color(.systemGray4))
+                        : AnyShapeStyle(Theme.Colors.sand)
                 )
                 .clipShape(RoundedRectangle(cornerRadius: 20))
-                .shadow(color: canSubmit ? Color(hex: "118b50").opacity(0.35) : Color.clear, radius: 12, y: 5)
+                .shadow(color: canSubmit ? Theme.Colors.primary.opacity(0.35) : Color.clear, radius: 12, y: 5)
             }
             .padding(.top, 8)
 
@@ -376,7 +376,7 @@ struct RestaurantVerificationView: View {
     private var submissionRequirementsCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("REQUIRED TO SUBMIT")
-                .font(.system(size: 10, weight: .black, design: .rounded))
+                .font(.system(size: 10, weight: .black))
                 .foregroundColor(Theme.Colors.tertiaryLabel)
                 .tracking(1.0)
 
@@ -385,7 +385,7 @@ struct RestaurantVerificationView: View {
             requirementRow(met: allAgreements,      label: "All 6 agreements acknowledged")
         }
         .padding(16)
-        .background(Color(.systemGray6))
+        .background(Theme.Colors.sand.opacity(0.35))
         .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
@@ -393,9 +393,9 @@ struct RestaurantVerificationView: View {
         HStack(spacing: 10) {
             Image(systemName: met ? "checkmark.circle.fill" : "circle")
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundColor(met ? Color(hex: "118b50") : Color(.systemGray3))
+                .foregroundColor(met ? Theme.Colors.primary : Color(.systemGray3))
             Text(label)
-                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .font(.system(size: 14, weight: .medium))
                 .foregroundColor(met ? Theme.Colors.label : Theme.Colors.secondaryLabel)
             Spacer()
         }
@@ -409,7 +409,7 @@ struct RestaurantVerificationView: View {
             HStack(alignment: .top, spacing: 14) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 8)
-                        .fill(binding.wrappedValue ? Theme.Colors.primary : Color(.systemGray5))
+                        .fill(binding.wrappedValue ? Theme.Colors.primary : Theme.Colors.sand.opacity(0.6))
                         .frame(width: 28, height: 28)
                     if binding.wrappedValue {
                         Image(systemName: "checkmark")
@@ -419,20 +419,20 @@ struct RestaurantVerificationView: View {
                 }
                 VStack(alignment: .leading, spacing: 5) {
                     Text(title)
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .font(.system(size: 15, weight: .bold))
                         .foregroundColor(Theme.Colors.label)
                     Text(detail)
-                        .font(.system(size: 13, weight: .regular, design: .rounded))
+                        .font(.system(size: 13, weight: .regular))
                         .foregroundColor(Theme.Colors.secondaryLabel)
                         .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(16)
-            .background(binding.wrappedValue ? Color(hex: "118b50").opacity(0.06) : Color(.systemBackground))
+            .background(binding.wrappedValue ? Theme.Colors.primary.opacity(0.06) : Theme.Colors.creamCard)
             .clipShape(RoundedRectangle(cornerRadius: 18))
             .overlay(RoundedRectangle(cornerRadius: 18)
-                .stroke(binding.wrappedValue ? Color(hex: "118b50").opacity(0.3) : Color(.systemGray5), lineWidth: 1))
+                .stroke(binding.wrappedValue ? Theme.Colors.primary.opacity(0.3) : Theme.Colors.sand.opacity(0.6), lineWidth: 1))
         }
         .buttonStyle(PlainButtonStyle())
     }
@@ -445,17 +445,17 @@ struct RestaurantVerificationView: View {
                 Circle()
                     .fill(Theme.Colors.primary)
                     .frame(width: 100, height: 100)
-                    .shadow(color: Color(hex: "118b50").opacity(0.4), radius: 20, y: 8)
+                    .shadow(color: Theme.Colors.primary.opacity(0.4), radius: 20, y: 8)
                 Image(systemName: "checkmark.seal.fill")
                     .font(.system(size: 44, weight: .bold))
                     .foregroundColor(.white)
             }
             VStack(spacing: 12) {
                 Text("Submitted for Review")
-                    .font(.system(size: 28, weight: .heavy, design: .rounded))
+                    .font(.system(size: 28, weight: .heavy))
                     .foregroundColor(Theme.Colors.label)
                 Text("We'll review your verification within 1–2 business days and notify you by email.")
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                    .font(.system(size: 15, weight: .medium))
                     .foregroundColor(Theme.Colors.secondaryLabel)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
@@ -473,12 +473,12 @@ struct RestaurantVerificationView: View {
             Spacer()
             Button(action: { dismiss() }) {
                 Text("Done")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(.system(size: 17, weight: .bold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity).frame(height: 56)
                     .background(Theme.Colors.primary)
                     .clipShape(RoundedRectangle(cornerRadius: 20))
-                    .shadow(color: Color(hex: "118b50").opacity(0.35), radius: 12, y: 5)
+                    .shadow(color: Theme.Colors.primary.opacity(0.35), radius: 12, y: 5)
             }
             .padding(.horizontal, 24).padding(.bottom, 48)
         }
@@ -492,11 +492,11 @@ struct RestaurantVerificationView: View {
                     .fill(Theme.Colors.primary)
                     .frame(width: 30, height: 30)
                 Text(step)
-                    .font(.system(size: 13, weight: .black, design: .rounded))
+                    .font(.system(size: 13, weight: .black))
                     .foregroundColor(.white)
             }
             Text(text)
-                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .font(.system(size: 14, weight: .medium))
                 .foregroundColor(Theme.Colors.label)
             Spacer()
         }
@@ -506,10 +506,10 @@ struct RestaurantVerificationView: View {
     private func sectionHeader(title: String, subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.system(size: 22, weight: .heavy, design: .rounded))
+                .font(.system(size: 22, weight: .heavy))
                 .foregroundColor(Theme.Colors.label)
             Text(subtitle)
-                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .font(.system(size: 14, weight: .medium))
                 .foregroundColor(Theme.Colors.secondaryLabel)
         }
     }
@@ -520,12 +520,12 @@ struct RestaurantVerificationView: View {
                 .font(.system(size: 14))
                 .foregroundColor(Theme.Colors.secondaryLabel)
             Text(text)
-                .font(.system(size: 12, weight: .regular, design: .rounded))
+                .font(.system(size: 12, weight: .regular))
                 .foregroundColor(Theme.Colors.secondaryLabel)
                 .lineSpacing(2)
         }
         .padding(14)
-        .background(Color(.systemGray6))
+        .background(Theme.Colors.sand.opacity(0.35))
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 }
@@ -544,19 +544,19 @@ private struct UploadRow: View {
         HStack(spacing: 16) {
             ZStack {
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(uploaded ? Color(hex: "118b50").opacity(0.12) : Color(.systemGray6))
+                    .fill(uploaded ? Theme.Colors.primary.opacity(0.12) : Theme.Colors.sand.opacity(0.35))
                     .frame(width: 44, height: 44)
                 Image(systemName: icon)
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundColor(uploaded ? Color(hex: "118b50") : Theme.Colors.secondaryLabel)
+                    .foregroundColor(uploaded ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(label)
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .font(.system(size: 15, weight: .bold))
                     .foregroundColor(Theme.Colors.label)
                 Text(uploaded ? (fileName ?? "Uploaded") : "Required")
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
-                    .foregroundColor(uploaded ? Color(hex: "118b50") : .orange)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(uploaded ? Theme.Colors.primary : .orange)
                     .lineLimit(1)
             }
             Spacer()
@@ -565,11 +565,11 @@ private struct UploadRow: View {
                 showPicker = true
             } label: {
                 Text(uploaded ? "Replace" : "Upload")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundColor(uploaded ? Theme.Colors.secondaryLabel : .white)
                     .padding(.horizontal, 16).padding(.vertical, 8)
                     .background(uploaded
-                        ? AnyShapeStyle(Color(.systemGray5))
+                        ? AnyShapeStyle(Theme.Colors.sand.opacity(0.6))
                         : AnyShapeStyle(Theme.Colors.primary))
                     .clipShape(Capsule())
             }

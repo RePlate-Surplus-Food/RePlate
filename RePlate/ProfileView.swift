@@ -3,7 +3,6 @@
 //  RePlate
 //
 //  Created by Jyotika Sadani on 5/26/26.
-//  Redesigned to match RePlate 2.0 Figma — gradient header, impact stats, clean menu cards.
 //
 
 import SwiftUI
@@ -34,16 +33,17 @@ struct ProfileView: View {
     }
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 0) {
-                profileHeader
-                mainContent
+        VStack(spacing: 0) {
+            OliveHeader(title: "Profile", caption: "Your impact so far") {
+                OliveIconButton(icon: "gearshape", label: "Settings") { showSettings = true }
             }
-            .padding(.bottom, 100)
+
+            ScrollView(showsIndicators: false) {
+                mainContent
+                    .padding(.bottom, 110)
+            }
         }
-        .ignoresSafeArea(edges: .top)
-        .statusBarBacking()
-        .background(Theme.Colors.pageBackground)
+        .oliveScreen()
         .task { await viewModel.loadProfile() }
         .sheet(isPresented: $showEditProfile) { EditProfileView() }
         .sheet(isPresented: $showNotifications) { NotificationsView() }
@@ -81,426 +81,153 @@ struct ProfileView: View {
         }
     }
 
-    // MARK: - Gradient Header
-    private var profileHeader: some View {
+    private var mainContent: some View {
         VStack(spacing: 0) {
-            // Top bar: title + settings
-            HStack(alignment: .center) {
-                Text("My Profile")
-                    .font(.system(size: 26, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
-                Spacer()
-                Button {
-                    hapticFeedback(.light)
-                    showSettings = true
-                } label: {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(.white.opacity(0.2))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 16)
-                                    .stroke(.white.opacity(0.3), lineWidth: 1)
-                            )
-                            .frame(width: 48, height: 48)
-                        Image(systemName: "gearshape.fill")
-                            .font(.system(size: 20))
-                            .foregroundColor(.white)
-                    }
-                }
-            }
-            .padding(.top, 60)
-            .padding(.bottom, 28)
+            identityCard
 
-            ZStack(alignment: .bottomTrailing) {
-                Circle()
-                    .fill(.white.opacity(0.2))
-                    .frame(width: 96, height: 96)
-                    .overlay(Circle().stroke(.white.opacity(0.4), lineWidth: 3))
+            if let user = viewModel.user ?? appState.currentUser {
+                OliveSectionTitle("Impact")
+                HStack(spacing: 12) {
+                    OliveStat(value: "\(user.mealsSaved)", label: "meals saved")
+                    OliveStat(value: String(format: "%.1f kg", user.co2Reduced), label: "CO₂ avoided")
+                    OliveStat(value: String(format: "%.1f lb", user.foodRescued), label: "food rescued")
+                }
+                .padding(16)
+                .oliveCard()
+                .padding(.horizontal, 20)
+
+                ShareLink(item: "I've rescued \(user.mealsSaved) meals and saved \(String(format: "%.1f", user.co2Reduced)) kg of CO₂ with @RePlate! Join me in reducing food waste.") {
+                    Label("Share your impact", systemImage: "square.and.arrow.up")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(Theme.Colors.primaryLight)
+                        .frame(minHeight: 44)
+                }
+                .padding(.top, 8)
+            }
+
+            menuCard("Account", [
+                ("person", "Edit Profile", { showEditProfile = true }),
+                ("bell", "Notifications", { showNotifications = true }),
+                ("creditcard", "Payment Methods", { showPaymentMethods = true }),
+                ("gearshape", "Settings", { showSettings = true })
+            ])
+
+            // §1.5: Easy contact method required. §1.2: report mechanism. §4.5.4: notification opt-out.
+            menuCard("Help & Support", [
+                ("envelope", "Contact Support", { email("RePlate%20Support") }),
+                ("exclamationmark.bubble", "Report a Problem", { email("RePlate%20Problem%20Report") }),
+                ("questionmark.circle", "FAQs", { showLegalPage = .faq }),
+                ("bell.badge", "Notification Preferences", { showNotifications = true })
+            ])
+
+            menuCard("About", [
+                ("person.3", "Community Guidelines", { showLegalPage = .communityGuidelines }),
+                ("doc.text", "Terms of Service", { showLegalPage = .termsOfService }),
+                ("lock.shield", "Privacy Policy", { showLegalPage = .privacyPolicy }),
+                ("person.badge.shield.checkmark", "Food Safety Policy", { showLegalPage = .foodSafetyPolicy }),
+                ("arrow.down.doc", "Export My Data", { exportData() })
+            ])
+
+            OliveRow(icon: "rectangle.portrait.and.arrow.right", label: "Sign Out", destructive: true) {
+                appState.signOut()
+            }
+            .oliveCard()
+            .padding(.horizontal, 20)
+            .padding(.top, 32)
+        }
+    }
+
+    private var identityCard: some View {
+        HStack(spacing: 16) {
+            Button {
+                hapticFeedback(.light)
+                showPhotoPicker = true
+            } label: {
+                ZStack {
+                    Circle().fill(Theme.Colors.sand).frame(width: 64, height: 64)
                 if let profileImage {
                     profileImage.resizable().scaledToFill()
-                        .clipShape(Circle()).frame(width: 96, height: 96)
+                        .clipShape(Circle()).frame(width: 64, height: 64)
                 } else if let urlStr = viewModel.user?.profileImageURL ?? appState.currentUser?.profileImageURL,
                           let url = URL(string: urlStr) {
                     AsyncImage(url: url) { phase in
                         if let img = phase.image {
                             img.resizable().scaledToFill()
-                                .clipShape(Circle()).frame(width: 96, height: 96)
+                                .clipShape(Circle()).frame(width: 64, height: 64)
                         } else {
                             Text(displayName.prefix(1).uppercased())
-                                .font(.system(size: 42, weight: .black, design: .rounded))
-                                .foregroundColor(.white)
-                                .frame(width: 96, height: 96)
+                                .font(Theme.display(28, .semibold))
+                                .foregroundColor(Theme.Colors.label)
+                                .frame(width: 64, height: 64)
                         }
                     }
-                    .clipShape(Circle()).frame(width: 96, height: 96)
+                    .clipShape(Circle()).frame(width: 64, height: 64)
                 } else {
                     Text(displayName.prefix(1).uppercased())
-                        .font(.system(size: 42, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
-                        .frame(width: 96, height: 96)
+                        .font(Theme.display(28, .semibold))
+                        .foregroundColor(Theme.Colors.label)
+                        .frame(width: 64, height: 64)
                 }
-                // Camera badge
-                Image(systemName: "camera.fill")
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundColor(.white)
-                    .frame(width: 28, height: 28)
-                    .background(Theme.Colors.primary)
-                    .clipShape(Circle())
-                    .offset(x: 4, y: 4)
-            }
-            .onTapGesture {
-                hapticFeedback(.light)
-                showPhotoPicker = true
-            }
-
-            Spacer().frame(height: 14)
-
-            Text(displayName)
-                .font(.system(size: 22, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
-
-            Text(displayEmail)
-                .font(.system(size: 14, weight: .medium))
-                .foregroundColor(.white.opacity(0.8))
-                .padding(.top, 2)
-
-            if let type = accountType {
-                HStack(spacing: 6) {
-                    Image(systemName: type.icon)
-                        .font(.system(size: 11, weight: .bold))
-                    Text(type.displayName)
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
                 }
-                .foregroundColor(Theme.Colors.primary)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 7)
-                .background(Theme.Colors.accent)
-                .clipShape(Capsule())
-                .padding(.top, 10)
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Change profile photo")
 
-            Spacer().frame(height: 52)
-        }
-        .padding(.horizontal, 20)
-        .background(Theme.Colors.primary)
-        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40))
-    }
-
-    // MARK: - Main Content
-    private var mainContent: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Edit Profile button floats up over header
-            editProfileButton
-                .padding(.horizontal, 20)
-                .offset(y: -28)
-                .padding(.bottom, 8) // net: -20 visual
-
-            if let user = viewModel.user {
-                impactSection(user: user)
-                    .padding(.top, 4)
-            }
-
-            accountMenuSection
-                .padding(.top, 28)
-
-            helpSupportSection
-                .padding(.top, 12)
-
-            aboutMenuSection
-                .padding(.top, 12)
-
-            signOutButton
-                .padding(.top, 24)
-                .padding(.horizontal, 20)
-        }
-    }
-
-    // MARK: - Edit Profile Floating Button
-    private var editProfileButton: some View {
-        Button {
-            hapticFeedback(.medium)
-            showEditProfile = true
-        } label: {
-            HStack(spacing: 14) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(Theme.Colors.primary)
-                        .frame(width: 40, height: 40)
-                    Image(systemName: "pencil")
-                        .font(.system(size: 17, weight: .bold))
-                        .foregroundColor(.white)
-                }
-                Text("Edit Profile")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.Colors.primary)
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(Theme.Colors.secondaryLabel)
-            }
-            .padding(20)
-            .background(
-                RoundedRectangle(cornerRadius: 26)
-                    .fill(Color(.systemBackground))
-                    .shadow(color: Color.black.opacity(0.06), radius: 18, y: 5)
-            )
-        }
-        .buttonStyle(PlainButtonStyle())
-    }
-
-    // MARK: - Impact Section
-    private func impactSection(user: User) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Text("Your Impact")
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(displayName)
+                    .font(Theme.display(22, .semibold))
                     .foregroundColor(Theme.Colors.label)
-                Spacer()
-                HStack(spacing: 4) {
-                    Image(systemName: "leaf.fill")
-                        .font(.system(size: 11))
-                    Text("Eco Hero")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                Text(displayEmail)
+                    .font(.system(size: 15))
+                    .foregroundColor(Theme.Colors.secondaryLabel)
+                    .lineLimit(1)
+                if let type = accountType {
+                    Text(type.displayName)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(Theme.Colors.primaryLight)
                 }
-                .foregroundColor(Theme.Colors.primary)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Theme.Colors.primary.opacity(0.12))
-                .clipShape(Capsule())
             }
-            .padding(.horizontal, 20)
-
-            LazyVGrid(
-                columns: [GridItem(.flexible()), GridItem(.flexible())],
-                spacing: 14
-            ) {
-                ProfileStatCard(
-                    label: "Meals Saved",
-                    value: "\(user.mealsSaved)",
-                    icon: "fork.knife",
-                    accent: false
-                )
-                ProfileStatCard(
-                    label: "CO₂ Reduced",
-                    value: "\(String(format: "%.1f", user.co2Reduced))kg",
-                    icon: "leaf.fill",
-                    accent: true
-                )
-                ProfileStatCard(
-                    label: "Food Rescued",
-                    value: "\(String(format: "%.1f", user.foodRescued))lbs",
-                    icon: "scalemass.fill",
-                    accent: false
-                )
-                ProfileStatCard(
-                    label: "Good Deeds",
-                    value: "\(user.mealsSaved)",
-                    icon: "heart.fill",
-                    accent: true
-                )
-            }
-            .padding(.horizontal, 20)
-
-            if let user = viewModel.user ?? appState.currentUser {
-                let shareText = "I've rescued \(user.mealsSaved) meals and saved \(String(format: "%.1f", user.co2Reduced)) kg of CO₂ with @RePlate! Join me in reducing food waste."
-                ShareLink(item: shareText) {
-                    HStack(spacing: 10) {
-                        Image(systemName: "square.and.arrow.up")
-                            .font(.system(size: 16, weight: .bold))
-                        Text("Share Your Impact")
-                            .font(.system(size: 16, weight: .bold, design: .rounded))
-                    }
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
-                    .background(Theme.Colors.primary)
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                }
-                .padding(.horizontal, 20)
-            }
+            Spacer(minLength: 0)
         }
-    }
-
-    // MARK: - Account Menu
-    private var accountMenuSection: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Account")
-                .font(.system(size: 20, weight: .bold, design: .rounded))
-                .foregroundColor(Theme.Colors.label)
-                .padding(.horizontal, 20)
-
-            VStack(spacing: 0) {
-                MenuButton(icon: "person", title: "Edit Profile") {
-                    showEditProfile = true
-                }
-                Divider().padding(.leading, 60)
-                MenuButton(icon: "bell", title: "Notifications") {
-                    showNotifications = true
-                }
-                Divider().padding(.leading, 60)
-                MenuButton(icon: "creditcard", title: "Payment Methods") {
-                    showPaymentMethods = true
-                }
-                Divider().padding(.leading, 60)
-                MenuButton(icon: "gearshape", title: "Settings") {
-                    showSettings = true
-                }
-            }
-            .background(Theme.Colors.pageBackground)
-            .clipShape(RoundedRectangle(cornerRadius: 24))
-            .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
-            .padding(.horizontal, 20)
-        }
-    }
-
-    // MARK: - Help & Support (§1.5 — developer must provide easy contact method)
-    private var helpSupportSection: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Help & Support")
-                .font(.system(size: 20, weight: .bold, design: .rounded))
-                .foregroundColor(Theme.Colors.label)
-                .padding(.horizontal, 20)
-
-            VStack(spacing: 0) {
-                // §1.5: Easy contact method required
-                MenuButton(icon: "envelope", title: "Contact Support") {
-                    if let url = URL(string: "mailto:replateog@gmail.com?subject=RePlate%20Support") {
-                        UIApplication.shared.open(url)
-                    }
-                }
-                Divider().padding(.leading, 60)
-                // §1.2: Report mechanism for user-generated content
-                MenuButton(icon: "exclamationmark.bubble", title: "Report a Problem") {
-                    if let url = URL(string: "mailto:replateog@gmail.com?subject=RePlate%20Problem%20Report") {
-                        UIApplication.shared.open(url)
-                    }
-                }
-                Divider().padding(.leading, 60)
-                MenuButton(icon: "questionmark.circle", title: "FAQs") {
-                    showLegalPage = .faq
-                }
-                Divider().padding(.leading, 60)
-                // §4.5.4: Users can always find the notification opt-out
-                MenuButton(icon: "bell.badge", title: "Notification Preferences") {
-                    showNotifications = true
-                }
-            }
-            .background(Theme.Colors.pageBackground)
-            .clipShape(RoundedRectangle(cornerRadius: 24))
-            .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
-            .padding(.horizontal, 20)
-        }
-    }
-
-    // MARK: - About Menu
-    private var aboutMenuSection: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("About")
-                .font(.system(size: 20, weight: .bold, design: .rounded))
-                .foregroundColor(Theme.Colors.label)
-                .padding(.horizontal, 20)
-
-            VStack(spacing: 0) {
-                MenuButton(icon: "person.3.fill", title: "Community Guidelines") {
-                    showLegalPage = .communityGuidelines
-                }
-                Divider().padding(.leading, 60)
-                MenuButton(icon: "doc.text", title: "Terms of Service") {
-                    showLegalPage = .termsOfService
-                }
-                Divider().padding(.leading, 60)
-                MenuButton(icon: "lock.shield", title: "Privacy Policy") {
-                    showLegalPage = .privacyPolicy
-                }
-                Divider().padding(.leading, 60)
-                MenuButton(icon: "person.badge.shield.checkmark", title: "Food Safety Policy") {
-                    showLegalPage = .foodSafetyPolicy
-                }
-                Divider().padding(.leading, 60)
-                MenuButton(icon: "arrow.down.doc", title: "Export My Data") {
-                    Task {
-                        let user = viewModel.user ?? appState.currentUser
-                        var csv = "RePlate Data Export\nGenerated,\(Date().formatted(date: .abbreviated, time: .shortened))\n\n"
-                        csv += "ACCOUNT\n"
-                        csv += "Name,\(user?.name ?? "")\n"
-                        csv += "Email,\(user?.email ?? "")\n"
-                        csv += "Account Type,\(user?.accountType.displayName ?? "")\n\n"
-                        let tmp = FileManager.default.temporaryDirectory
-                            .appendingPathComponent("replate_data_export.csv")
-                        try? csv.write(to: tmp, atomically: true, encoding: .utf8)
-                        exportURL = tmp
-                        showExportShare = true
-                        hapticFeedback(.success)
-                    }
-                }
-            }
-            .background(Theme.Colors.pageBackground)
-            .clipShape(RoundedRectangle(cornerRadius: 24))
-            .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
-            .padding(.horizontal, 20)
-        }
-    }
-
-    // MARK: - Sign Out
-    private var signOutButton: some View {
-        Button {
-            hapticFeedback(.medium)
-            appState.signOut()
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "rectangle.portrait.and.arrow.right")
-                    .font(.system(size: 16, weight: .semibold))
-                Text("Sign Out")
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
-            }
-            .foregroundColor(.red)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
-            .background(Color.red.opacity(0.08))
-            .clipShape(RoundedRectangle(cornerRadius: 20))
-            .overlay(
-                RoundedRectangle(cornerRadius: 20)
-                    .stroke(Color.red.opacity(0.25), lineWidth: 1.5)
-            )
-        }
-    }
-}
-
-// MARK: - Profile Stat Card (private)
-private struct ProfileStatCard: View {
-    let label: String
-    let value: String
-    let icon: String
-    let accent: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(
-                        accent
-                            ? Theme.Colors.accent.opacity(0.5)
-                            : Theme.Colors.primary.opacity(0.12)
-                    )
-                    .frame(width: 40, height: 40)
-                Image(systemName: icon)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundColor(Theme.Colors.primary)
-            }
-            Text(value)
-                .font(.system(size: 22, weight: .black, design: .rounded))
-                .foregroundColor(Theme.Colors.label)
-            Text(label)
-                .font(.system(size: 12, weight: .medium, design: .rounded))
-                .foregroundColor(Theme.Colors.secondaryLabel)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 20)
-                .fill(Color(.systemBackground))
-                .shadow(color: Color.black.opacity(0.06), radius: 10, y: 4)
-        )
+        .oliveCard()
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+    }
+
+    private func menuCard(_ title: String, _ rows: [(icon: String, label: String, action: () -> Void)]) -> some View {
+        VStack(spacing: 0) {
+            OliveSectionTitle(title)
+            VStack(spacing: 0) {
+                ForEach(rows.indices, id: \.self) { index in
+                    if index > 0 { OliveDivider() }
+                    OliveRow(icon: rows[index].icon, label: rows[index].label, action: rows[index].action)
+                }
+            }
+            .oliveCard()
+            .padding(.horizontal, 20)
+        }
+    }
+
+    private func email(_ subject: String) {
+        if let url = URL(string: "mailto:replateog@gmail.com?subject=\(subject)") {
+            UIApplication.shared.open(url)
+        }
+    }
+
+    private func exportData() {
+        let user = viewModel.user ?? appState.currentUser
+        var csv = "RePlate Data Export\nGenerated,\(Date().formatted(date: .abbreviated, time: .shortened))\n\n"
+        csv += "ACCOUNT\n"
+        csv += "Name,\(user?.name ?? "")\n"
+        csv += "Email,\(user?.email ?? "")\n"
+        csv += "Account Type,\(user?.accountType.displayName ?? "")\n\n"
+        let tmp = FileManager.default.temporaryDirectory
+            .appendingPathComponent("replate_data_export.csv")
+        try? csv.write(to: tmp, atomically: true, encoding: .utf8)
+        exportURL = tmp
+        showExportShare = true
+        hapticFeedback(.success)
     }
 }
 
@@ -512,39 +239,6 @@ struct ShareSheet: UIViewControllerRepresentable {
     }
     func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
 }
-
-// MARK: - Menu Button
-struct MenuButton: View {
-    let icon: String
-    let title: String
-    let action: () -> Void
-
-    var body: some View {
-        Button {
-            hapticFeedback(.light)
-            action()
-        } label: {
-            HStack(spacing: Theme.Spacing.md) {
-                Image(systemName: icon)
-                    .font(.title3)
-                    .foregroundColor(Theme.Colors.primary)
-                    .frame(width: 28)
-
-                Text(title)
-                    .font(Theme.Typography.body)
-                    .foregroundColor(Theme.Colors.label)
-
-                Spacer()
-
-                Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundColor(Theme.Colors.tertiaryLabel)
-            }
-            .padding(Theme.Spacing.md)
-        }
-    }
-}
-
 // MARK: - Edit Profile View
 struct EditProfileView: View {
     @Environment(\.dismiss) var dismiss
@@ -634,7 +328,7 @@ struct EditProfileView: View {
                                     }
                                 if !formattedPhone.isEmpty {
                                     Text(formattedPhone)
-                                        .font(.system(size: 13, weight: .medium, design: .rounded))
+                                        .font(.system(size: 13, weight: .medium))
                                         .foregroundColor(Theme.Colors.secondaryLabel)
                                 }
                             }

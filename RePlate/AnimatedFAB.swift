@@ -28,7 +28,7 @@ struct AnimatedFAB: View {
                     .rotationEffect(.degrees(expanded ? 45 : 0))
                     .animation(.spring(response: 0.3, dampingFraction: 0.65), value: expanded)
                 Text(label)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.system(size: 14, weight: .bold))
                     .lineLimit(1)
             }
             .foregroundColor(.white)

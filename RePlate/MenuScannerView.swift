@@ -233,39 +233,11 @@ struct MenuScannerView: View {
     // MARK: Header
 
     private var scannerHeader: some View {
-        ZStack(alignment: .top) {
-            UnevenRoundedRectangle(bottomLeadingRadius: 36, bottomTrailingRadius: 36)
-                .fill(Theme.Colors.primary)
-                .ignoresSafeArea(edges: .top)
-                .frame(height: 148)
-
-            HStack(alignment: .center) {
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundColor(.white.opacity(0.9))
-                        .frame(width: 36, height: 36)
-                        .background(.white.opacity(0.18))
-                        .clipShape(Circle())
-                }
-
-                Spacer()
-
-                VStack(spacing: 3) {
-                    Text("Scan Menu")
-                        .font(.system(size: 22, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
-                    Text("Auto-extract dishes & prices")
-                        .font(.system(size: 12, weight: .medium, design: .rounded))
-                        .foregroundColor(.white.opacity(0.8))
-                }
-
-                Spacer()
-
-                Color.clear.frame(width: 36, height: 36)
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 56)
+        VStack(alignment: .leading, spacing: 0) {
+            OliveIconButton(icon: "xmark", label: "Close") { dismiss() }
+                .padding(.horizontal, 20)
+                .padding(.top, 16)
+            OliveHeader(title: "Scan menu", caption: "Auto-extract dishes and prices")
         }
     }
 
@@ -301,7 +273,7 @@ struct MenuScannerView: View {
                             .font(.system(size: 46, weight: .thin))
                             .foregroundStyle(Theme.Colors.primary)
                         Text("Take or upload a photo of your menu")
-                            .font(.system(size: 14, weight: .medium, design: .rounded))
+                            .font(.system(size: 14, weight: .medium))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 24)
@@ -314,7 +286,7 @@ struct MenuScannerView: View {
                 if UIImagePickerController.isSourceTypeAvailable(.camera) {
                     Button { showCamera = true } label: {
                         Label("Camera", systemImage: "camera.fill")
-                            .font(.system(size: 15, weight: .bold, design: .rounded))
+                            .font(.system(size: 15, weight: .bold))
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .frame(height: 50)
@@ -325,7 +297,7 @@ struct MenuScannerView: View {
 
                 Button { showLibraryPicker = true } label: {
                     Label("Library", systemImage: "photo.on.rectangle.angled")
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .font(.system(size: 15, weight: .bold))
                         .foregroundColor(Theme.Colors.primary)
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
@@ -350,16 +322,16 @@ struct MenuScannerView: View {
             ScannerSpinner()
                 .frame(width: 68, height: 68)
             Text("Reading your menu…")
-                .font(.system(size: 17, weight: .semibold, design: .rounded))
+                .font(.system(size: 17, weight: .semibold))
             Text("Vision is extracting text from the photo")
-                .font(.system(size: 13, weight: .medium, design: .rounded))
+                .font(.system(size: 13, weight: .medium))
                 .foregroundColor(Theme.Colors.secondaryLabel)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 44)
         .background(
             RoundedRectangle(cornerRadius: 24)
-                .fill(Color(.systemBackground))
+                .fill(Theme.Colors.creamCard)
                 .shadow(color: Color.black.opacity(0.06), radius: 14, y: 4)
         )
     }
@@ -371,9 +343,9 @@ struct MenuScannerView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(scanner.items.count) items detected")
-                        .font(.system(size: 19, weight: .bold, design: .rounded))
+                        .font(.system(size: 19, weight: .bold))
                     Text("Edit names, prices or categories before importing")
-                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .font(.system(size: 12, weight: .medium))
                         .foregroundColor(Theme.Colors.secondaryLabel)
                 }
                 Spacer()
@@ -382,7 +354,7 @@ struct MenuScannerView: View {
                     for idx in scanner.items.indices { scanner.items[idx].isSelected = !allOn }
                 } label: {
                     Text(scanner.items.allSatisfy(\.isSelected) ? "None" : "All")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .font(.system(size: 13, weight: .bold))
                         .foregroundColor(Theme.Colors.primary)
                 }
             }
@@ -400,7 +372,7 @@ struct MenuScannerView: View {
             // OWASP A03: show inline price error above the CTA so the user can fix it
             if let priceError = priceValidationError {
                 Text(priceError)
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundColor(.red)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 20)
@@ -428,7 +400,7 @@ struct MenuScannerView: View {
                 Image(systemName: "plus.circle.fill")
                     .font(.system(size: 20, weight: .semibold))
                 Text("Add \(selectedCount) Item\(selectedCount == 1 ? "" : "s") to Listings")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(.system(size: 17, weight: .bold))
             }
             .foregroundColor(.white)
             .frame(maxWidth: .infinity)
@@ -436,7 +408,7 @@ struct MenuScannerView: View {
             .background(
                 selectedCount > 0
                     ? AnyShapeStyle(Theme.Colors.primary)
-                    : AnyShapeStyle(Color(.systemGray4))
+                    : AnyShapeStyle(Theme.Colors.sand)
             )
             .clipShape(RoundedRectangle(cornerRadius: 20))
             .shadow(color: Theme.Colors.primary.opacity(selectedCount > 0 ? 0.3 : 0), radius: 12, y: 5)
@@ -458,20 +430,20 @@ struct MenuScannerView: View {
                 .font(.system(size: 38, weight: .medium))
                 .foregroundColor(.orange)
             Text("Scan failed")
-                .font(.system(size: 17, weight: .bold, design: .rounded))
+                .font(.system(size: 17, weight: .bold))
             Text(message)
-                .font(.system(size: 13, weight: .medium, design: .rounded))
+                .font(.system(size: 13, weight: .medium))
                 .foregroundColor(Theme.Colors.secondaryLabel)
                 .multilineTextAlignment(.center)
             Button { capturedImage = nil; scanner.scanError = nil } label: {
                 Text("Try Again")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.system(size: 14, weight: .bold))
                     .foregroundColor(Theme.Colors.primary)
             }
         }
         .frame(maxWidth: .infinity)
         .padding(28)
-        .background(RoundedRectangle(cornerRadius: 22).fill(Color(.systemBackground))
+        .background(RoundedRectangle(cornerRadius: 22).fill(Theme.Colors.creamCard)
             .shadow(color: Color.black.opacity(0.05), radius: 10, y: 3))
     }
 
@@ -481,20 +453,20 @@ struct MenuScannerView: View {
                 .font(.system(size: 38, weight: .light))
                 .foregroundColor(Theme.Colors.secondaryLabel)
             Text("No menu items detected")
-                .font(.system(size: 17, weight: .bold, design: .rounded))
+                .font(.system(size: 17, weight: .bold))
             Text("Try a clearer photo with better lighting. Make sure prices are visible (e.g. $12.99).")
-                .font(.system(size: 13, weight: .medium, design: .rounded))
+                .font(.system(size: 13, weight: .medium))
                 .foregroundColor(Theme.Colors.secondaryLabel)
                 .multilineTextAlignment(.center)
             Button { capturedImage = nil; scanner.hasScanned = false } label: {
                 Text("Try Another Photo")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.system(size: 14, weight: .bold))
                     .foregroundColor(Theme.Colors.primary)
             }
         }
         .frame(maxWidth: .infinity)
         .padding(28)
-        .background(RoundedRectangle(cornerRadius: 22).fill(Color(.systemBackground))
+        .background(RoundedRectangle(cornerRadius: 22).fill(Theme.Colors.creamCard)
             .shadow(color: Color.black.opacity(0.05), radius: 10, y: 3))
     }
 
@@ -513,10 +485,10 @@ struct MenuScannerView: View {
                         .foregroundColor(.white)
                 }
                 Text("Listings Added!")
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                    .font(.system(size: 26, weight: .bold))
                     .foregroundColor(.white)
                 Text("\(selectedCount) item\(selectedCount == 1 ? "" : "s") added to your active listings")
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                    .font(.system(size: 15, weight: .medium))
                     .foregroundColor(.white.opacity(0.85))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
@@ -545,7 +517,7 @@ struct ScannedItemCard: View {
                     Circle()
                         .fill(item.isSelected
                             ? AnyShapeStyle(Theme.Colors.primary)
-                            : AnyShapeStyle(Color(.systemGray5)))
+                            : AnyShapeStyle(Theme.Colors.sand.opacity(0.6)))
                         .frame(width: 28, height: 28)
                     if item.isSelected {
                         Image(systemName: "checkmark")
@@ -559,22 +531,22 @@ struct ScannedItemCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 // Dish name
                 TextField("Dish name", text: $item.name)
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .font(.system(size: 16, weight: .bold))
                     .foregroundColor(item.isSelected ? Theme.Colors.label : Theme.Colors.secondaryLabel)
 
                 // Original price + discounted price row
                 HStack(spacing: 6) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("ORIG PRICE")
-                            .font(.system(size: 9, weight: .black, design: .rounded))
+                            .font(.system(size: 9, weight: .black))
                             .foregroundColor(Theme.Colors.tertiaryLabel)
                             .tracking(0.6)
                         HStack(spacing: 2) {
                             Text("$")
-                                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                                .font(.system(size: 13, weight: .semibold))
                                 .foregroundColor(Theme.Colors.secondaryLabel)
                             TextField("0.00", text: $item.price)
-                                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                                .font(.system(size: 13, weight: .semibold))
                                 .foregroundColor(Theme.Colors.secondaryLabel)
                                 .strikethrough(true, color: Theme.Colors.secondaryLabel)
                                 .keyboardType(.decimalPad)
@@ -585,15 +557,15 @@ struct ScannedItemCard: View {
                         .foregroundColor(Theme.Colors.tertiaryLabel)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("SALE PRICE")
-                            .font(.system(size: 9, weight: .black, design: .rounded))
-                            .foregroundColor(Color(hex: "118b50"))
+                            .font(.system(size: 9, weight: .black))
+                            .foregroundColor(Theme.Colors.primary)
                             .tracking(0.6)
                         HStack(spacing: 2) {
                             Text("$")
-                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                                .font(.system(size: 14, weight: .bold))
                                 .foregroundColor(Theme.Colors.primary)
                             TextField("0.00", text: $item.discountedPrice)
-                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                                .font(.system(size: 14, weight: .bold))
                                 .foregroundColor(Theme.Colors.primary)
                                 .keyboardType(.decimalPad)
                                 .frame(width: 72)
@@ -614,7 +586,7 @@ struct ScannedItemCard: View {
                             Image(systemName: item.category.icon)
                                 .font(.system(size: 11, weight: .semibold))
                             Text(item.category.rawValue)
-                                .font(.system(size: 11, weight: .bold, design: .rounded))
+                                .font(.system(size: 11, weight: .bold))
                             Image(systemName: "chevron.down")
                                 .font(.system(size: 9, weight: .semibold))
                         }
@@ -630,7 +602,7 @@ struct ScannedItemCard: View {
                 // Description (if present)
                 if !item.description.isEmpty {
                     TextField("Description (optional)", text: $item.description)
-                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .font(.system(size: 12, weight: .medium))
                         .foregroundColor(Theme.Colors.secondaryLabel)
                 }
             }
@@ -638,7 +610,7 @@ struct ScannedItemCard: View {
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 20)
-                .fill(Color(.systemBackground))
+                .fill(Theme.Colors.creamCard)
                 .shadow(color: Color.black.opacity(item.isSelected ? 0.07 : 0.03), radius: 10, y: 3)
         )
         .opacity(item.isSelected ? 1.0 : 0.5)

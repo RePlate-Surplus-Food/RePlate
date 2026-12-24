@@ -6,94 +6,104 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct Theme {
     
     // MARK: - Colors
+    // Palette from the Lovable design: ink 151515, olive 656839, sand CBC9AD, sage CBD0B9, mint BDDBD0.
     struct Colors {
-        // Primary Brand Colors - Olive + Mauve Palette
-        static let primary = Color(hex: "516020")           // Olive
-        static let accentMauve = Color(hex: "9C5A72")       // Mauve
-        // Backward-compat aliases
-        static let primaryGradientStart = Color(hex: "516020")
-        static let primaryGradientEnd   = Color(hex: "516020")
-        static let primaryDark  = Color(hex: "3a4415")
-        static let primaryLight = Color(hex: "7a8f30")
-        static let accent     = Color(hex: "9C5A72")
-        static let accentDark = Color(hex: "7a4559")
+        private static func dynamic(_ light: String, _ dark: String) -> Color {
+            Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(Color(hex: dark)) : UIColor(Color(hex: light)) })
+        }
 
-        // Cream backgrounds (light: #F5F0E6 / dark: #17150D warm)
-        static let pageBackground = Color(UIColor { t in
-            t.userInterfaceStyle == .dark
-                ? UIColor(red: 0.090, green: 0.082, blue: 0.051, alpha: 1)
-                : UIColor(red: 0.961, green: 0.941, blue: 0.902, alpha: 1)
-        })
-        static let creamCard = Color(UIColor { t in
-            t.userInterfaceStyle == .dark
-                ? UIColor(red: 0.129, green: 0.118, blue: 0.078, alpha: 1)
-                : UIColor(red: 1.000, green: 0.992, blue: 0.965, alpha: 1)
-        })
+        // Olive stays dark enough in dark mode for white text on it, and light enough to read on near-black.
+        static let primary      = dynamic("656839", "7f8348")
+        static let primaryGradientStart = primary
+        static let primaryGradientEnd   = primary
+        static let primaryDark  = Color(hex: "4a4c2a")
+        static let primaryLight = dynamic("656839", "acaf98")
+        /// The olive slab behind a pickup code.
+        static let band         = Color(hex: "656839")
 
-        // Surface Colors - Enhanced Hierarchy
-        static let background = Color(.systemBackground)
-        static let secondaryBackground = Color(.secondarySystemBackground)
-        static let tertiaryBackground = Color(.tertiarySystemBackground)
-        
-        // Elevated Surfaces
-        static let cardBackground = Color(.secondarySystemBackground)
-        static let elevatedCard = Color(.systemBackground)
-        static let floatingCard = Color(.systemBackground)
-        
+        static let mint         = Color(hex: "bddbd0")
+        static let onMint       = Color(hex: "151515")
+        static let sand         = dynamic("cbc9ad", "2e2f24")
+        static let accent       = mint
+        static let accentMauve  = dynamic("484a32", "cbd0b9")   // muted olive, for names and notes
+        static let accentDark   = Color(hex: "484a32")
+
+        static let pageBackground = dynamic("e6e8da", "151515")
+        static let creamCard      = dynamic("f7f8f1", "21221a")
+
+        // Surface Colors
+        static let background          = pageBackground
+        static let secondaryBackground = creamCard
+        static let tertiaryBackground  = sand
+        static let cardBackground      = creamCard
+        static let elevatedCard        = creamCard
+        static let floatingCard        = creamCard
+
         // Text Hierarchy
-        static let label = Color(.label)
-        static let secondaryLabel = Color(.secondaryLabel)
-        static let tertiaryLabel = Color(.tertiaryLabel)
-        static let placeholderLabel = Color(.placeholderText)
-        
-        // Semantic Colors - Premium Versions
-        static let success = Color(hex: "34C759")
-        static let successLight = Color(hex: "34C759").opacity(0.15)
-        static let warning = Color(hex: "FF9500")
-        static let warningLight = Color(hex: "FF9500").opacity(0.15)
-        static let error = Color(hex: "FF3B30")
-        static let errorLight = Color(hex: "FF3B30").opacity(0.15)
-        static let info = Color(hex: "007AFF")
-        static let infoLight = Color(hex: "007AFF").opacity(0.15)
-        
+        static let label            = dynamic("151515", "eceee2")
+        static let secondaryLabel   = dynamic("484a32", "acaf98")
+        static let tertiaryLabel    = secondaryLabel.opacity(0.7)
+        static let placeholderLabel = secondaryLabel.opacity(0.7)
+
+        // Semantic Colors
+        static let success      = primary
+        static let successLight = mint.opacity(0.5)
+        static let warning      = Color(hex: "a8741a")
+        static let warningLight = Color(hex: "a8741a").opacity(0.15)
+        static let error        = dynamic("962018", "ff786a")
+        static let errorLight   = error.opacity(0.12)
+        static let info         = primary
+        static let infoLight    = primary.opacity(0.12)
+
         // Impact Colors (for environmental metrics)
-        static let impactGreen = Color(hex: "516020")
-        static let impactGold = Color(hex: "FFD700")
-        static let impactBlue = Color(hex: "5DB9E0")
-        
+        static let impactGreen = primary
+        static let impactGold  = Color(hex: "a8741a")
+        static let impactBlue  = primaryLight
+
         // Overlay & Glass
         static let overlay = Color.black.opacity(0.4)
         static let glassOverlay = Color.white.opacity(0.1)
         static let darkGlass = Color.black.opacity(0.05)
-        
+
         // Dividers & Borders
-        static let divider = Color(.separator)
-        static let border = Color(.separator).opacity(0.5)
+        static let divider = dynamic("cbd0b9", "383a2b")
+        static let border = divider
         static let focusBorder = primary
     }
-    
+
+    // MARK: - Display type
+    /// Lovable sets titles in Outfit. Uses it when the font is bundled, the system font until then.
+    static func display(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        let name = weight == .regular ? "Outfit-Regular" : "Outfit-SemiBold"
+        if UIFont(name: name, size: size) != nil {
+            return .custom(name, size: size, relativeTo: size > 24 ? .largeTitle : .headline)
+        }
+        return .system(size: size, weight: weight)
+    }
+
     // MARK: - Typography - Premium Hierarchy
     struct Typography {
         // Display Styles (Hero Sections)
-        static let display = Font.system(size: 48, weight: .bold, design: .rounded)
-        static let displayHeavy = Font.system(size: 48, weight: .heavy, design: .rounded)
+        static let display = Font.system(size: 48, weight: .bold)
+        static let displayHeavy = Font.system(size: 48, weight: .heavy)
         
         // Large Titles (Page Headers)
-        static let largeTitle = Font.system(size: 34, weight: .bold, design: .rounded)
-        static let largeTitleHeavy = Font.system(size: 34, weight: .heavy, design: .rounded)
+        static let largeTitle = Font.system(size: 34, weight: .bold)
+        static let largeTitleHeavy = Font.system(size: 34, weight: .heavy)
         
         // Titles (Section Headers)
-        static let title1 = Font.system(size: 28, weight: .bold, design: .rounded)
-        static let title2 = Font.system(size: 24, weight: .bold, design: .rounded)
-        static let title3 = Font.system(size: 20, weight: .semibold, design: .rounded)
+        static let title1 = Font.system(size: 28, weight: .bold)
+        static let title2 = Font.system(size: 24, weight: .bold)
+        static let title3 = Font.system(size: 20, weight: .semibold)
         
         // Headlines & Body
-        static let headline = Font.system(size: 17, weight: .semibold, design: .rounded)
-        static let headlineMedium = Font.system(size: 17, weight: .medium, design: .rounded)
+        static let headline = Font.system(size: 17, weight: .semibold)
+        static let headlineMedium = Font.system(size: 17, weight: .medium)
         static let body = Font.system(size: 17, weight: .regular, design: .default)
         static let bodyMedium = Font.system(size: 17, weight: .medium, design: .default)
         static let bodySemibold = Font.system(size: 17, weight: .semibold, design: .default)
@@ -113,10 +123,10 @@ struct Theme {
         static let caption2 = Font.system(size: 11, weight: .regular, design: .default)
         
         // Special Purpose
-        static let button = Font.system(size: 17, weight: .semibold, design: .rounded)
-        static let buttonLarge = Font.system(size: 18, weight: .semibold, design: .rounded)
+        static let button = Font.system(size: 17, weight: .semibold)
+        static let buttonLarge = Font.system(size: 18, weight: .semibold)
         static let navigationTitle = Font.system(size: 17, weight: .semibold, design: .default)
-        static let tag = Font.system(size: 11, weight: .bold, design: .rounded)
+        static let tag = Font.system(size: 11, weight: .bold)
         static let monospaced = Font.system(size: 17, weight: .medium, design: .monospaced)
     }
     
@@ -155,8 +165,8 @@ struct Theme {
         
         // Semantic Radii
         static let button: CGFloat = 16
-        static let card: CGFloat = 24
-        static let cardLarge: CGFloat = 28
+        static let card: CGFloat = 26
+        static let cardLarge: CGFloat = 34
         static let sheet: CGFloat = 32
         static let pill: CGFloat = 100
     }

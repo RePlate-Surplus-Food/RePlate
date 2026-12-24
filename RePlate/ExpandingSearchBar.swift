@@ -54,7 +54,7 @@ struct ExpandingSearchBar: View {
 
             if expanded {
                 TextField(placeholder, text: $text)
-                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                    .font(.system(size: 14, weight: .medium))
                     .foregroundColor(Theme.Colors.label)
                     .focused($focused)
                     .submitLabel(.search)

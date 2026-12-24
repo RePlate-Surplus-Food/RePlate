@@ -62,7 +62,7 @@ struct PaymentMethodsView: View {
                         .foregroundColor(.white)
                 }
                 Text("Add Payment Method")
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(Theme.Colors.primary)
                 Spacer()
                 Image(systemName: "chevron.right")
@@ -79,7 +79,7 @@ struct PaymentMethodsView: View {
     private var savedMethodsList: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Saved Methods")
-                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .font(.system(size: 13, weight: .bold))
                 .foregroundColor(Theme.Colors.secondaryLabel)
                 .tracking(0.5)
                 .padding(.horizontal, 4)
@@ -147,7 +147,7 @@ private struct SavedMethodRow: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(method.displayName)
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(Theme.Colors.label)
                 if let exp = method.expiryDisplay {
                     Text("Expires \(exp)")
@@ -160,7 +160,7 @@ private struct SavedMethodRow: View {
 
             if method.isDefault {
                 Text("Default")
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .font(.system(size: 11, weight: .bold))
                     .foregroundColor(Theme.Colors.primary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
@@ -198,7 +198,7 @@ struct AddPaymentMethodSheet: View {
                 // Header
                 VStack(spacing: 6) {
                     Text("Add Payment Method")
-                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .font(.system(size: 20, weight: .bold))
                     Text("Choose how you'd like to pay")
                         .font(.system(size: 14))
                         .foregroundColor(Theme.Colors.secondaryLabel)
@@ -301,7 +301,7 @@ struct AddPaymentMethodSheet: View {
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .font(.system(size: 16, weight: .semibold, design: .rounded))
+                        .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(Theme.Colors.label)
                     Text(subtitle)
                         .font(.system(size: 13))
@@ -354,7 +354,7 @@ struct AddPaymentMethodSheet: View {
                     .progressViewStyle(CircularProgressViewStyle(tint: Theme.Colors.primary))
                     .scaleEffect(1.4)
                 Text("Connecting to \(addedProvider)…")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(Theme.Colors.label)
             }
             .padding(32)
@@ -371,7 +371,7 @@ struct AddPaymentMethodSheet: View {
                     .font(.system(size: 48))
                     .foregroundStyle(Theme.Colors.primary)
                 Text("\(addedProvider) added!")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(.system(size: 17, weight: .bold))
                     .foregroundColor(Theme.Colors.label)
             }
             .padding(32)
@@ -440,7 +440,7 @@ struct AddCardView: View {
                         // Card number row with brand icon
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Card Number")
-                                .font(.system(size: 12, weight: .bold, design: .rounded))
+                                .font(.system(size: 12, weight: .bold))
                                 .foregroundColor(Theme.Colors.secondaryLabel)
                                 .tracking(0.5)
                             HStack(spacing: 10) {
@@ -460,7 +460,7 @@ struct AddCardView: View {
                                     .foregroundColor(Theme.Colors.primary)
                             }
                             .padding(14)
-                            .background(Color(.systemGray6))
+                            .background(Theme.Colors.sand.opacity(0.35))
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                         }
 
@@ -468,7 +468,7 @@ struct AddCardView: View {
                             // Expiry
                             VStack(alignment: .leading, spacing: 6) {
                                 Text("Expiry")
-                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                    .font(.system(size: 12, weight: .bold))
                                     .foregroundColor(Theme.Colors.secondaryLabel)
                                     .tracking(0.5)
                                 TextField("MM/YY", text: $expiry)
@@ -484,14 +484,14 @@ struct AddCardView: View {
                                         }
                                     }
                                     .padding(14)
-                                    .background(Color(.systemGray6))
+                                    .background(Theme.Colors.sand.opacity(0.35))
                                     .clipShape(RoundedRectangle(cornerRadius: 12))
                             }
 
                             // CVV
                             VStack(alignment: .leading, spacing: 6) {
                                 Text("CVV")
-                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                    .font(.system(size: 12, weight: .bold))
                                     .foregroundColor(Theme.Colors.secondaryLabel)
                                     .tracking(0.5)
                                 SecureField("•••", text: $cvv)
@@ -502,7 +502,7 @@ struct AddCardView: View {
                                         cvv = String(digits.prefix(4))
                                     }
                                     .padding(14)
-                                    .background(Color(.systemGray6))
+                                    .background(Theme.Colors.sand.opacity(0.35))
                                     .clipShape(RoundedRectangle(cornerRadius: 12))
                             }
                         }
@@ -510,7 +510,7 @@ struct AddCardView: View {
 
                     if let err = cardError {
                         Text(err)
-                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                            .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.red)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -522,7 +522,7 @@ struct AddCardView: View {
                                 ProgressView().progressViewStyle(CircularProgressViewStyle(tint: .white))
                             } else {
                                 Text("Add Card")
-                                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                                    .font(.system(size: 17, weight: .bold))
                                     .foregroundColor(.white)
                             }
                         }
@@ -570,7 +570,7 @@ struct AddCardView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text("RePlate")
-                        .font(.system(size: 18, weight: .black, design: .rounded))
+                        .font(.system(size: 18, weight: .black))
                         .foregroundColor(.white)
                     Spacer()
                     Image(systemName: brandIcon)
@@ -591,7 +591,7 @@ struct AddCardView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("CARDHOLDER").font(.system(size: 9, weight: .semibold)).foregroundColor(.white.opacity(0.6)).tracking(1)
                         Text(cardName.isEmpty ? "Your Name" : cardName.uppercased())
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .font(.system(size: 13, weight: .semibold))
                             .foregroundColor(.white)
                     }
                     Spacer()
@@ -614,7 +614,7 @@ struct AddCardView: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label)
-                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .font(.system(size: 12, weight: .bold))
                 .foregroundColor(Theme.Colors.secondaryLabel)
                 .tracking(0.5)
             Group {
@@ -625,9 +625,9 @@ struct AddCardView: View {
                 }
             }
             .keyboardType(keyboardType)
-            .font(.system(size: 16, weight: .medium, design: .rounded))
+            .font(.system(size: 16, weight: .medium))
             .padding(14)
-            .background(Color(.systemGray6))
+            .background(Theme.Colors.sand.opacity(0.35))
             .clipShape(RoundedRectangle(cornerRadius: 12))
         }
     }

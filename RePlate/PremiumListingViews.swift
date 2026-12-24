@@ -740,7 +740,7 @@ struct ClaimListingSheet: View {
                     // Order summary card
                     VStack(alignment: .leading, spacing: 16) {
                         Text("Order Summary")
-                            .font(.system(size: 17, weight: .bold, design: .rounded))
+                            .font(.system(size: 17, weight: .bold))
                             .foregroundColor(Theme.Colors.label)
 
                         HStack {
@@ -916,7 +916,7 @@ struct ClaimListingSheet: View {
                         .foregroundColor(.white)
                 }
                 Text(listing.isFree ? "Food Claimed!" : "Payment Complete!")
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .font(.system(size: 22, weight: .bold))
                     .foregroundColor(.white)
                 Text("Check Orders for your pickup code.")
                     .font(.system(size: 15))

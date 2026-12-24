@@ -46,9 +46,7 @@ struct PrimaryButton: View {
             .frame(maxWidth: .infinity)
             .frame(height: 56)
             .foregroundColor(.white)
-            .background(Theme.Colors.primary)
-            .cornerRadius(Theme.CornerRadius.xxl)
-            .shadow(color: Theme.Colors.primary.opacity(0.3), radius: Theme.Shadows.md, y: Theme.Shadows.sm)
+            .background(Theme.Colors.primary, in: Capsule())
         }
         .disabled(isLoading)
     }

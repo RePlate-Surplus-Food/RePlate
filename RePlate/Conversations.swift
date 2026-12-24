@@ -60,7 +60,7 @@ struct OrderChatView: View {
                 VStack(spacing: 16) {
                     if failed {
                         Text("The chat couldn't open. Check your connection and try again.")
-                            .font(.system(size: 15, weight: .medium, design: .rounded))
+                            .font(.system(size: 15, weight: .medium))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                             .multilineTextAlignment(.center)
                         Button("Close") { dismiss() }

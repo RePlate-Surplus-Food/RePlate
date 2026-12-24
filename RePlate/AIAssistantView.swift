@@ -107,7 +107,7 @@ struct AIAssistantView: View {
     var body: some View {
         NavigationStack {
             ZStack(alignment: .bottom) {
-                Color(UIColor.systemGroupedBackground).ignoresSafeArea()
+                Theme.Colors.pageBackground.ignoresSafeArea()
 
                 VStack(spacing: 0) {
                     // Messages
@@ -186,7 +186,7 @@ struct AIAssistantView: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("RePlate AI")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .font(.system(size: 16, weight: .bold))
                         .foregroundColor(Theme.Colors.label)
                     Text("Powered by Claude")
                         .font(.system(size: 12, weight: .medium))
@@ -194,7 +194,7 @@ struct AIAssistantView: View {
                 }
             }
             Text("Tell me what you're craving and I'll find the best surplus food deals near you — vegan, budget-friendly, whatever you need.")
-                .font(.system(size: 15, design: .rounded))
+                .font(.system(size: 15))
                 .foregroundColor(Theme.Colors.secondaryLabel)
                 .lineSpacing(4)
         }
@@ -216,7 +216,7 @@ struct AIAssistantView: View {
                         vm.sendSuggestion(text)
                     } label: {
                         Text(text)
-                            .font(.system(size: 14, weight: .medium, design: .rounded))
+                            .font(.system(size: 14, weight: .medium))
                             .foregroundColor(Theme.Colors.primary)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 10)
@@ -242,7 +242,7 @@ struct AIAssistantView: View {
             HStack(spacing: 12) {
                 TextField("Ask me anything about food nearby...", text: $vm.inputText, axis: .vertical)
                     .lineLimit(1...4)
-                    .font(.system(size: 15, design: .rounded))
+                    .font(.system(size: 15))
                     .focused($inputFocused)
                     .submitLabel(.send)
                     .onSubmit { Task { await vm.send() } }
@@ -256,7 +256,7 @@ struct AIAssistantView: View {
                         Circle()
                             .fill(
                                 (vm.inputText.trimmingCharacters(in: .whitespaces).isEmpty || vm.isLoading)
-                                    ? AnyShapeStyle(Color(.systemGray4))
+                                    ? AnyShapeStyle(Theme.Colors.sand)
                                     : AnyShapeStyle(LinearGradient(
                                         colors: [Theme.Colors.primary, Theme.Colors.primary],
                                         startPoint: .topLeading,
@@ -300,7 +300,7 @@ private struct AIMessageBubble: View {
                     }
                     VStack(alignment: .leading, spacing: 8) {
                         Text(message.text)
-                            .font(.system(size: 15, design: .rounded))
+                            .font(.system(size: 15))
                             .foregroundColor(Theme.Colors.label)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 12)
@@ -324,7 +324,7 @@ private struct AIMessageBubble: View {
                 HStack {
                     Spacer()
                     Text(message.text)
-                        .font(.system(size: 15, design: .rounded))
+                        .font(.system(size: 15))
                         .foregroundColor(.white)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
@@ -359,11 +359,11 @@ private struct RecommendationCard: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(rec.title)
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .font(.system(size: 14, weight: .bold))
                         .foregroundColor(Theme.Colors.label)
                     Spacer()
                     Text(rec.price_label)
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .font(.system(size: 13, weight: .bold))
                         .foregroundColor(rec.price_label == "FREE"
                             ? Theme.Colors.primary
                             : Theme.Colors.label)
@@ -373,11 +373,11 @@ private struct RecommendationCard: View {
                             Capsule()
                                 .fill(rec.price_label == "FREE"
                                     ? Theme.Colors.primary.opacity(0.12)
-                                    : Color(.systemGray6))
+                                    : Theme.Colors.sand.opacity(0.35))
                         )
                 }
                 Text(rec.reason)
-                    .font(.system(size: 12, design: .rounded))
+                    .font(.system(size: 12))
                     .foregroundColor(Theme.Colors.secondaryLabel)
                     .lineLimit(2)
             }

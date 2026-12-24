@@ -392,58 +392,6 @@ class OrdersViewModel: ObservableObject {
     }
 }
 
-// MARK: - Search View Model
-@MainActor
-class SearchViewModel: ObservableObject {
-    @Published var searchQuery = ""
-    @Published var searchResults: [FoodListing] = []
-    @Published var recentSearches: [String] = []
-    @Published var filters = SearchFilters()
-    @Published var isLoading = false
-    @Published var showFilters = false
-    
-    func search() async {
-        guard !searchQuery.isEmpty else {
-            searchResults = []
-            return
-        }
-
-        isLoading = true
-        defer { isLoading = false }
-
-        do {
-            let rows: [ListingRow] = try await supabase
-                .from("listings")
-                .select(ListingRow.columns)
-                .eq("status", value: "active")
-                .gt("available_quantity", value: 0)
-                .gte("pickup_end_time", value: ISO8601DateFormatter().string(from: Date()))
-                .ilike("title", value: "%\(searchQuery)%")
-                .order("created_at", ascending: false)
-                .limit(30)
-                .execute()
-                .value
-            searchResults = rows.map { $0.toFoodListing() }
-        } catch {
-            searchResults = []
-        }
-
-        if !recentSearches.contains(searchQuery) {
-            recentSearches.insert(searchQuery, at: 0)
-            if recentSearches.count > 5 { recentSearches.removeLast() }
-        }
-    }
-    
-    func applyFilters() async {
-        showFilters = false
-        await search()
-    }
-    
-    func clearFilters() {
-        filters = SearchFilters()
-    }
-}
-
 // MARK: - Profile View Model
 @MainActor
 class ProfileViewModel: ObservableObject {

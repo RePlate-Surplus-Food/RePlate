@@ -40,37 +40,11 @@ class RePlateAppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        // Wrap the SwiftUI hosting controller in a container that enforces
-        // white (light-content) status bar icons on all screens.
-        // The green gradient headers cover the status-bar area on every main
-        // tab; the brief white-background auth screens accept white icons as
-        // an acceptable trade-off vs. a per-screen dynamic approach.
-        DispatchQueue.main.async { [weak self] in
-            self?.installStatusBarContainer()
-        }
-
         STPAPIClient.shared.publishableKey = StripeConfig.publishableKey
 
         // Global UIKit appearance config
         configureAppearance()
         return true
-    }
-
-    // MARK: - Status bar container
-
-    private func installStatusBarContainer() {
-        guard
-            let scene  = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-            let window = scene.windows.first,
-            let hosting = window.rootViewController
-        else { return }
-
-        // Only wrap once
-        guard !(hosting is LightStatusBarContainerVC) else { return }
-
-        let container = LightStatusBarContainerVC(child: hosting)
-        window.rootViewController = container
-        window.setNeedsLayout()
     }
 
     // MARK: - Global UIKit appearance
@@ -105,71 +79,5 @@ class RePlateAppDelegate: NSObject, UIApplicationDelegate {
             UITabBar.appearance().scrollEdgeAppearance = tabAppearance
         }
         UITabBar.appearance().isHidden = true
-    }
-}
-
-// MARK: - Light-Content Status Bar Container
-
-/// A thin UIViewController wrapper whose sole purpose is to return
-/// `.lightContent` (white clock / battery / signal icons) for the status bar.
-/// It fills the window with its single child view controller so layout
-/// is completely transparent to the SwiftUI content beneath.
-final class LightStatusBarContainerVC: UIViewController {
-
-    private let child: UIViewController
-
-    init(child: UIViewController) {
-        self.child = child
-        super.init(nibName: nil, bundle: nil)
-    }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) not supported") }
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        addChild(child)
-        child.view.frame = view.bounds
-        child.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        view.addSubview(child.view)
-        child.didMove(toParent: self)
-    }
-
-    // ── Status bar ──────────────────────────────────────────────────────────
-    /// Number of visible screens with a light background (see `readableStatusBar`).
-    private static var lightBackgrounds = 0
-
-    static func lightBackground(appeared: Bool) {
-        lightBackgrounds = max(0, lightBackgrounds + (appeared ? 1 : -1))
-        refreshStatusBar()
-    }
-
-    /// The signed-in tabs all have olive headers, so always use white icons there.
-    static func resetLightBackgrounds() {
-        lightBackgrounds = 0
-        refreshStatusBar()
-    }
-
-    private static func refreshStatusBar() {
-        UIApplication.shared.connectedScenes
-            .compactMap { ($0 as? UIWindowScene)?.windows.first?.rootViewController }
-            .forEach { $0.setNeedsStatusBarAppearanceUpdate() }
-    }
-
-    override var preferredStatusBarStyle: UIStatusBarStyle {
-        // `.default` is dark icons in light mode and white icons in dark mode.
-        Self.lightBackgrounds > 0 ? .default : .lightContent
-    }
-    override var prefersStatusBarHidden:   Bool             { false }
-
-    // Do NOT defer to children — we own the style globally.
-    override var childForStatusBarStyle:   UIViewController? { nil }
-    override var childForStatusBarHidden:  UIViewController? { nil }
-}
-
-extension View {
-    /// Use on cream or white screens, where white status bar icons disappear.
-    func readableStatusBar() -> some View {
-        onAppear { LightStatusBarContainerVC.lightBackground(appeared: true) }
-            .onDisappear { LightStatusBarContainerVC.lightBackground(appeared: false) }
     }
 }

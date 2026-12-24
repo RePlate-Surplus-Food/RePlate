@@ -22,6 +22,7 @@ struct RestaurantDashboardView: View {
     @State private var showConnectOnboarding = false
     @State private var selectedOrder: Order? = nil
     @State private var selectedListing: FoodListing? = nil
+    @State private var listingToRemove: FoodListing? = nil
 
     private var isVerified: Bool {
         appState.currentUser?.verifiedRestaurant ?? false
@@ -32,16 +33,22 @@ struct RestaurantDashboardView: View {
     }
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 0) {
-                gradientHeader
-                mainContent
+        VStack(spacing: 0) {
+            OliveHeader(title: "Dashboard", caption: restaurantDisplayName) {
+                HStack(spacing: 8) {
+                    OliveIconButton(icon: "gearshape", label: "Settings") { showSettings = true }
+                    OliveIconButton(icon: "bell", label: "Notifications",
+                                    badge: viewModel.hasUnreadNotifications) { showNotifications = true }
+                }
             }
-            .padding(.bottom, 100)
+
+            ScrollView(showsIndicators: false) {
+                mainContent
+                    .padding(.bottom, 110)
+            }
+            .refreshable { await viewModel.refreshDashboard() }
         }
-        .ignoresSafeArea(edges: .top)
-        .background(Theme.Colors.pageBackground)
-        .refreshable { await viewModel.refreshDashboard() }
+        .oliveScreen()
         .task { await viewModel.loadDashboard() }
         .sheet(isPresented: $showPostListing) { PostSurplusView() }
         .sheet(isPresented: $showVerificationGate) { VerificationGateView() }
@@ -90,631 +97,131 @@ struct RestaurantDashboardView: View {
         }
     }
 
-    // MARK: - Gradient Header
-    private var gradientHeader: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Top bar: name + bell
-            HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(restaurantDisplayName)
-                        .font(.system(size: 26, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
-                    HStack(spacing: 6) {
-                        Circle()
-                            .fill(Theme.Colors.accent)
-                            .frame(width: 8, height: 8)
-                        Text("Store Open • High Impact")
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
-                            .foregroundColor(.white.opacity(0.85))
-                    }
-                }
-                Spacer()
-                HStack(spacing: 10) {
-                // Settings gear
-                Button {
-                    hapticFeedback(.light)
-                    showSettings = true
-                } label: {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 14)
-                            .fill(.white.opacity(0.2))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 14)
-                                    .stroke(.white.opacity(0.3), lineWidth: 1)
-                            )
-                            .frame(width: 44, height: 44)
-                        Image(systemName: "gearshape.fill")
-                            .font(.system(size: 17, weight: .medium))
-                            .foregroundColor(.white)
-                    }
-                }
-                // Bell with badge
-                Button {
-                    hapticFeedback(.light)
-                    showNotifications = true
-                } label: {
-                    ZStack(alignment: .topTrailing) {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 16)
-                                .fill(.white.opacity(0.2))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 16)
-                                        .stroke(.white.opacity(0.3), lineWidth: 1)
-                                )
-                                .frame(width: 48, height: 48)
-                            Image(systemName: "bell.fill")
-                                .font(.system(size: 20))
-                                .foregroundColor(.white)
-                        }
-                        if viewModel.hasUnreadNotifications {
-                            Circle()
-                                .fill(Color.red.opacity(0.9))
-                                .frame(width: 12, height: 12)
-                                .overlay(Circle().stroke(Theme.Colors.primary, lineWidth: 2))
-                                .offset(x: 2, y: -2)
-                        }
-                    }
-                }
-                } // end HStack (gear + bell)
-            }
-            .padding(.top, 60)
-            .padding(.bottom, 28)
-
-            // 2×2 impact stats grid
-            LazyVGrid(
-                columns: [GridItem(.flexible()), GridItem(.flexible())],
-                spacing: 14
-            ) {
-                FigmaStatCard(
-                    label: "Meals Saved",
-                    value: "\(viewModel.todayStats.mealsSaved)",
-                    icon: "bag.fill",
-                    accent: false
-                )
-                FigmaStatCard(
-                    label: "CO₂ Reduced",
-                    value: "\(String(format: "%.0f", viewModel.todayStats.co2Reduced))kg",
-                    icon: "leaf.fill",
-                    accent: true
-                )
-                FigmaStatCard(
-                    label: "Revenue",
-                    value: "$\(String(format: "%.0f", viewModel.todayStats.revenueToday))",
-                    icon: "dollarsign.circle.fill",
-                    accent: false
-                )
-                FigmaStatCard(
-                    label: "Growth",
-                    value: "+12%",
-                    icon: "chart.line.uptrend.xyaxis",
-                    accent: true
-                )
-            }
-            .padding(.bottom, 52)
-        }
-        .padding(.horizontal, 20)
-        .background(Theme.Colors.primary)
-        .clipShape(
-            UnevenRoundedRectangle(
-                bottomLeadingRadius: 40,
-                bottomTrailingRadius: 40
-            )
-        )
-    }
-
     // MARK: - Main Content
     private var mainContent: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Quick actions float up over the header
+        VStack(spacing: 0) {
             HStack(spacing: 12) {
-                postSurplusButton
-                scanMenuButton
+                OliveStat(value: "\(viewModel.todayStats.mealsSaved)", label: "meals saved")
+                OliveStat(value: "\(String(format: "%.0f", viewModel.todayStats.co2Reduced)) kg", label: "CO₂ avoided")
+                OliveStat(value: "$\(String(format: "%.0f", viewModel.todayStats.revenueToday))", label: "revenue")
             }
+            .padding(16)
+            .oliveCard()
             .padding(.horizontal, 20)
-            .offset(y: -28)
-            .padding(.bottom, 8)
+            .padding(.top, 8)
 
             // Stripe Connect setup prompt — shown until the restaurant finishes onboarding
             if appState.currentUser?.stripeAccountId == nil {
-                stripeSetupBanner
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 16)
-            }
-
-            // Today's Pickups
-            todaysPickupsSection
+                OliveRow(icon: "creditcard", label: "Set up payments", detail: "Connect Stripe to receive payouts") {
+                    showConnectOnboarding = true
+                }
+                .oliveCard()
+                .padding(.horizontal, 20)
                 .padding(.top, 12)
+            }
 
-            // Active Listings
+            todaysPickupsSection
+            actionButtons
             activeListingsSection
-                .padding(.top, 8)
         }
     }
 
-    // MARK: - Quick Action Buttons
-
-    private var postSurplusButton: some View {
-        Button {
-            hapticFeedback(.medium)
-            // SECURITY: server must check verified flag before accepting listing
-            if isVerified { showPostListing = true } else { showVerificationGate = true }
-        } label: {
-            VStack(spacing: 10) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 14)
-                        .fill(Theme.Colors.primary)
-                        .frame(width: 44, height: 44)
-                    Image(systemName: "plus")
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundColor(.white)
-                }
-                Text("Post Surplus")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.Colors.primary)
+    // MARK: - Actions
+    private var actionButtons: some View {
+        VStack(spacing: 8) {
+            OliveButton(title: "Post surplus food") {
+                // SECURITY: server must check verified flag before accepting listing
+                if isVerified { showPostListing = true } else { showVerificationGate = true }
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 18)
-            .background(
-                RoundedRectangle(cornerRadius: 22)
-                    .fill(Color(.systemBackground))
-                    .shadow(color: Color.black.opacity(0.06), radius: 14, y: 5)
-            )
-        }
-        .buttonStyle(PlainButtonStyle())
-    }
-
-    private var scanMenuButton: some View {
-        Button {
-            hapticFeedback(.medium)
-            if isVerified { showMenuScanner = true } else { showVerificationGate = true }
-        } label: {
-            VStack(spacing: 10) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 14)
-                        .fill(Theme.Colors.primary.opacity(0.12))
-                        .frame(width: 44, height: 44)
-                    Image(systemName: "doc.viewfinder")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(Theme.Colors.primary)
-                }
-                Text("Scan Menu")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.Colors.primary)
+            Button {
+                hapticFeedback(.medium)
+                if isVerified { showMenuScanner = true } else { showVerificationGate = true }
+            } label: {
+                Label("Scan menu", systemImage: "doc.viewfinder")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(Theme.Colors.primaryLight)
+                    .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 18)
-            .background(
-                RoundedRectangle(cornerRadius: 22)
-                    .fill(Color(.systemBackground))
-                    .shadow(color: Color.black.opacity(0.06), radius: 14, y: 5)
-            )
         }
-        .buttonStyle(PlainButtonStyle())
-    }
-
-    // MARK: - Stripe Connect Setup Banner
-
-    private var stripeSetupBanner: some View {
-        Button {
-            hapticFeedback(.medium)
-            showConnectOnboarding = true
-        } label: {
-            HStack(spacing: 14) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(.white.opacity(0.22))
-                        .frame(width: 46, height: 46)
-                    Image(systemName: "creditcard.and.123")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundColor(.white)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Set up payments")
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
-                    Text("Connect Stripe to receive payouts")
-                        .font(.system(size: 12, weight: .medium, design: .rounded))
-                        .foregroundColor(.white.opacity(0.82))
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(.white.opacity(0.7))
-            }
-            .padding(16)
-            .background(Theme.Colors.primary)
-            .clipShape(RoundedRectangle(cornerRadius: 18))
-            .shadow(color: Theme.Colors.primary.opacity(0.28), radius: 10, y: 4)
-        }
-        .buttonStyle(PlainButtonStyle())
+        .padding(.horizontal, 20)
+        .padding(.top, 32)
     }
 
     // MARK: - Today's Pickups
     private var todaysPickupsSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("Today's Pickups")
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.Colors.label)
-                Spacer()
-                if !viewModel.pendingOrders.isEmpty {
-                    Text("\(viewModel.pendingOrders.count) New")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundColor(Theme.Colors.primary)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(Theme.Colors.primary.opacity(0.12))
-                        .clipShape(Capsule())
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 16)
+        VStack(spacing: 0) {
+            OliveSectionTitle("Today's pickups (\(viewModel.pendingOrders.count))")
 
             if viewModel.isLoading {
-                ProgressView()
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 20)
+                ProgressView().padding(.top, 8)
             } else if viewModel.pendingOrders.isEmpty {
-                HStack(spacing: 14) {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 30))
-                        .foregroundStyle(Theme.Colors.primary)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("All Caught Up!")
-                            .font(.system(size: 15, weight: .bold, design: .rounded))
-                            .foregroundColor(Theme.Colors.label)
-                        Text("No pending orders at the moment")
-                            .font(.system(size: 13, weight: .medium, design: .rounded))
-                            .foregroundColor(Theme.Colors.secondaryLabel)
-                    }
-                    Spacer()
-                }
-                .padding(20)
-                .background(
-                    RoundedRectangle(cornerRadius: 24)
-                        .fill(Color(.systemBackground))
-                        .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
-                )
-                .padding(.horizontal, 20)
+                Text("New orders show up here as customers reserve.")
+                    .font(.system(size: 15))
+                    .foregroundColor(Theme.Colors.secondaryLabel)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
             } else {
-                VStack(spacing: 16) {
-                    ForEach(viewModel.pendingOrders.prefix(3)) { order in
-                        FigmaOrderCard(order: order) {
-                            selectedOrder = order
-                        }
+                ForEach(viewModel.pendingOrders) { order in
+                    OliveOrderRow(order: order, who: order.customer?.name ?? "Customer") {
+                        selectedOrder = order
                     }
+                    .padding(.horizontal, 20)
+                    OliveDivider(inset: 88)
                 }
-                .padding(.horizontal, 20)
             }
         }
-        .padding(.bottom, 32)
     }
 
     // MARK: - Active Listings
     private var activeListingsSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("Active Listings")
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.Colors.label)
-                Spacer()
-                Button("See All") {
-                    hapticFeedback(.light)
-                    appState.selectedTab = .orders
-                }
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundColor(Theme.Colors.primary)
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 16)
+        VStack(spacing: 0) {
+            OliveSectionTitle("Active listings")
 
             if viewModel.isLoading {
-                ProgressView()
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 20)
+                ProgressView().padding(.top, 8)
             } else if viewModel.activeListings.isEmpty {
-                PremiumEmptyState(
-                    icon: "fork.knife",
-                    title: "No Active Listings",
-                    message: "Start rescuing food by posting your first surplus listing",
-                    actionTitle: "Post Listing",
-                    action: { showPostListing = true }
-                )
-                .padding(.horizontal, 20)
+                OliveEmptyState(title: "No active listings",
+                                message: "Post what's left today and customers nearby will see it.")
             } else {
-                VStack(spacing: 24) {
-                    ForEach(viewModel.activeListings.prefix(3)) { listing in
-                        FigmaActiveListingCard(listing: listing, onEdit: {
-                            selectedListing = listing
-                        }, onCancel: {
-                            withAnimation {
-                                viewModel.activeListings.removeAll { $0.id == listing.id }
-                            }
-                            Task {
-                                try? await supabase
-                                    .from("listings")
-                                    .delete()
-                                    .eq("id", value: listing.id)
-                                    .execute()
-                            }
-                        })
-                    }
-                }
-                .padding(.horizontal, 20)
-            }
-        }
-        .padding(.bottom, 12)
-    }
-}
-
-// MARK: - Figma Stat Card (header stats — white-on-gradient)
-private struct FigmaStatCard: View {
-    let label: String
-    let value: String
-    let icon: String
-    let accent: Bool // true → use accent (#caf8a5), false → white
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top) {
-                Image(systemName: icon)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(accent ? Theme.Colors.accent : .white)
-                Spacer()
-                Text(label.uppercased())
-                    .font(.system(size: 8, weight: .bold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.55))
-                    .tracking(0.5)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.trailing)
-            }
-            Text(value)
-                .font(.system(size: 22, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
-        }
-        .padding(16)
-        .background(.white.opacity(0.12))
-        .clipShape(RoundedRectangle(cornerRadius: 22))
-        .overlay(
-            RoundedRectangle(cornerRadius: 22)
-                .stroke(.white.opacity(0.18), lineWidth: 1)
-        )
-    }
-}
-
-// MARK: - Figma Order Card (Today's Pickups)
-private struct FigmaOrderCard: View {
-    let order: Order
-    var onDetails: () -> Void = {}
-    @State private var isConfirmed = false
-
-    var body: some View {
-        VStack(spacing: 0) {
-            // Top row: avatar + details + price
-            HStack(alignment: .top, spacing: 14) {
-                // Customer avatar (pickup code initial as proxy)
-                ZStack {
-                    RoundedRectangle(cornerRadius: 16)
-                        .fill(Theme.Colors.primary.opacity(0.12))
-                        .frame(width: 48, height: 48)
-                    Text(String(order.pickupCode.prefix(1)).uppercased())
-                        .font(.system(size: 18, weight: .bold, design: .rounded))
-                        .foregroundColor(Theme.Colors.primary)
-                }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Order #\(order.pickupCode)")
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .foregroundColor(Theme.Colors.label)
-                    if let listing = order.listing {
-                        Text(listing.title)
-                            .font(.system(size: 13, weight: .medium, design: .rounded))
-                            .foregroundColor(Theme.Colors.secondaryLabel)
-                            .lineLimit(1)
-                    }
-                }
-
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: 4) {
-                    Text("$\(String(format: "%.2f", order.totalAmount))")
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
-                        .foregroundColor(Theme.Colors.primary)
-                    HStack(spacing: 3) {
-                        Image(systemName: "clock")
-                            .font(.system(size: 10))
-                        Text(order.status.rawValue)
-                            .font(.system(size: 10, weight: .bold, design: .rounded))
-                    }
-                    .foregroundColor(.orange)
-                }
-            }
-            .padding(.bottom, 18)
-
-            // Action buttons
-            HStack(spacing: 12) {
-                Button("Details") { hapticFeedback(.light); onDetails() }
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(.secondary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(Color(.systemGray6))
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
-
-                Button {
-                    hapticFeedback(.success)
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
-                        isConfirmed = true
-                    }
-                    Task {
-                        try? await supabase
-                            .from("orders")
-                            .update(["status": "completed",
-                                     "completed_at": ISO8601DateFormatter().string(from: Date())])
-                            .eq("id", value: order.id)
-                            .execute()
-                    }
-                } label: {
-                    Text(isConfirmed ? "Picked Up!" : "Confirm Pickup")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(
-                            isConfirmed
-                                ? Color(.systemGray4)
-                                : Theme.Colors.primary
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
-                }
-                .disabled(isConfirmed)
-            }
-        }
-        .padding(20)
-        .background(
-            RoundedRectangle(cornerRadius: 28)
-                .fill(Color(.systemBackground))
-                .shadow(color: Color.black.opacity(0.07), radius: 12, y: 4)
-        )
-    }
-}
-
-// MARK: - Figma Active Listing Card
-private struct FigmaActiveListingCard: View {
-    let listing: FoodListing
-    var onEdit: () -> Void = {}
-    var onCancel: () -> Void = {}
-    @State private var showCancelAlert = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-
-            // Image / gradient hero
-            ZStack(alignment: .top) {
-                Theme.Colors.primary
-                    .overlay(
-                        Image(systemName: listing.category.icon)
-                            .font(.system(size: 52, weight: .medium))
-                            .foregroundColor(.white.opacity(0.55))
-                    )
-                    .frame(height: 220)
-                    .clipped()
-
-                // Active badge + views badge
-                HStack {
-                    Text("Active")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(Theme.Colors.primary)
-                        .clipShape(Capsule())
-                        .shadow(color: Color.black.opacity(0.07), radius: 4, y: 2)
-
-                    Spacer()
-
-                    HStack(spacing: 5) {
-                        Image(systemName: "eye")
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(.secondary)
-                        Text("124")
-                            .font(.system(size: 12, weight: .bold, design: .rounded))
-                            .foregroundColor(Theme.Colors.label)
-                    }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(.regularMaterial)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                }
-                .padding(16)
-            }
-
-            // Details section
-            VStack(alignment: .leading, spacing: 0) {
-                // Name + price row
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(listing.title)
-                            .font(.system(size: 17, weight: .bold, design: .rounded))
-                            .foregroundColor(Theme.Colors.label)
-                        HStack(spacing: 5) {
-                            Image(systemName: "bag")
-                                .font(.system(size: 12))
-                            Text("\(listing.availableQuantity) boxes left")
-                                .font(.system(size: 13, weight: .medium, design: .rounded))
+                ForEach(viewModel.activeListings) { listing in
+                    HStack(spacing: 4) {
+                        OliveListingRow(listing: listing) { selectedListing = listing }
+                        Button {
+                            hapticFeedback(.light)
+                            listingToRemove = listing
+                        } label: {
+                            Image(systemName: "trash")
+                                .foregroundColor(Theme.Colors.secondaryLabel)
+                                .frame(width: 44, height: 44)
                         }
-                        .foregroundColor(Theme.Colors.secondaryLabel)
+                        .accessibilityLabel("Delete \(listing.title)")
                     }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text("$\(String(format: "%.2f", listing.discountedPrice))")
-                            .font(.system(size: 22, weight: .heavy, design: .rounded))
-                            .foregroundColor(Theme.Colors.primary)
-                        Text("$\(String(format: "%.2f", listing.originalPrice))")
-                            .font(.system(size: 13, weight: .medium, design: .rounded))
-                            .foregroundColor(Theme.Colors.secondaryLabel)
-                            .strikethrough()
-                    }
-                }
-                .padding(.bottom, 16)
-
-                // Pickup window
-                HStack(spacing: 8) {
-                    Image(systemName: "clock")
-                        .font(.system(size: 14))
-                        .foregroundColor(Theme.Colors.primary)
-                    Text("Pickup: \(listing.pickupStartTime.formatted(date: .omitted, time: .shortened)) – \(listing.pickupEndTime.formatted(date: .omitted, time: .shortened))")
-                        .font(.system(size: 13, weight: .medium, design: .rounded))
-                        .foregroundColor(.secondary)
-                }
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color(.systemGray6))
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color(.systemGray5), lineWidth: 1)
-                )
-                .padding(.bottom, 16)
-
-                // Edit / Cancel buttons
-                HStack(spacing: 12) {
-                    Button { hapticFeedback(.light); onEdit() } label: {
-                        Text("Edit")
-                            .font(.system(size: 14, weight: .bold, design: .rounded))
-                            .foregroundColor(Theme.Colors.label)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                            .background(Color(.systemGray5))
-                            .clipShape(RoundedRectangle(cornerRadius: 16))
-                    }
-
-                    Button {
-                        hapticFeedback(.light)
-                        showCancelAlert = true
-                    } label: {
-                        Text("Cancel Listing")
-                            .font(.system(size: 14, weight: .bold, design: .rounded))
-                            .foregroundColor(.red)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                            .background(Theme.Colors.pageBackground)
-                            .clipShape(RoundedRectangle(cornerRadius: 16))
-                            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.red.opacity(0.3), lineWidth: 1.5))
-                    }
-                    .alert("Cancel Listing?", isPresented: $showCancelAlert) {
-                        Button("Yes, Cancel", role: .destructive) { onCancel() }
-                        Button("Keep Active", role: .cancel) {}
-                    } message: {
-                        Text("This listing will be removed from the marketplace.")
-                    }
+                    .padding(.horizontal, 20)
+                    OliveDivider(inset: 88)
                 }
             }
-            .padding(20)
         }
-        .background(Theme.Colors.pageBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 32))
-        .shadow(color: Color.black.opacity(0.07), radius: 16, y: 5)
+        .alert("Delete listing?", isPresented: Binding(get: { listingToRemove != nil },
+                                                      set: { if !$0 { listingToRemove = nil } }),
+               presenting: listingToRemove) { listing in
+            Button("Delete", role: .destructive) { remove(listing) }
+            Button("Keep", role: .cancel) {}
+        } message: { listing in
+            Text("\(listing.title) will be removed from the marketplace.")
+        }
+    }
+
+    private func remove(_ listing: FoodListing) {
+        withAnimation {
+            viewModel.activeListings.removeAll { $0.id == listing.id }
+        }
+        Task {
+            try? await supabase
+                .from("listings")
+                .delete()
+                .eq("id", value: listing.id)
+                .execute()
+        }
     }
 }
 
@@ -1764,16 +1271,16 @@ private struct PendingOrderCard: View {
                         .fill(Theme.Colors.primary.opacity(0.12))
                         .frame(width: 48, height: 48)
                     Text(String(order.pickupCode.prefix(1)).uppercased())
-                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .font(.system(size: 18, weight: .bold))
                         .foregroundColor(Theme.Colors.primary)
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(order.customer?.name ?? "Customer")
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .font(.system(size: 15, weight: .bold))
                         .foregroundColor(Theme.Colors.label)
                     if let listing = order.listing {
                         Text(listing.title)
-                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                            .font(.system(size: 13, weight: .medium))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                             .lineLimit(1)
                     }
@@ -1781,10 +1288,10 @@ private struct PendingOrderCard: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 4) {
                     Text("$\(String(format: "%.2f", order.totalAmount))")
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .font(.system(size: 17, weight: .bold))
                         .foregroundColor(Theme.Colors.primary)
                     Text("Qty: \(order.quantity)")
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(Theme.Colors.secondaryLabel)
                 }
             }
@@ -1796,7 +1303,7 @@ private struct PendingOrderCard: View {
                     .font(.system(size: 13))
                     .foregroundColor(.orange)
                 Text("Pickup: \(order.pickupWindowStart.formatted(date: .omitted, time: .shortened)) – \(order.pickupWindowEnd.formatted(date: .omitted, time: .shortened))")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(.orange)
                 Spacer()
             }
@@ -1809,7 +1316,7 @@ private struct PendingOrderCard: View {
             // SECURITY: server must validate the code, mark it used, and prevent reuse
             VStack(alignment: .leading, spacing: 6) {
                 Text("ENTER CUSTOMER'S 6-DIGIT CODE")
-                    .font(.system(size: 9, weight: .black, design: .rounded))
+                    .font(.system(size: 9, weight: .black))
                     .foregroundColor(Theme.Colors.tertiaryLabel)
                     .tracking(1.0)
                 TextField("e.g. ABC123", text: $enteredCode)
@@ -1823,7 +1330,7 @@ private struct PendingOrderCard: View {
                         enteredCode = String(v.prefix(6)).uppercased()
                     }
                     .padding(12)
-                    .background(codeMatches ? Theme.Colors.primary.opacity(0.08) : Color(.systemGray6))
+                    .background(codeMatches ? Theme.Colors.primary.opacity(0.08) : Theme.Colors.sand.opacity(0.35))
                     .clipShape(RoundedRectangle(cornerRadius: 14))
                     .overlay(
                         RoundedRectangle(cornerRadius: 14)
@@ -1835,11 +1342,11 @@ private struct PendingOrderCard: View {
             // Action buttons
             HStack(spacing: 10) {
                 Button("Details") { hapticFeedback(.light); selectedOrder = order }
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundColor(Theme.Colors.secondaryLabel)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
-                    .background(Color(.systemGray6))
+                    .background(Theme.Colors.sand.opacity(0.35))
                     .clipShape(RoundedRectangle(cornerRadius: 14))
 
                 Button { hapticFeedback(.light); messageOrder = order } label: {
@@ -1857,11 +1364,11 @@ private struct PendingOrderCard: View {
                     viewModel.confirmPickup(order)
                 } label: {
                     Text("Confirm Pickup")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .font(.system(size: 13, weight: .bold))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
-                        .background(codeMatches ? Theme.Colors.primary : Color(.systemGray4))
+                        .background(codeMatches ? Theme.Colors.primary : Theme.Colors.sand)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
                 .disabled(!codeMatches)
@@ -1885,15 +1392,14 @@ struct RestaurantOrdersView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 0) {
-                    gradientHeader
+            VStack(spacing: 0) {
+                header
+                ScrollView(showsIndicators: false) {
                     mainContent
+                        .padding(.bottom, 110)
                 }
-                .padding(.bottom, 100)
             }
-            .ignoresSafeArea(edges: .top)
-            .background(Theme.Colors.pageBackground)
+            .oliveScreen()
             .task {
                 await viewModel.loadOrders()
             }
@@ -1908,7 +1414,7 @@ struct RestaurantOrdersView: View {
                         .font(.system(size: 18, weight: .bold))
                         .foregroundColor(.white)
                     Text("Picked up!")
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .font(.system(size: 15, weight: .bold))
                         .foregroundColor(.white)
                 }
                 .padding(.horizontal, 24)
@@ -1916,7 +1422,7 @@ struct RestaurantOrdersView: View {
                 .background(Theme.Colors.primary)
                 .clipShape(Capsule())
                 .shadow(color: Theme.Colors.primary.opacity(0.35), radius: 12, y: 4)
-                .padding(.top, 60)
+                .padding(.top, 8)
                 .transition(.move(edge: .top).combined(with: .opacity))
                 .animation(.spring(response: 0.4, dampingFraction: 0.8), value: viewModel.showPickupConfirmed)
                 .zIndex(10)
@@ -1925,57 +1431,12 @@ struct RestaurantOrdersView: View {
     }
 
     // MARK: Header
-    private var gradientHeader: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Orders")
-                        .font(.system(size: 26, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
-                    Text("Manage your pickup requests")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.8))
-                }
-                Spacer()
-                if !viewModel.pendingOrders.isEmpty {
-                    Text("\(viewModel.pendingOrders.count)")
-                        .font(.system(size: 15, weight: .black, design: .rounded))
-                        .foregroundColor(Theme.Colors.primary)
-                        .frame(width: 44, height: 44)
-                        .background(.white)
-                        .clipShape(Circle())
-                        .shadow(color: Color.black.opacity(0.06), radius: 6, y: 2)
-                }
-            }
-            .padding(.top, 60)
-            .padding(.bottom, 20)
-
-            // Tab pill
-            HStack(spacing: 0) {
-                ForEach(["Pending","Picked Up","Expired"], id: \.self) { tab in
-                    let idx = ["Pending","Picked Up","Expired"].firstIndex(of: tab)!
-                    Button {
-                        hapticFeedback(.light)
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { selectedTab = idx }
-                    } label: {
-                        Text(tab)
-                            .font(.system(size: 13, weight: .bold, design: .rounded))
-                            .foregroundColor(selectedTab == idx ? Theme.Colors.primary : .white.opacity(0.7))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 9)
-                            .background(selectedTab == idx ? Color.white : Color.clear)
-                            .clipShape(Capsule())
-                    }
-                }
-            }
-            .padding(4)
-            .background(.white.opacity(0.15))
-            .clipShape(Capsule())
-            .padding(.bottom, 44)
+    private var header: some View {
+        VStack(spacing: 0) {
+            OliveHeader(title: "Orders")
+            OliveSegmented(options: ["Pending", "Picked Up", "Expired"], selection: $selectedTab)
+                .padding(.horizontal, 20)
         }
-        .padding(.horizontal, 20)
-        .background(Theme.Colors.primary)
-        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40))
     }
 
     // MARK: Content switch
@@ -2034,10 +1495,10 @@ struct RestaurantOrdersView: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     Text(order.customer?.name ?? "Customer")
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .font(.system(size: 15, weight: .bold))
                         .foregroundColor(Theme.Colors.label)
                     Text("Collected")
-                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .font(.system(size: 10, weight: .bold))
                         .foregroundColor(.green)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
@@ -2046,21 +1507,21 @@ struct RestaurantOrdersView: View {
                 }
                 if let listing = order.listing {
                     Text(listing.title)
-                        .font(.system(size: 13, weight: .medium, design: .rounded))
+                        .font(.system(size: 13, weight: .medium))
                         .foregroundColor(Theme.Colors.secondaryLabel)
                 }
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 8) {
                 Text("$\(String(format: "%.2f", order.totalAmount))")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .font(.system(size: 15, weight: .bold))
                     .foregroundColor(Theme.Colors.primary)
                 Button("Details") { hapticFeedback(.light); selectedOrder = order }
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .font(.system(size: 11, weight: .bold))
                     .foregroundColor(Theme.Colors.secondaryLabel)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(Color(.systemGray6))
+                    .background(Theme.Colors.sand.opacity(0.35))
                     .clipShape(Capsule())
             }
         }
@@ -2095,10 +1556,10 @@ struct RestaurantOrdersView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
                         Text(order.customer?.name ?? "Customer")
-                            .font(.system(size: 15, weight: .bold, design: .rounded))
+                            .font(.system(size: 15, weight: .bold))
                             .foregroundColor(Theme.Colors.label)
                         Text("Expired")
-                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .font(.system(size: 10, weight: .bold))
                             .foregroundColor(.red)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
@@ -2107,7 +1568,7 @@ struct RestaurantOrdersView: View {
                     }
                     if let listing = order.listing {
                         Text(listing.title)
-                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                            .font(.system(size: 13, weight: .medium))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                     }
                 }
@@ -2121,7 +1582,7 @@ struct RestaurantOrdersView: View {
                     Image(systemName: "arrow.clockwise")
                         .font(.system(size: 14, weight: .bold))
                     Text("Repost to Marketplace")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .font(.system(size: 14, weight: .bold))
                 }
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
@@ -2149,10 +1610,10 @@ struct RestaurantOrdersView: View {
             }
             VStack(spacing: 6) {
                 Text(title)
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .font(.system(size: 16, weight: .bold))
                     .foregroundColor(Theme.Colors.label)
                 Text(message)
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundColor(Theme.Colors.secondaryLabel)
                     .multilineTextAlignment(.center)
             }
@@ -2181,13 +1642,12 @@ struct RestaurantProfileView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 0) {
-                gradientHeader
+                header
                 mainContent
             }
             .padding(.bottom, 100)
         }
-        .ignoresSafeArea(edges: .top)
-        .background(Theme.Colors.pageBackground)
+        .oliveScreen()
         .task { await profileVM.load() }
         .sheet(isPresented: $showRestaurantDetails)  {
             RestaurantDetailsEditView()
@@ -2211,56 +1671,38 @@ struct RestaurantProfileView: View {
     }
 
     // MARK: Header
-    private var gradientHeader: some View {
+    private var header: some View {
         VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                Text("Profile")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
-                Spacer()
-            }
-            .padding(.top, 60)
-            .padding(.bottom, 24)
+            OliveHeader(title: "Profile", caption: isVerified ? "Verified restaurant" : "Pending verification")
 
-            // Logo circle
-            ZStack {
-                Circle()
-                    .fill(.white.opacity(0.2))
-                    .frame(width: 90, height: 90)
-                    .overlay(Circle().stroke(.white.opacity(0.4), lineWidth: 2))
-                Image(systemName: "storefront.fill")
-                    .font(.system(size: 36, weight: .medium))
+            HStack(spacing: 16) {
+                Image(systemName: "storefront")
+                    .font(.system(size: 24))
                     .foregroundColor(.white)
-            }
-            .padding(.bottom, 14)
-
-            // Name + verified badge
-            HStack(spacing: 8) {
-                Text(restaurantName)
-                    .font(.system(size: 22, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
-                if isVerified {
-                    Image(systemName: "checkmark.seal.fill")
-                        .font(.system(size: 16))
-                        .foregroundColor(Theme.Colors.accent)
+                    .frame(width: 56, height: 56)
+                    .background(Theme.Colors.primary, in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(restaurantName)
+                            .font(Theme.display(22, .semibold))
+                            .foregroundColor(Theme.Colors.label)
+                        if isVerified {
+                            Image(systemName: "checkmark.seal.fill")
+                                .foregroundColor(Theme.Colors.primaryLight)
+                        }
+                    }
+                    if !profileVM.cuisine.isEmpty {
+                        Text(profileVM.cuisine)
+                            .font(.system(size: 15))
+                            .foregroundColor(Theme.Colors.secondaryLabel)
+                    }
                 }
+                Spacer(minLength: 0)
             }
-            if !profileVM.cuisine.isEmpty {
-                Text(profileVM.cuisine)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.8))
-                    .padding(.top, 4)
-            }
-            Text(isVerified ? "Verified Restaurant" : "Pending Verification")
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
-                .foregroundColor(isVerified ? .white.opacity(0.7) : Color.yellow.opacity(0.9))
-                .padding(.top, profileVM.cuisine.isEmpty ? 4 : 2)
-                .padding(.bottom, 44)
+            .padding(16)
+            .oliveCard()
+            .padding(.horizontal, 20)
         }
-        .padding(.horizontal, 20)
-        .background(Theme.Colors.primary)
-        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40))
     }
 
     // MARK: Main Content
@@ -2268,8 +1710,6 @@ struct RestaurantProfileView: View {
         VStack(spacing: 24) {
             infoCard
                 .padding(.horizontal, 20)
-                .offset(y: -24)
-                .padding(.bottom, -24)
 
             quickStats
                 .padding(.horizontal, 20)
@@ -2311,7 +1751,7 @@ struct RestaurantProfileView: View {
                     Image(systemName: "rectangle.portrait.and.arrow.right")
                         .font(.system(size: 15, weight: .semibold))
                     Text("Sign Out")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .font(.system(size: 16, weight: .bold))
                 }
                 .foregroundColor(.red)
                 .frame(maxWidth: .infinity)
@@ -2325,7 +1765,7 @@ struct RestaurantProfileView: View {
             }
             .padding(.horizontal, 20)
         }
-        .padding(.top, 36)
+        .padding(.top, 16)
     }
 
     // MARK: Info Card
@@ -2347,9 +1787,7 @@ struct RestaurantProfileView: View {
             )
         }
         .padding(18)
-        .background(Theme.Colors.pageBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 26))
-        .shadow(color: Color.black.opacity(0.07), radius: 14, y: 5)
+        .oliveCard()
     }
 
     private func profileInfoRow(icon: String, value: String) -> some View {
@@ -2363,7 +1801,7 @@ struct RestaurantProfileView: View {
                     .foregroundColor(Theme.Colors.primary)
             }
             Text(value)
-                .font(.system(size: 13, weight: .medium, design: .rounded))
+                .font(.system(size: 13, weight: .medium))
                 .foregroundColor(Theme.Colors.label)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -2382,18 +1820,16 @@ struct RestaurantProfileView: View {
             profileStatCell(value: String(format: "%.1f", appState.currentUser?.foodRescued ?? 0), label: "kg Rescued")
         }
         .padding(.vertical, 18)
-        .background(Theme.Colors.pageBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 22))
-        .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
+        .oliveCard()
     }
 
     private func profileStatCell(value: String, label: String) -> some View {
         VStack(spacing: 4) {
             Text(value)
-                .font(.system(size: 22, weight: .heavy, design: .rounded))
+                .font(.system(size: 22, weight: .heavy))
                 .foregroundStyle(Theme.Colors.primary)
             Text(label)
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .font(.system(size: 11, weight: .semibold))
                 .foregroundColor(Theme.Colors.secondaryLabel)
         }
         .frame(maxWidth: .infinity)
@@ -2406,7 +1842,7 @@ struct RestaurantProfileView: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(label.uppercased())
-                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .font(.system(size: 11, weight: .bold))
                 .foregroundColor(Theme.Colors.secondaryLabel)
                 .tracking(0.8)
                 .padding(.horizontal, 4)
@@ -2428,10 +1864,10 @@ struct RestaurantProfileView: View {
                             }
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(row.1)
-                                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                    .font(.system(size: 15, weight: .semibold))
                                     .foregroundColor(Theme.Colors.label)
                                 Text(row.2)
-                                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                                    .font(.system(size: 12, weight: .medium))
                                     .foregroundColor(Theme.Colors.secondaryLabel)
                             }
                             Spacer()
@@ -2448,10 +1884,8 @@ struct RestaurantProfileView: View {
                     }
                 }
             }
-            .padding(.horizontal, 20)
-            .background(Theme.Colors.pageBackground)
-            .clipShape(RoundedRectangle(cornerRadius: 24))
-            .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
+            .padding(.horizontal, 16)
+            .oliveCard()
         }
     }
 }

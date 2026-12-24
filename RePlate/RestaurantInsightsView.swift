@@ -28,75 +28,35 @@ struct RestaurantInsightsView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 0) {
-                gradientHeader
+                header
                 mainContent
             }
             .padding(.bottom, 100)
         }
-        .ignoresSafeArea(edges: .top)
-        .background(Theme.Colors.pageBackground)
+        .oliveScreen()
         .sheet(isPresented: $showAllReviews) { AllReviewsSheet() }
     }
 
-    // MARK: - Gradient Header
-    private var gradientHeader: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Insights")
-                        .font(.system(size: 26, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
-                    Text("Track your impact & performance")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.8))
-                }
-                Spacer()
-                let shareText = "RePlate Impact Report: \(totalMeals) meals rescued, $\(Int(totalRevenue)) revenue, \(Int(totalCO2)) kg CO₂ saved."
+    // MARK: - Header
+    private var header: some View {
+        VStack(spacing: 0) {
+            OliveHeader(title: "Insights", caption: "Your impact and performance") {
                 ShareLink(item: shareText) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 14)
-                            .fill(.white.opacity(0.2))
-                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(.white.opacity(0.3), lineWidth: 1))
-                            .frame(width: 44, height: 44)
-                        Image(systemName: "square.and.arrow.up")
-                            .font(.system(size: 17, weight: .medium))
-                            .foregroundColor(.white)
-                    }
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 17, weight: .medium))
+                        .foregroundColor(Theme.Colors.label)
+                        .frame(width: 44, height: 44)
+                        .background(Theme.Colors.creamCard, in: Circle())
                 }
+                .accessibilityLabel("Share report")
             }
-            .padding(.top, 60)
-            .padding(.bottom, 20)
-
-            // Period pill picker
-            HStack(spacing: 0) {
-                ForEach(["This Week", "This Month"], id: \.self) { period in
-                    let idx = period == "This Week" ? 0 : 1
-                    Button {
-                        hapticFeedback(.light)
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                            selectedPeriod = idx
-                        }
-                    } label: {
-                        Text(period)
-                            .font(.system(size: 13, weight: .bold, design: .rounded))
-                            .foregroundColor(selectedPeriod == idx
-                                ? Theme.Colors.primary
-                                : .white.opacity(0.7))
-                            .padding(.horizontal, 18)
-                            .padding(.vertical, 9)
-                            .background(selectedPeriod == idx ? Color.white : Color.clear)
-                            .clipShape(Capsule())
-                    }
-                }
-            }
-            .padding(4)
-            .background(.white.opacity(0.15))
-            .clipShape(Capsule())
-            .padding(.bottom, 44)
+            OliveSegmented(options: ["This Week", "This Month"], selection: $selectedPeriod)
+                .padding(.horizontal, 20)
         }
-        .padding(.horizontal, 20)
-        .background(Theme.Colors.primary)
-        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40))
+    }
+
+    private var shareText: String {
+        "RePlate Impact Report: \(totalMeals) meals rescued, $\(Int(totalRevenue)) revenue, \(Int(totalCO2)) kg CO₂ saved."
     }
 
     // MARK: - Main Content
@@ -104,8 +64,7 @@ struct RestaurantInsightsView: View {
         VStack(spacing: 24) {
             chartCard
                 .padding(.horizontal, 20)
-                .offset(y: -24)
-                .padding(.bottom, -24)
+                .padding(.top, 16)
 
             statsGrid
                 .padding(.horizontal, 20)
@@ -131,10 +90,10 @@ struct RestaurantInsightsView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(totalMeals)")
-                        .font(.system(size: 32, weight: .heavy, design: .rounded))
+                        .font(.system(size: 32, weight: .heavy))
                         .foregroundColor(Theme.Colors.label)
                     Text("Meals Rescued")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(Theme.Colors.secondaryLabel)
                 }
                 Spacer()
@@ -142,7 +101,7 @@ struct RestaurantInsightsView: View {
                     Image(systemName: "arrow.up.right")
                         .font(.system(size: 11, weight: .bold))
                     Text("+12%")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .font(.system(size: 13, weight: .bold))
                 }
                 .foregroundColor(Theme.Colors.primary)
                 .padding(.horizontal, 10)
@@ -189,7 +148,7 @@ struct RestaurantInsightsView: View {
             .chartXAxis {
                 AxisMarks(values: .automatic) { _ in
                     AxisValueLabel()
-                        .font(.system(size: 10, weight: .semibold, design: .rounded))
+                        .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(Theme.Colors.secondaryLabel)
                 }
             }
@@ -237,13 +196,13 @@ struct RestaurantInsightsView: View {
                 }
                 Spacer()
                 Text(label.uppercased())
-                    .font(.system(size: 8, weight: .bold, design: .rounded))
+                    .font(.system(size: 8, weight: .bold))
                     .foregroundColor(Theme.Colors.secondaryLabel)
                     .tracking(0.4)
                     .multilineTextAlignment(.trailing)
             }
             Text(value)
-                .font(.system(size: 22, weight: .heavy, design: .rounded))
+                .font(.system(size: 22, weight: .heavy))
                 .foregroundColor(Theme.Colors.label)
         }
         .padding(16)
@@ -256,14 +215,14 @@ struct RestaurantInsightsView: View {
     private var ratingsCard: some View {
         VStack(alignment: .leading, spacing: 20) {
             Text("Customer Ratings")
-                .font(.system(size: 17, weight: .bold, design: .rounded))
+                .font(.system(size: 17, weight: .bold))
                 .foregroundColor(Theme.Colors.label)
 
             HStack(alignment: .center, spacing: 20) {
                 // Big average
                 VStack(spacing: 6) {
                     Text("4.8")
-                        .font(.system(size: 48, weight: .heavy, design: .rounded))
+                        .font(.system(size: 48, weight: .heavy))
                         .foregroundStyle(Theme.Colors.primary)
                     HStack(spacing: 3) {
                         ForEach(0..<5, id: \.self) { i in
@@ -273,7 +232,7 @@ struct RestaurantInsightsView: View {
                         }
                     }
                     Text("238 reviews")
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(Theme.Colors.secondaryLabel)
                 }
                 .frame(width: 100)
@@ -298,7 +257,7 @@ struct RestaurantInsightsView: View {
     private func starDistBar(stars: Int, proportion: Double) -> some View {
         HStack(spacing: 8) {
             Text("\(stars)")
-                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .font(.system(size: 11, weight: .bold))
                 .foregroundColor(Theme.Colors.secondaryLabel)
                 .frame(width: 10)
             Image(systemName: "star.fill")
@@ -308,7 +267,7 @@ struct RestaurantInsightsView: View {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: 4)
-                        .fill(Color(.systemGray5))
+                        .fill(Theme.Colors.sand.opacity(0.6))
                         .frame(height: 6)
                     RoundedRectangle(cornerRadius: 4)
                         .fill(Theme.Colors.primary)
@@ -318,7 +277,7 @@ struct RestaurantInsightsView: View {
             .frame(height: 6)
 
             Text(proportion > 0 ? "\(Int(proportion * 100))%" : "0%")
-                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .font(.system(size: 10, weight: .bold))
                 .foregroundColor(Theme.Colors.secondaryLabel)
                 .frame(width: 28, alignment: .trailing)
         }
@@ -339,22 +298,22 @@ struct RestaurantInsightsView: View {
         .init(name: "Sarah J.", initials: "SJ", stars: 5,
               comment: "Food was fresh and ready exactly on time! Will definitely order again.",
               date: "2 days ago",
-              avatarColor: Color(hex: "5db996")),
+              avatarColor: Theme.Colors.primary),
         .init(name: "Mike C.",  initials: "MC", stars: 5,
               comment: "Amazing value. Got 6 croissants for $2.50. This app is a game changer!",
               date: "5 days ago",
-              avatarColor: Color(hex: "118b50")),
+              avatarColor: Theme.Colors.primary),
         .init(name: "Emily D.", initials: "ED", stars: 4,
               comment: "Good quantity and really helpful staff at pickup. Minor wait but worth it.",
               date: "1 week ago",
-              avatarColor: Color(hex: "3aa76d")),
+              avatarColor: Theme.Colors.primary),
     ]
 
     private var recentReviewsSection: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text("Recent Reviews")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(.system(size: 17, weight: .bold))
                     .foregroundColor(Theme.Colors.label)
                 Spacer()
                 Button {
@@ -362,7 +321,7 @@ struct RestaurantInsightsView: View {
                     showAllReviews = true
                 } label: {
                     Text("See All")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .font(.system(size: 13, weight: .bold))
                         .foregroundColor(Theme.Colors.primary)
                 }
             }
@@ -384,13 +343,13 @@ struct RestaurantInsightsView: View {
                         .fill(review.avatarColor.opacity(0.2))
                         .frame(width: 40, height: 40)
                     Text(review.initials)
-                        .font(.system(size: 13, weight: .black, design: .rounded))
+                        .font(.system(size: 13, weight: .black))
                         .foregroundColor(review.avatarColor)
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(review.name)
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .font(.system(size: 14, weight: .bold))
                         .foregroundColor(Theme.Colors.label)
                     HStack(spacing: 3) {
                         ForEach(0..<review.stars, id: \.self) { _ in
@@ -404,12 +363,12 @@ struct RestaurantInsightsView: View {
                 Spacer()
 
                 Text(review.date)
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundColor(Theme.Colors.tertiaryLabel)
             }
 
             Text(review.comment)
-                .font(.system(size: 13, weight: .medium, design: .rounded))
+                .font(.system(size: 13, weight: .medium))
                 .foregroundColor(Theme.Colors.secondaryLabel)
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
@@ -434,10 +393,10 @@ struct RestaurantInsightsView: View {
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Community Impact")
-                        .font(.system(size: 18, weight: .heavy, design: .rounded))
+                        .font(.system(size: 18, weight: .heavy))
                         .foregroundColor(.white)
                     Text("RePlate platform totals")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(.white.opacity(0.75))
                 }
             }
@@ -468,10 +427,10 @@ struct RestaurantInsightsView: View {
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundColor(.white.opacity(0.8))
             Text(value)
-                .font(.system(size: 20, weight: .heavy, design: .rounded))
+                .font(.system(size: 20, weight: .heavy))
                 .foregroundColor(.white)
             Text(label)
-                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .font(.system(size: 10, weight: .bold))
                 .foregroundColor(.white.opacity(0.7))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
@@ -484,7 +443,7 @@ struct RestaurantInsightsView: View {
     private var exportSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("EXPORT REPORTS")
-                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .font(.system(size: 11, weight: .bold))
                 .foregroundColor(Theme.Colors.secondaryLabel)
                 .tracking(0.8)
                 .padding(.horizontal, 4)
@@ -526,10 +485,10 @@ struct RestaurantInsightsView: View {
                         .foregroundColor(iconColor)
                 }
                 Text(title)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.system(size: 14, weight: .bold))
                     .foregroundColor(Theme.Colors.label)
                 Text(subtitle)
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundColor(Theme.Colors.secondaryLabel)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -553,9 +512,9 @@ private struct AllReviewsSheet: View {
         let stars: Int; let comment: String; let date: String; let color: Color
     }
     private let reviews: [Review] = [
-        .init(name:"Sarah J.",  initials:"SJ", stars:5, comment:"Food was fresh and ready exactly on time! Will definitely order again.", date:"2 days ago",  color:Color(hex:"5db996")),
-        .init(name:"Mike C.",   initials:"MC", stars:5, comment:"Amazing value. Got 6 croissants for $2.50. This app is a game changer!", date:"5 days ago",  color:Color(hex:"118b50")),
-        .init(name:"Emily D.",  initials:"ED", stars:4, comment:"Good quantity and really helpful staff at pickup. Minor wait but worth it.", date:"1 week ago", color:Color(hex:"3aa76d")),
+        .init(name:"Sarah J.",  initials:"SJ", stars:5, comment:"Food was fresh and ready exactly on time! Will definitely order again.", date:"2 days ago",  color:Theme.Colors.primary),
+        .init(name:"Mike C.",   initials:"MC", stars:5, comment:"Amazing value. Got 6 croissants for $2.50. This app is a game changer!", date:"5 days ago",  color:Theme.Colors.primary),
+        .init(name:"Emily D.",  initials:"ED", stars:4, comment:"Good quantity and really helpful staff at pickup. Minor wait but worth it.", date:"1 week ago", color:Theme.Colors.primary),
         .init(name:"James K.",  initials:"JK", stars:5, comment:"Incredible food at an unbeatable price. The portions were huge!", date:"1 week ago",  color:.orange),
         .init(name:"Priya M.",  initials:"PM", stars:5, comment:"Staff was super friendly and the food was still warm. Highly recommend.", date:"2 weeks ago", color:.purple),
         .init(name:"Carlos R.", initials:"CR", stars:4, comment:"Great deal. The salad was fresh and filling. Would order again.", date:"2 weeks ago", color:.pink),
@@ -570,10 +529,10 @@ private struct AllReviewsSheet: View {
                             HStack(spacing: 12) {
                                 ZStack {
                                     Circle().fill(r.color.opacity(0.2)).frame(width: 40, height: 40)
-                                    Text(r.initials).font(.system(size: 13, weight: .black, design: .rounded)).foregroundColor(r.color)
+                                    Text(r.initials).font(.system(size: 13, weight: .black)).foregroundColor(r.color)
                                 }
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(r.name).font(.system(size: 14, weight: .bold, design: .rounded)).foregroundColor(Theme.Colors.label)
+                                    Text(r.name).font(.system(size: 14, weight: .bold)).foregroundColor(Theme.Colors.label)
                                     HStack(spacing: 3) {
                                         ForEach(0..<r.stars, id:\.self) { _ in
                                             Image(systemName:"star.fill").font(.system(size:10)).foregroundColor(.orange)

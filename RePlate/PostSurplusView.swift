@@ -145,7 +145,7 @@ struct PostSurplusView: View {
             Button { hapticFeedback(.light); dismiss() } label: {
                 ZStack {
                     RoundedRectangle(cornerRadius: 14)
-                        .fill(Color(.systemGray6)).frame(width: 44, height: 44)
+                        .fill(Theme.Colors.sand.opacity(0.35)).frame(width: 44, height: 44)
                     Image(systemName: "xmark")
                         .font(.system(size: 14, weight: .bold))
                         .foregroundColor(Theme.Colors.secondaryLabel)
@@ -154,14 +154,14 @@ struct PostSurplusView: View {
             Spacer()
             VStack(spacing: 8) {
                 Text("New Surplus")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(.system(size: 17, weight: .bold))
                     .foregroundColor(Theme.Colors.label)
                 HStack(spacing: 6) {
                     ForEach(1...5, id: \.self) { s in
                         Capsule()
                             .fill(s <= step
                                   ? Theme.Colors.primary
-                                  : Color(.systemGray5))
+                                  : Theme.Colors.sand.opacity(0.6))
                             .frame(width: s == step ? 28 : 20, height: 5)
                             .animation(.spring(response: 0.35, dampingFraction: 0.8), value: step)
                     }
@@ -171,7 +171,7 @@ struct PostSurplusView: View {
             Color.clear.frame(width: 44, height: 44)
         }
         .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, 16)
-        .background(Color(.systemBackground)
+        .background(Theme.Colors.creamCard
             .shadow(color: Color.black.opacity(0.04), radius: 6, y: 4))
     }
 
@@ -212,11 +212,11 @@ struct PostSurplusView: View {
                                 : AnyShapeStyle(Theme.Colors.primary))
                     }
                     Text(hasPhoto ? "Photo Added" : "Upload Photo")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .font(.system(size: 16, weight: .bold))
                         .foregroundColor(Theme.Colors.label)
                     if !hasPhoto {
                         Text("Let customers see the goods")
-                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                            .font(.system(size: 13, weight: .medium))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                     }
                 }
@@ -244,9 +244,9 @@ struct PostSurplusView: View {
             VStack(spacing: 20) {
                 fieldBlock(label: "TITLE") {
                     TextField("e.g., Fresh Morning Croissants", text: $title)
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .font(.system(size: 17, weight: .bold))
                         .padding(.horizontal, 20).padding(.vertical, 18)
-                        .background(Color(.systemGray6))
+                        .background(Theme.Colors.sand.opacity(0.35))
                         .clipShape(RoundedRectangle(cornerRadius: 22))
                 }
 
@@ -261,17 +261,17 @@ struct PostSurplusView: View {
                                         .font(.system(size: 22, weight: .medium))
                                         .foregroundColor(foodType == cat.name ? .white : Theme.Colors.primary)
                                     Text(cat.name.uppercased())
-                                        .font(.system(size: 9, weight: .black, design: .rounded))
+                                        .font(.system(size: 9, weight: .black))
                                         .tracking(0.5)
                                         .foregroundColor(foodType == cat.name ? .white : Theme.Colors.label)
                                 }
                                 .frame(maxWidth: .infinity).padding(.vertical, 14)
                                 .background(foodType == cat.name
                                     ? Theme.Colors.primary
-                                    : Color(.systemBackground))
+                                    : Theme.Colors.creamCard)
                                 .clipShape(RoundedRectangle(cornerRadius: 22))
                                 .overlay(RoundedRectangle(cornerRadius: 22)
-                                    .stroke(foodType == cat.name ? Color.clear : Color(.systemGray4), lineWidth: 1))
+                                    .stroke(foodType == cat.name ? Color.clear : Theme.Colors.sand, lineWidth: 1))
                             }
                             .buttonStyle(PlainButtonStyle())
                         }
@@ -295,7 +295,7 @@ struct PostSurplusView: View {
                         }
                         Spacer()
                         Text("\(quantity)")
-                            .font(.system(size: 28, weight: .black, design: .rounded))
+                            .font(.system(size: 28, weight: .black))
                             .foregroundColor(Theme.Colors.label)
                         Spacer()
                         Button {
@@ -313,7 +313,7 @@ struct PostSurplusView: View {
                         }
                     }
                     .padding(.horizontal, 16).padding(.vertical, 8)
-                    .background(Color(.systemGray6))
+                    .background(Theme.Colors.sand.opacity(0.35))
                     .clipShape(RoundedRectangle(cornerRadius: 28))
                 }
             }
@@ -347,7 +347,7 @@ struct PostSurplusView: View {
                         RoundedRectangle(cornerRadius: 16)
                             .fill(isFree
                                   ? Theme.Colors.primary
-                                  : Color(.systemGray6))
+                                  : Theme.Colors.sand.opacity(0.35))
                             .frame(width: 48, height: 48)
                         Image(systemName: "heart.fill")
                             .font(.system(size: 20))
@@ -355,16 +355,16 @@ struct PostSurplusView: View {
                     }
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Offer for Free")
-                            .font(.system(size: 16, weight: .black, design: .rounded))
+                            .font(.system(size: 16, weight: .black))
                             .foregroundColor(isFree ? Theme.Colors.primary : Theme.Colors.label)
                         Text("Maximum community impact")
-                            .font(.system(size: 12, weight: .medium, design: .rounded))
+                            .font(.system(size: 12, weight: .medium))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                     }
                     Spacer()
                     ZStack {
                         Circle()
-                            .fill(isFree ? Theme.Colors.primary : Color(.systemGray5))
+                            .fill(isFree ? Theme.Colors.primary : Theme.Colors.sand.opacity(0.6))
                             .frame(width: 26, height: 26)
                         if isFree {
                             Image(systemName: "checkmark")
@@ -374,10 +374,10 @@ struct PostSurplusView: View {
                     }
                 }
                 .padding(20)
-                .background(isFree ? Theme.Colors.accent.opacity(0.4) : Color(.systemBackground))
+                .background(isFree ? Theme.Colors.accent.opacity(0.4) : Theme.Colors.creamCard)
                 .clipShape(RoundedRectangle(cornerRadius: 26))
                 .overlay(RoundedRectangle(cornerRadius: 26)
-                    .stroke(isFree ? Theme.Colors.primary.opacity(0.4) : Color(.systemGray4), lineWidth: 1.5))
+                    .stroke(isFree ? Theme.Colors.primary.opacity(0.4) : Theme.Colors.sand, lineWidth: 1.5))
                 .shadow(color: isFree ? Theme.Colors.primary.opacity(0.15) : Color.black.opacity(0.04),
                         radius: 10, y: 4)
             }
@@ -399,12 +399,12 @@ struct PostSurplusView: View {
                             ZStack(alignment: .leading) {
                                 if originalDigits.isEmpty {
                                     Text("0.00")
-                                        .font(.system(size: 34, weight: .black, design: .rounded))
-                                        .foregroundColor(Color(.systemGray4))
+                                        .font(.system(size: 34, weight: .black))
+                                        .foregroundColor(Theme.Colors.sand)
                                         .allowsHitTesting(false)
                                 }
                                 TextField("", text: $originalDigits)
-                                    .font(.system(size: 34, weight: .black, design: .rounded))
+                                    .font(.system(size: 34, weight: .black))
                                     .foregroundColor(Theme.Colors.primary)
                                     .keyboardType(.numberPad)
                                     .onChange(of: originalDigits) { _, v in
@@ -415,12 +415,12 @@ struct PostSurplusView: View {
                             }
                             if !originalDigits.isEmpty {
                                 Text(displayOriginal)
-                                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                                    .font(.system(size: 14, weight: .bold))
                                     .foregroundColor(Theme.Colors.secondaryLabel)
                             }
                         }
                         .padding(.horizontal, 18).padding(.vertical, 14)
-                        .background(Color(.systemGray6))
+                        .background(Theme.Colors.sand.opacity(0.35))
                         .clipShape(RoundedRectangle(cornerRadius: 26))
                     }
 
@@ -430,22 +430,22 @@ struct PostSurplusView: View {
                             HStack {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text("REPLATE PRICE (60% OFF)")
-                                        .font(.system(size: 9, weight: .black, design: .rounded))
+                                        .font(.system(size: 9, weight: .black))
                                         .foregroundColor(Theme.Colors.tertiaryLabel)
                                         .tracking(1.0)
                                     Text(manualOverride ? displayOverride : displaySuggested)
-                                        .font(.system(size: 32, weight: .heavy, design: .rounded))
+                                        .font(.system(size: 32, weight: .heavy))
                                         .foregroundStyle(Theme.Colors.primary)
                                 }
                                 Spacer()
                                 // Strikethrough original
                                 VStack(alignment: .trailing, spacing: 2) {
                                     Text(displayOriginal)
-                                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                                        .font(.system(size: 16, weight: .bold))
                                         .foregroundColor(Theme.Colors.tertiaryLabel)
                                         .strikethrough()
                                     Text("ORIGINAL")
-                                        .font(.system(size: 8, weight: .black, design: .rounded))
+                                        .font(.system(size: 8, weight: .black))
                                         .foregroundColor(Theme.Colors.tertiaryLabel)
                                         .tracking(0.8)
                                 }
@@ -462,7 +462,7 @@ struct PostSurplusView: View {
                                     overrideDigits = String(suggestedCents)
                                 } label: {
                                     Text("Override price")
-                                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                                        .font(.system(size: 12, weight: .bold))
                                         .foregroundColor(Theme.Colors.primary)
                                 }
                             } else {
@@ -476,7 +476,7 @@ struct PostSurplusView: View {
                                             .foregroundColor(Theme.Colors.primary)
                                     }
                                     TextField("", text: $overrideDigits)
-                                        .font(.system(size: 22, weight: .heavy, design: .rounded))
+                                        .font(.system(size: 22, weight: .heavy))
                                         .foregroundColor(Theme.Colors.primary)
                                         .keyboardType(.numberPad)
                                         .onChange(of: overrideDigits) { _, v in
@@ -486,11 +486,11 @@ struct PostSurplusView: View {
                                     Button("Reset") {
                                         manualOverride = false; overrideDigits = ""
                                     }
-                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                    .font(.system(size: 12, weight: .bold))
                                     .foregroundColor(Theme.Colors.secondaryLabel)
                                 }
                                 .padding(.horizontal, 16).padding(.vertical, 12)
-                                .background(Color(.systemGray6))
+                                .background(Theme.Colors.sand.opacity(0.35))
                                 .clipShape(RoundedRectangle(cornerRadius: 18))
                             }
                         }
@@ -503,7 +503,7 @@ struct PostSurplusView: View {
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundColor(Color(hex: "b45309"))
                         Text("Pro Tip: 60% off original price sells fastest!")
-                            .font(.system(size: 11, weight: .black, design: .rounded))
+                            .font(.system(size: 11, weight: .black))
                             .foregroundColor(Color(hex: "92400e")).tracking(0.3)
                     }
                     .padding(.horizontal, 14).padding(.vertical, 12)
@@ -547,14 +547,14 @@ struct PostSurplusView: View {
                         HStack(spacing: 16) {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 14)
-                                    .fill(selected ? .white.opacity(0.22) : Color(.systemGray6))
+                                    .fill(selected ? .white.opacity(0.22) : Theme.Colors.sand.opacity(0.35))
                                     .frame(width: 44, height: 44)
                                 Image(systemName: option == "Custom Time" ? "calendar.badge.clock" : "clock.fill")
                                     .font(.system(size: 17, weight: .semibold))
                                     .foregroundColor(selected ? .white : Theme.Colors.secondaryLabel)
                             }
                             Text(option)
-                                .font(.system(size: 16, weight: .bold, design: .rounded))
+                                .font(.system(size: 16, weight: .bold))
                                 .foregroundColor(selected ? .white : Theme.Colors.label)
                             Spacer()
                             if selected { Image(systemName: "checkmark")
@@ -563,9 +563,9 @@ struct PostSurplusView: View {
                         }
                         .padding(.horizontal, 18).padding(.vertical, 16)
                         .background(selected ? Theme.Colors.primary
-                                    : Color(.systemBackground))
+                                    : Theme.Colors.creamCard)
                         .clipShape(RoundedRectangle(cornerRadius: 24))
-                        .overlay(RoundedRectangle(cornerRadius: 24).stroke(selected ? Color.clear : Color(.systemGray4), lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: 24).stroke(selected ? Color.clear : Theme.Colors.sand, lineWidth: 1))
                         .shadow(color: selected ? Theme.Colors.primary.opacity(0.25) : Color.black.opacity(0.04),
                                 radius: 10, y: 4)
                     }
@@ -576,7 +576,7 @@ struct PostSurplusView: View {
                 if showDatePicker {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("SELECT DATE & TIME")
-                            .font(.system(size: 10, weight: .black, design: .rounded))
+                            .font(.system(size: 10, weight: .black))
                             .foregroundColor(Theme.Colors.tertiaryLabel).tracking(1.2)
                         DatePicker(
                             "",
@@ -625,10 +625,10 @@ struct PostSurplusView: View {
                         .foregroundStyle(Theme.Colors.primary)
                 }
                 Text("Review Listing")
-                    .font(.system(size: 28, weight: .heavy, design: .rounded))
+                    .font(.system(size: 28, weight: .heavy))
                     .foregroundColor(Theme.Colors.label)
                 Text("Everything look right?")
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                    .font(.system(size: 15, weight: .medium))
                     .foregroundColor(Theme.Colors.secondaryLabel)
             }
 
@@ -636,7 +636,7 @@ struct PostSurplusView: View {
             VStack(alignment: .leading, spacing: 0) {
                 // Photo placeholder
                 ZStack {
-                    Color(.systemGray6)
+                    Theme.Colors.sand.opacity(0.35)
                     if hasPhoto {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: 36))
@@ -644,10 +644,10 @@ struct PostSurplusView: View {
                     } else {
                         VStack(spacing: 6) {
                             Image(systemName: "photo")
-                                .font(.system(size: 28)).foregroundColor(Color(.systemGray4))
+                                .font(.system(size: 28)).foregroundColor(Theme.Colors.sand)
                             Text("No photo added")
-                                .font(.system(size: 10, weight: .semibold, design: .rounded))
-                                .foregroundColor(Color(.systemGray4))
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundColor(Theme.Colors.sand)
                         }
                     }
                 }
@@ -657,11 +657,11 @@ struct PostSurplusView: View {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(title.isEmpty ? "Untitled Listing" : title)
-                                .font(.system(size: 19, weight: .heavy, design: .rounded))
+                                .font(.system(size: 19, weight: .heavy))
                                 .foregroundColor(Theme.Colors.label)
                             if !foodType.isEmpty {
                                 Text(foodType.uppercased())
-                                    .font(.system(size: 9, weight: .black, design: .rounded))
+                                    .font(.system(size: 9, weight: .black))
                                     .foregroundColor(Theme.Colors.primary)
                                     .tracking(0.8)
                                     .padding(.horizontal, 10).padding(.vertical, 4)
@@ -672,10 +672,10 @@ struct PostSurplusView: View {
                         Spacer()
                         VStack(alignment: .trailing, spacing: 4) {
                             Text(isFree ? "Free" : (manualOverride ? displayOverride : displaySuggested))
-                                .font(.system(size: 24, weight: .heavy, design: .rounded))
+                                .font(.system(size: 24, weight: .heavy))
                                 .foregroundStyle(Theme.Colors.primary)
                             Text("Qty: \(quantity)")
-                                .font(.system(size: 11, weight: .bold, design: .rounded))
+                                .font(.system(size: 11, weight: .bold))
                                 .foregroundColor(Theme.Colors.secondaryLabel)
                         }
                     }
@@ -685,12 +685,12 @@ struct PostSurplusView: View {
                             .font(.system(size: 13))
                             .foregroundColor(Theme.Colors.primary)
                         Text("Pickup: \(pickupLabel)")
-                            .font(.system(size: 13, weight: .bold, design: .rounded))
+                            .font(.system(size: 13, weight: .bold))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                     }
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(.systemGray6))
+                    .background(Theme.Colors.sand.opacity(0.35))
                     .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
                 .padding(18)
@@ -704,10 +704,10 @@ struct PostSurplusView: View {
                     hapticFeedback(.light)
                     withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { step = 4 }
                 }
-                .font(.system(size: 16, weight: .bold, design: .rounded))
+                .font(.system(size: 16, weight: .bold))
                 .foregroundColor(Theme.Colors.secondaryLabel)
                 .frame(maxWidth: .infinity).frame(height: 56)
-                .background(Color(.systemGray6))
+                .background(Theme.Colors.sand.opacity(0.35))
                 .clipShape(RoundedRectangle(cornerRadius: 24))
 
                 Button {
@@ -741,7 +741,7 @@ struct PostSurplusView: View {
                                 Image(systemName: "paperplane.fill")
                                     .font(.system(size: 14, weight: .bold))
                                 Text("Confirm & Post")
-                                    .font(.system(size: 15, weight: .heavy, design: .rounded))
+                                    .font(.system(size: 15, weight: .heavy))
                             }
                             .foregroundColor(.white)
                         }
@@ -785,10 +785,10 @@ struct PostSurplusView: View {
     private func stepTitle(_ title: String, subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.system(size: 30, weight: .heavy, design: .rounded))
+                .font(.system(size: 30, weight: .heavy))
                 .foregroundColor(Theme.Colors.label)
             Text(subtitle)
-                .font(.system(size: 15, weight: .medium, design: .rounded))
+                .font(.system(size: 15, weight: .medium))
                 .foregroundColor(Theme.Colors.secondaryLabel)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -798,7 +798,7 @@ struct PostSurplusView: View {
     private func fieldBlock<C: View>(label: String, @ViewBuilder content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(label)
-                .font(.system(size: 10, weight: .black, design: .rounded))
+                .font(.system(size: 10, weight: .black))
                 .foregroundColor(Theme.Colors.tertiaryLabel).tracking(1.2)
             content()
         }
@@ -808,15 +808,15 @@ struct PostSurplusView: View {
         HStack(spacing: 14) {
             Button { goBack() } label: {
                 Text("Back")
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .font(.system(size: 16, weight: .bold))
                     .foregroundColor(Theme.Colors.secondaryLabel)
                     .frame(maxWidth: .infinity).frame(height: 56)
-                    .background(Color(.systemGray6))
+                    .background(Theme.Colors.sand.opacity(0.35))
                     .clipShape(RoundedRectangle(cornerRadius: 24))
             }
             Button { onNext() } label: {
                 HStack(spacing: 8) {
-                    Text("Next").font(.system(size: 16, weight: .heavy, design: .rounded))
+                    Text("Next").font(.system(size: 16, weight: .heavy))
                     Image(systemName: "chevron.right").font(.system(size: 13, weight: .black))
                 }
                 .foregroundColor(.white)
@@ -830,34 +830,23 @@ struct PostSurplusView: View {
     }
 
     private func accentNextButton(label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                Text(label).font(.system(size: 17, weight: .heavy, design: .rounded))
-                Image(systemName: "chevron.right").font(.system(size: 14, weight: .black))
-            }
-            .foregroundColor(Theme.Colors.primary)
-            .frame(maxWidth: .infinity).frame(height: 56)
-            .background(Theme.Colors.accent)
-            .clipShape(RoundedRectangle(cornerRadius: 24))
-            .shadow(color: Theme.Colors.primary.opacity(0.15), radius: 10, y: 5)
-        }
-        .buttonStyle(PlainButtonStyle())
+        OliveButton(title: label, action: action)
     }
 
     private enum ActionStyle { case gradient, gray }
     private func actionButton(label: String, icon: String, style: ActionStyle, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(label, systemImage: icon)
-                .font(.system(size: 16, weight: .bold, design: .rounded))
+                .font(.system(size: 16, weight: .bold))
                 .foregroundColor(style == .gradient ? .white : Theme.Colors.label)
                 .frame(maxWidth: .infinity).frame(height: 52)
                 .background(style == .gradient
                     ? AnyShapeStyle(Theme.Colors.primary)
-                    : AnyShapeStyle(Color(.systemGray6)))
+                    : AnyShapeStyle(Theme.Colors.sand.opacity(0.35)))
                 .clipShape(RoundedRectangle(cornerRadius: 22))
                 .overlay {
                     if style == .gray {
-                        RoundedRectangle(cornerRadius: 22).stroke(Color(.systemGray4), lineWidth: 1)
+                        RoundedRectangle(cornerRadius: 22).stroke(Theme.Colors.sand, lineWidth: 1)
                     }
                 }
         }
@@ -904,13 +893,13 @@ private struct SuccessOverlayView: View {
     }
 
     private let confettiColors: [Color] = [
-        Color(hex: "118b50"), Color(hex: "5db996"), Color(hex: "caf8a5"),
+        Theme.Colors.primary, Theme.Colors.primary, Color(hex: "caf8a5"),
         .orange, .yellow, .pink, .blue, .purple
     ]
 
     var body: some View {
         ZStack {
-            Color(.systemBackground).ignoresSafeArea()
+            Theme.Colors.creamCard.ignoresSafeArea()
 
             // Confetti
             GeometryReader { geo in
@@ -946,10 +935,10 @@ private struct SuccessOverlayView: View {
 
                 VStack(spacing: 12) {
                     Text("Listing Posted!")
-                        .font(.system(size: 32, weight: .heavy, design: .rounded))
+                        .font(.system(size: 32, weight: .heavy))
                         .foregroundColor(Theme.Colors.label)
                     Text("Your surplus food is now live.")
-                        .font(.system(size: 16, weight: .medium, design: .rounded))
+                        .font(.system(size: 16, weight: .medium))
                         .foregroundColor(Theme.Colors.secondaryLabel)
                 }
 
@@ -971,7 +960,7 @@ private struct SuccessOverlayView: View {
 
                 Button(action: onDone) {
                     Text("Done")
-                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .font(.system(size: 18, weight: .bold))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity).frame(height: 58)
                         .background(Theme.Colors.primary)
@@ -1008,11 +997,11 @@ private struct SuccessOverlayView: View {
                 .foregroundColor(Theme.Colors.primary)
                 .frame(width: 24)
             Text(label)
-                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .font(.system(size: 14, weight: .medium))
                 .foregroundColor(Theme.Colors.secondaryLabel)
             Spacer()
             Text(value)
-                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .font(.system(size: 14, weight: .bold))
                 .foregroundColor(Theme.Colors.label)
                 .multilineTextAlignment(.trailing)
         }

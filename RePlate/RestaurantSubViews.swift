@@ -15,7 +15,7 @@ import PhotosUI
 // MARK: - Shared: Section label
 private func sectionLabel(_ title: String) -> some View {
     Text(title.uppercased())
-        .font(.system(size: 11, weight: .bold, design: .rounded))
+        .font(.system(size: 11, weight: .bold))
         .foregroundColor(Theme.Colors.secondaryLabel)
         .tracking(0.8)
         .padding(.horizontal, 4)
@@ -29,34 +29,11 @@ private struct SubScreenHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Button(action: { hapticFeedback(.light); onDismiss() }) {
-                    ZStack {
-                        Circle()
-                            .fill(.white.opacity(0.22))
-                            .frame(width: 40, height: 40)
-                        Image(systemName: "xmark")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundColor(.white)
-                    }
-                }
-                Spacer()
-            }
-            .padding(.top, 20)
-            .padding(.bottom, 12)
-
-            Text(title)
-                .font(.system(size: 26, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
-            Text(subtitle)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundColor(.white.opacity(0.8))
-                .padding(.top, 4)
-                .padding(.bottom, 36)
+            OliveIconButton(icon: "xmark", label: "Close") { onDismiss() }
+                .padding(.horizontal, 20)
+                .padding(.top, 16)
+            OliveHeader(title: title, caption: subtitle)
         }
-        .padding(.horizontal, 20)
-        .background(Theme.Colors.primary)
-        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 32, bottomTrailingRadius: 32))
     }
 }
 
@@ -92,7 +69,7 @@ private struct SaveButton: View {
             HStack(spacing: 8) {
                 if isSaving { ProgressView().tint(.white).scaleEffect(0.85) }
                 Text(isSaving ? "Saving…" : "Save Changes")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(.system(size: 17, weight: .bold))
                     .foregroundColor(.white)
             }
             .frame(maxWidth: .infinity)
@@ -225,10 +202,10 @@ struct RestaurantSettingsView: View {
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .font(.system(size: 16, weight: .semibold, design: .rounded))
+                        .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(Theme.Colors.label)
                     Text(subtitle)
-                        .font(.system(size: 13, weight: .medium, design: .rounded))
+                        .font(.system(size: 13, weight: .medium))
                         .foregroundColor(Theme.Colors.secondaryLabel)
                 }
                 Spacer()
@@ -296,7 +273,7 @@ struct EditListingView: View {
                                     .font(.system(size: 32, weight: .medium))
                                     .foregroundColor(Theme.Colors.primary.opacity(0.55))
                                 Text("Tap to update photos")
-                                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                                    .font(.system(size: 14, weight: .medium))
                                     .foregroundColor(Theme.Colors.secondaryLabel)
                             }
                         }
@@ -328,10 +305,10 @@ struct EditListingView: View {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 3) {
                                         Text("Offer for Free")
-                                            .font(.system(size: 16, weight: .semibold, design: .rounded))
+                                            .font(.system(size: 16, weight: .semibold))
                                             .foregroundColor(Theme.Colors.label)
                                         Text("No payment required from customer")
-                                            .font(.system(size: 12, weight: .medium, design: .rounded))
+                                            .font(.system(size: 12, weight: .medium))
                                             .foregroundColor(Theme.Colors.secondaryLabel)
                                     }
                                     Spacer()
@@ -365,10 +342,10 @@ struct EditListingView: View {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 3) {
                                         Text("Available Until Close")
-                                            .font(.system(size: 16, weight: .semibold, design: .rounded))
+                                            .font(.system(size: 16, weight: .semibold))
                                             .foregroundColor(Theme.Colors.label)
                                         Text("Pickup any time until store closes")
-                                            .font(.system(size: 12, weight: .medium, design: .rounded))
+                                            .font(.system(size: 12, weight: .medium))
                                             .foregroundColor(Theme.Colors.secondaryLabel)
                                     }
                                     Spacer()
@@ -382,14 +359,14 @@ struct EditListingView: View {
                                         selection: $pickupStart,
                                         displayedComponents: .hourAndMinute
                                     )
-                                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                                    .font(.system(size: 15, weight: .medium))
                                     DatePicker(
                                         "Pickup End",
                                         selection: $pickupEnd,
                                         in: pickupStart...,
                                         displayedComponents: .hourAndMinute
                                     )
-                                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                                    .font(.system(size: 15, weight: .medium))
                                 }
                             }
                         }
@@ -424,41 +401,34 @@ struct RestaurantOrderDetailView: View {
                 // Custom header (has status badge on right)
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
-                        Button(action: { dismiss() }) {
-                            ZStack {
-                                Circle()
-                                    .fill(.white.opacity(0.22))
-                                    .frame(width: 40, height: 40)
-                                Image(systemName: "xmark")
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .foregroundColor(.white)
-                            }
-                        }
+                        OliveIconButton(icon: "xmark", label: "Close") { dismiss() }
                         Spacer()
-                        // Status pill
                         Text(isMarkedPickedUp ? "Completed" : order.status.rawValue)
-                            .font(.system(size: 12, weight: .bold, design: .rounded))
-                            .foregroundColor(isMarkedPickedUp ? .white : order.status.color)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 7)
-                            .background(isMarkedPickedUp ? Theme.Colors.primary : order.status.color.opacity(0.15))
-                            .clipShape(Capsule())
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundColor(Theme.Colors.onMint)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 4)
+                            .background(Theme.Colors.mint, in: Capsule())
                     }
-                    .padding(.top, 20)
-                    .padding(.bottom, 12)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
 
-                    Text("Order Details")
-                        .font(.system(size: 26, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
-                    Text("Code: \(order.pickupCode)")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.8))
-                        .padding(.top, 4)
-                        .padding(.bottom, 36)
+                    VStack(spacing: 8) {
+                        Text("\(order.customer?.name ?? "Customer")'s pickup code")
+                            .font(.system(size: 15))
+                            .foregroundColor(.white.opacity(0.8))
+                        Text(order.pickupCode)
+                            .font(Theme.display(52, .semibold))
+                            .tracking(4)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                            .foregroundColor(.white)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 32)
+                    .background(Theme.Colors.band, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+                    .padding(20)
                 }
-                .padding(.horizontal, 20)
-                .background(Theme.Colors.primary)
-                .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 32, bottomTrailingRadius: 32))
 
                 VStack(spacing: 20) {
                     // Customer Info
@@ -492,15 +462,15 @@ struct RestaurantOrderDetailView: View {
                                         }
                                         VStack(alignment: .leading, spacing: 4) {
                                             Text(listing.title)
-                                                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                                .font(.system(size: 15, weight: .semibold))
                                                 .foregroundColor(Theme.Colors.label)
                                             Text("Qty: \(order.quantity)")
-                                                .font(.system(size: 13, weight: .medium, design: .rounded))
+                                                .font(.system(size: 13, weight: .medium))
                                                 .foregroundColor(Theme.Colors.secondaryLabel)
                                         }
                                         Spacer()
                                         Text(listing.isFree ? "FREE" : "$\(String(format: "%.2f", order.totalAmount))")
-                                            .font(.system(size: 15, weight: .bold, design: .rounded))
+                                            .font(.system(size: 15, weight: .bold))
                                             .foregroundStyle(Theme.Colors.primary)
                                     }
                                     .padding(.vertical, 4)
@@ -510,11 +480,11 @@ struct RestaurantOrderDetailView: View {
 
                                 HStack {
                                     Text("Total")
-                                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                                        .font(.system(size: 16, weight: .bold))
                                         .foregroundColor(Theme.Colors.label)
                                     Spacer()
                                     Text("$\(String(format: "%.2f", order.totalAmount))")
-                                        .font(.system(size: 20, weight: .heavy, design: .rounded))
+                                        .font(.system(size: 20, weight: .heavy))
                                         .foregroundStyle(Theme.Colors.primary)
                                 }
                                 .padding(.top, 14)
@@ -555,14 +525,14 @@ struct RestaurantOrderDetailView: View {
                                 Image(systemName: isMarkedPickedUp ? "checkmark.circle.fill" : "bag.badge.checkmark")
                                     .font(.system(size: 17, weight: .bold))
                                 Text(isMarkedPickedUp ? "Order Completed!" : "Mark as Picked Up")
-                                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                                    .font(.system(size: 17, weight: .bold))
                             }
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 18)
                             .background(
                                 isMarkedPickedUp
-                                    ? Color(.systemGray4)
+                                    ? Theme.Colors.sand
                                     : Theme.Colors.primary
                             )
                             .clipShape(RoundedRectangle(cornerRadius: 20))
@@ -578,7 +548,7 @@ struct RestaurantOrderDetailView: View {
                                 Image(systemName: "bubble.left.and.bubble.right")
                                     .font(.system(size: 15, weight: .semibold))
                                 Text("Message Customer")
-                                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                                    .font(.system(size: 16, weight: .bold))
                             }
                             .foregroundColor(Theme.Colors.primary)
                             .frame(maxWidth: .infinity)
@@ -616,11 +586,11 @@ struct RestaurantOrderDetailView: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(label.uppercased())
-                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                    .font(.system(size: 10, weight: .bold))
                     .foregroundColor(Theme.Colors.secondaryLabel)
                     .tracking(0.5)
                 Text(value)
-                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                    .font(.system(size: 14, weight: .medium))
                     .foregroundColor(Theme.Colors.label)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -640,7 +610,7 @@ struct RestaurantOrderDetailView: View {
                     .foregroundColor(Theme.Colors.primary)
             }
             Text(label)
-                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .font(.system(size: 14, weight: .medium))
                 .foregroundColor(Theme.Colors.secondaryLabel)
             Spacer()
             if monospaced {
@@ -649,7 +619,7 @@ struct RestaurantOrderDetailView: View {
                     .foregroundStyle(Theme.Colors.primary)
             } else {
                 Text(value)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundColor(Theme.Colors.label)
             }
         }
@@ -700,7 +670,7 @@ private struct HoursRow: View {
                 } label: {
                     HStack(spacing: 6) {
                         Text(entry.day)
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .font(.system(size: 15, weight: .semibold))
                             .foregroundColor(Theme.Colors.label)
                             .frame(width: 86, alignment: .leading)
 
@@ -708,7 +678,7 @@ private struct HoursRow: View {
 
                         if entry.isOpen {
                             Text("\(timeFormatter.string(from: entry.openTime)) – \(timeFormatter.string(from: entry.closeTime))")
-                                .font(.system(size: 13, weight: .medium, design: .rounded))
+                                .font(.system(size: 13, weight: .medium))
                                 .foregroundColor(Theme.Colors.primary)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
@@ -719,7 +689,7 @@ private struct HoursRow: View {
                                 .frame(width: 14)
                         } else {
                             Text("Closed")
-                                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                                .font(.system(size: 13, weight: .semibold))
                                 .foregroundColor(Theme.Colors.secondaryLabel)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
@@ -758,7 +728,7 @@ private struct HoursRow: View {
                             selection: $entry.openTime,
                             displayedComponents: .hourAndMinute
                         )
-                        .font(.system(size: 14, weight: .medium, design: .rounded))
+                        .font(.system(size: 14, weight: .medium))
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
 
@@ -770,7 +740,7 @@ private struct HoursRow: View {
                             in: entry.openTime...,
                             displayedComponents: .hourAndMinute
                         )
-                        .font(.system(size: 14, weight: .medium, design: .rounded))
+                        .font(.system(size: 14, weight: .medium))
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
                     }
@@ -851,7 +821,7 @@ struct RestaurantDetailsEditView: View {
                                         .font(.system(size: 22, weight: .medium))
                                         .foregroundColor(Theme.Colors.primary.opacity(0.65))
                                     Text("Logo")
-                                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                                        .font(.system(size: 11, weight: .semibold))
                                         .foregroundColor(Theme.Colors.secondaryLabel)
                                 }
                             }
@@ -897,7 +867,7 @@ struct RestaurantDetailsEditView: View {
                                         .foregroundColor(Color(hex: "C13584"))
                                         .frame(width: 22)
                                     TextField("Instagram handle (e.g. @yourbistro)", text: $instagramHandle)
-                                        .font(.system(size: 15, weight: .medium, design: .rounded))
+                                        .font(.system(size: 15, weight: .medium))
                                         .textInputAutocapitalization(.never)
                                         .autocorrectionDisabled()
                                 }
@@ -911,7 +881,7 @@ struct RestaurantDetailsEditView: View {
                                         .foregroundColor(Theme.Colors.primary)
                                         .frame(width: 22)
                                     TextField("Website URL (optional)", text: $websiteURL)
-                                        .font(.system(size: 15, weight: .medium, design: .rounded))
+                                        .font(.system(size: 15, weight: .medium))
                                         .textInputAutocapitalization(.never)
                                         .autocorrectionDisabled()
                                         .keyboardType(.URL)
@@ -940,7 +910,7 @@ struct RestaurantDetailsEditView: View {
 
                     if let error = saveError {
                         Text(error)
-                            .font(.system(size: 14, weight: .medium, design: .rounded))
+                            .font(.system(size: 14, weight: .medium))
                             .foregroundColor(.red)
                             .multilineTextAlignment(.center)
                     }
@@ -1140,13 +1110,13 @@ struct LocationPickupEditView: View {
                         sectionLabel("Pickup Instructions")
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Instructions")
-                                .font(.system(size: 14, weight: .medium, design: .rounded))
+                                .font(.system(size: 14, weight: .medium))
                                 .foregroundColor(Theme.Colors.secondaryLabel)
                             TextEditor(text: $pickupInstructions)
                                 .frame(height: 100)
                                 .scrollContentBackground(.hidden)
                                 .padding(14)
-                                .background(Color(.systemGray6))
+                                .background(Theme.Colors.sand.opacity(0.35))
                                 .clipShape(RoundedRectangle(cornerRadius: 16))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 16)
@@ -1162,7 +1132,7 @@ struct LocationPickupEditView: View {
 
                     if let error = saveError {
                         Text(error)
-                            .font(.system(size: 14, weight: .medium, design: .rounded))
+                            .font(.system(size: 14, weight: .medium))
                             .foregroundColor(.red)
                             .multilineTextAlignment(.center)
                     }
@@ -1295,7 +1265,7 @@ struct PaymentSettingsView: View {
                             .font(.system(size: 18, weight: .semibold))
                             .foregroundColor(Theme.Colors.primary)
                         Text("Your payment information is encrypted and processed securely via our payment provider. Card data is never stored on-device.")
-                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                            .font(.system(size: 13, weight: .medium))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -1390,7 +1360,7 @@ struct NotificationsPreferencesView: View {
                         dismiss()
                     } label: {
                         Text("Save Preferences")
-                            .font(.system(size: 17, weight: .bold, design: .rounded))
+                            .font(.system(size: 17, weight: .bold))
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 18)
@@ -1420,10 +1390,10 @@ struct NotificationsPreferencesView: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(Theme.Colors.label)
                 Text(subtitle)
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundColor(Theme.Colors.secondaryLabel)
             }
             Spacer()
@@ -1515,7 +1485,7 @@ struct HelpCenterView: View {
                                                 .foregroundColor(Theme.Colors.primary)
                                         }
                                         Text(category.title)
-                                            .font(.system(size: 16, weight: .bold, design: .rounded))
+                                            .font(.system(size: 16, weight: .bold))
                                             .foregroundColor(Theme.Colors.label)
                                         Spacer()
                                         Image(systemName: expanded == category.title ? "chevron.up" : "chevron.down")
@@ -1531,10 +1501,10 @@ struct HelpCenterView: View {
                                         Divider().padding(.horizontal, 18)
                                         VStack(alignment: .leading, spacing: 8) {
                                             Text(item.q)
-                                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                                                .font(.system(size: 14, weight: .bold))
                                                 .foregroundColor(Theme.Colors.label)
                                             Text(item.a)
-                                                .font(.system(size: 13, weight: .medium, design: .rounded))
+                                                .font(.system(size: 13, weight: .medium))
                                                 .foregroundColor(Theme.Colors.secondaryLabel)
                                                 .fixedSize(horizontal: false, vertical: true)
                                         }
@@ -1563,10 +1533,10 @@ struct HelpCenterView: View {
                     // Still need help?
                     VStack(spacing: 12) {
                         Text("Still need help?")
-                            .font(.system(size: 16, weight: .bold, design: .rounded))
+                            .font(.system(size: 16, weight: .bold))
                             .foregroundColor(Theme.Colors.label)
                         Text("Our support team typically responds within 2 hours during business hours.")
-                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                            .font(.system(size: 13, weight: .medium))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                             .multilineTextAlignment(.center)
                         Button {
@@ -1574,7 +1544,7 @@ struct HelpCenterView: View {
                             showContact = true
                         } label: {
                             Text("Get in Touch")
-                                .font(.system(size: 16, weight: .bold, design: .rounded))
+                                .font(.system(size: 16, weight: .bold))
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 16)
@@ -1609,7 +1579,7 @@ struct HelpCenterView: View {
                         .foregroundColor(Theme.Colors.primary)
                 }
                 Text(label)
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .font(.system(size: 12, weight: .bold))
                     .foregroundColor(Theme.Colors.label)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
@@ -1654,7 +1624,7 @@ struct ContactSupportView: View {
                                 // Category menu
                                 VStack(alignment: .leading, spacing: 6) {
                                     Text("Category")
-                                        .font(.system(size: 14, weight: .medium, design: .rounded))
+                                        .font(.system(size: 14, weight: .medium))
                                         .foregroundColor(Theme.Colors.secondaryLabel)
                                     Menu {
                                         ForEach(categories, id: \.self) { cat in
@@ -1663,7 +1633,7 @@ struct ContactSupportView: View {
                                     } label: {
                                         HStack {
                                             Text(selectedCategory)
-                                                .font(.system(size: 15, weight: .medium, design: .rounded))
+                                                .font(.system(size: 15, weight: .medium))
                                                 .foregroundColor(Theme.Colors.label)
                                             Spacer()
                                             Image(systemName: "chevron.up.chevron.down")
@@ -1672,7 +1642,7 @@ struct ContactSupportView: View {
                                         }
                                         .padding(.horizontal, 16)
                                         .padding(.vertical, 14)
-                                        .background(Color(.systemGray6))
+                                        .background(Theme.Colors.sand.opacity(0.35))
                                         .clipShape(RoundedRectangle(cornerRadius: 16))
                                     }
                                 }
@@ -1682,13 +1652,13 @@ struct ContactSupportView: View {
                                 // Message editor
                                 VStack(alignment: .leading, spacing: 6) {
                                     Text("Message")
-                                        .font(.system(size: 14, weight: .medium, design: .rounded))
+                                        .font(.system(size: 14, weight: .medium))
                                         .foregroundColor(Theme.Colors.secondaryLabel)
                                     TextEditor(text: $message)
                                         .frame(height: 120)
                                         .scrollContentBackground(.hidden)
                                         .padding(14)
-                                        .background(Color(.systemGray6))
+                                        .background(Theme.Colors.sand.opacity(0.35))
                                         .clipShape(RoundedRectangle(cornerRadius: 16))
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 16)
@@ -1714,7 +1684,7 @@ struct ContactSupportView: View {
                             HStack(spacing: 8) {
                                 if isSending { ProgressView().tint(.white).scaleEffect(0.85) }
                                 Text(isSending ? "Sending…" : "Send Message")
-                                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                                    .font(.system(size: 17, weight: .bold))
                                     .foregroundColor(.white)
                             }
                             .frame(maxWidth: .infinity)
@@ -1727,7 +1697,7 @@ struct ContactSupportView: View {
                         .opacity(canSend ? 1 : 0.5)
 
                         Button("Cancel") { dismiss() }
-                            .font(.system(size: 16, weight: .semibold, design: .rounded))
+                            .font(.system(size: 16, weight: .semibold))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                     }
                 }
@@ -1784,7 +1754,7 @@ struct StaffAccountsView: View {
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundColor(Theme.Colors.primary)
                         Text("Staff will receive an email invitation to download RePlate and join your restaurant.")
-                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                            .font(.system(size: 13, weight: .medium))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -1836,7 +1806,7 @@ struct StaffAccountsView: View {
                         .foregroundColor(.white)
                 }
                 Text("Add Staff Member")
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .font(.system(size: 16, weight: .bold))
                     .foregroundColor(Theme.Colors.primary)
                 Spacer()
             }
@@ -1860,7 +1830,7 @@ struct StaffAccountsView: View {
                     // Role chips
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Role")
-                            .font(.system(size: 14, weight: .medium, design: .rounded))
+                            .font(.system(size: 14, weight: .medium))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                         HStack(spacing: 10) {
                             ForEach(roles, id: \.self) { role in
@@ -1869,14 +1839,14 @@ struct StaffAccountsView: View {
                                     newRole = role
                                 } label: {
                                     Text(role)
-                                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                                        .font(.system(size: 13, weight: .bold))
                                         .foregroundColor(newRole == role ? .white : Theme.Colors.label)
                                         .padding(.horizontal, 16)
                                         .padding(.vertical, 9)
                                         .background(
                                             newRole == role
                                                 ? Theme.Colors.primary
-                                                : Color(.systemGray6)
+                                                : Theme.Colors.sand.opacity(0.35)
                                         )
                                         .clipShape(Capsule())
                                 }
@@ -1890,11 +1860,11 @@ struct StaffAccountsView: View {
                             withAnimation { showAddForm = false }
                             newName = ""; newEmail = ""; newRole = "Staff"
                         }
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .font(.system(size: 15, weight: .semibold))
                         .foregroundColor(Theme.Colors.secondaryLabel)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
-                        .background(Color(.systemGray6))
+                        .background(Theme.Colors.sand.opacity(0.35))
                         .clipShape(RoundedRectangle(cornerRadius: 16))
 
                         let canSend = !newName.trimmingCharacters(in: .whitespaces).isEmpty &&
@@ -1907,7 +1877,7 @@ struct StaffAccountsView: View {
                             withAnimation { staffMembers.append(m); showAddForm = false }
                             newName = ""; newEmail = ""; newRole = "Staff"
                         }
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .font(.system(size: 15, weight: .bold))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
@@ -1929,20 +1899,20 @@ struct StaffAccountsView: View {
                     .fill(Theme.Colors.primary.opacity(0.12))
                     .frame(width: 44, height: 44)
                 Text(String(member.name.prefix(1)).uppercased())
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(.system(size: 17, weight: .bold))
                     .foregroundColor(Theme.Colors.primary)
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(member.name)
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(Theme.Colors.label)
                 Text(member.email)
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundColor(Theme.Colors.secondaryLabel)
             }
             Spacer()
             Text(member.role)
-                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .font(.system(size: 11, weight: .bold))
                 .foregroundColor(Theme.Colors.primary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)

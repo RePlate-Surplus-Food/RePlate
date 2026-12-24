@@ -52,133 +52,21 @@ struct ContentView: View {
 
 // MARK: - Splash Screen
 struct SplashScreenView: View {
-    @State private var logoScale: CGFloat = 0.3
-    @State private var logoOpacity: Double = 0
-    @State private var titleOffset: CGFloat = 24
-    @State private var titleOpacity: Double = 0
-    @State private var taglineOpacity: Double = 0
-    @State private var triggerDing: Bool = false
-    @State private var showRays: Bool = false
+    @State private var shown = false
 
     var body: some View {
-        ZStack {
-            SplashBlobBackground()
-            VStack(spacing: 22) {
-                ZStack {
-                    // Animated wisps directly behind the logo
-                    LogoWisps()
-
-                    if showRays { DingRays() }
-
-                    RePlateIconView(size: 180)
-                        .scaleEffect(logoScale)
-                        .opacity(logoOpacity)
-                        .keyframeAnimator(
-                            initialValue: 0.0,
-                            trigger: triggerDing
-                        ) { content, angle in
-                            content.rotationEffect(.degrees(angle))
-                        } keyframes: { _ in
-                            CubicKeyframe(0,   duration: 0.05)
-                            CubicKeyframe(-8,  duration: 0.10)
-                            CubicKeyframe(6,   duration: 0.10)
-                            CubicKeyframe(-4,  duration: 0.09)
-                            CubicKeyframe(2.5, duration: 0.09)
-                            CubicKeyframe(0,   duration: 0.12)
-                        }
-                }
-
-                Text("RePlate")
-                    .font(.system(size: 40, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
-                    .offset(y: titleOffset)
-                    .opacity(titleOpacity)
-
-                Text("Rescue food. Save the planet.")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundColor(.white.opacity(0.80))
-                    .opacity(taglineOpacity)
-            }
+        VStack(spacing: 24) {
+            OliveBranch(whole: true)
+                .frame(width: 280, height: 320)
+            Text("RePlate")
+                .font(Theme.display(34, .semibold))
+                .foregroundColor(Theme.Colors.label)
         }
-        .onAppear {
-            // Logo springs in
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.58)) {
-                logoScale = 1.0
-                logoOpacity = 1.0
-            }
-            // Ding wobble + rays after logo lands
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.38) {
-                triggerDing = true
-                showRays   = true
-            }
-            // Title slides up
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.75).delay(0.52)) {
-                titleOffset = 0
-                titleOpacity = 1.0
-            }
-            // Tagline fades last
-            withAnimation(.easeIn(duration: 0.4).delay(0.78)) {
-                taglineOpacity = 1.0
-            }
-        }
-    }
-}
-
-// MARK: - Ding Rays
-private struct DingRays: View {
-    @State private var radius: CGFloat = 18
-    @State private var opacity: Double = 1.0
-    @State private var length: CGFloat = 12
-
-    var body: some View {
-        ZStack {
-            ForEach(0..<8) { i in
-                Capsule()
-                    .fill(Color.white.opacity(0.90))
-                    .frame(width: 2.5, height: length)
-                    .offset(y: -radius)
-                    .rotationEffect(.degrees(Double(i) * 45))
-                    .opacity(opacity)
-            }
-        }
-        .onAppear {
-            withAnimation(.easeOut(duration: 0.55)) {
-                radius  = 90
-                opacity = 0
-                length  = 22
-            }
-        }
-    }
-}
-
-// MARK: - Logo Wisps (animated blobs behind the logo)
-private struct LogoWisps: View {
-    @State private var phase = false
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(Theme.Colors.primary.opacity(0.75))
-                .frame(width: 260)
-                .blur(radius: 55)
-                .offset(x: phase ? -40 : 40, y: phase ? -30 : 30)
-                .animation(.easeInOut(duration: 6).repeatForever(autoreverses: true), value: phase)
-
-            Circle()
-                .fill(Theme.Colors.accent.opacity(0.65))
-                .frame(width: 220)
-                .blur(radius: 50)
-                .offset(x: phase ? 45 : -35, y: phase ? 25 : -35)
-                .animation(.easeInOut(duration: 8).repeatForever(autoreverses: true), value: phase)
-
-            Circle()
-                .fill(Theme.Colors.primaryLight.opacity(0.60))
-                .frame(width: 190)
-                .blur(radius: 45)
-                .offset(x: phase ? -30 : 50, y: phase ? 40 : -20)
-                .animation(.easeInOut(duration: 7).repeatForever(autoreverses: true).delay(0.8), value: phase)
-        }
-        .onAppear { phase = true }
+        .opacity(shown ? 1 : 0)
+        .scaleEffect(shown ? 1 : 0.96)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Theme.Colors.pageBackground.ignoresSafeArea())
+        .onAppear { withAnimation(.easeOut(duration: 0.6)) { shown = true } }
     }
 }
 
@@ -198,84 +86,6 @@ extension View {
                 RoundedRectangle(cornerRadius: cornerRadius).fill(.ultraThinMaterial)
             )
         }
-    }
-}
-
-// MARK: - Status bar backing
-extension View {
-    /// Keeps the white status bar readable once an olive header scrolls away.
-    func statusBarBacking() -> some View {
-        overlay(alignment: .top) {
-            Theme.Colors.primary
-                .frame(height: 54)
-                .ignoresSafeArea(edges: .top)
-                .allowsHitTesting(false)
-        }
-    }
-}
-
-// MARK: - Bubble Squiggle Lines
-struct SquiggleDecor: View {
-    var color: Color = .white
-    var lineCount: Int = 5
-    var speed: Double = 0.35
-    var baseAlpha: Double = 0.18
-    var lineWidth: CGFloat = 1.8
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 60)) { tl in
-            Canvas { ctx, size in
-                let t = tl.date.timeIntervalSinceReferenceDate
-
-                for i in 0..<lineCount {
-                    let fi: CGFloat = CGFloat(i)
-                    let yBase   = size.height * (0.12 + fi * 0.19)
-                    let bubbleW: CGFloat = 52 + fi * 12   // arc width
-                    let bubbleH: CGFloat = 24 + fi * 6    // bump height
-                    let alpha   = max(0.05, baseAlpha - Double(i) * 0.08)
-
-                    // Drift left over time — each row at a slightly different speed
-                    let driftSpeed = speed * (60 + Double(i) * 10)
-                    let drift = CGFloat(t * driftSpeed).truncatingRemainder(dividingBy: bubbleW * 2)
-                    let startX: CGFloat = -bubbleW * 2 - drift
-
-                    var path = Path()
-                    path.move(to: CGPoint(x: startX, y: yBase))
-                    var x = startX
-                    var step = 0
-
-                    while x <= size.width + bubbleW * 2 {
-                        let goUp = step % 2 == 0
-                        let ctrlY = yBase + (goUp ? -bubbleH : bubbleH)
-                        path.addQuadCurve(
-                            to: CGPoint(x: x + bubbleW, y: yBase),
-                            control: CGPoint(x: x + bubbleW * 0.5, y: ctrlY)
-                        )
-                        x += bubbleW
-                        step += 1
-                    }
-
-                    ctx.stroke(
-                        path,
-                        with: .color(color.opacity(alpha)),
-                        style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round)
-                    )
-                }
-            }
-        }
-        .allowsHitTesting(false)
-        .ignoresSafeArea()
-    }
-}
-
-// MARK: - Animated Blob Background
-private struct SplashBlobBackground: View {
-    var body: some View {
-        LinearGradient(
-            colors: [Theme.Colors.primaryDark, Theme.Colors.primary],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        ).ignoresSafeArea()
     }
 }
 
@@ -340,7 +150,6 @@ struct MainTabView: View {
             CustomTabBar(selectedTab: $appState.selectedTab)
         }
         .ignoresSafeArea(.keyboard)
-        .onAppear { LightStatusBarContainerVC.resetLightBackgrounds() }
     }
 }
 
@@ -368,7 +177,7 @@ struct CustomTabBar: View {
                             )
 
                         Text(tab.rawValue)
-                            .font(.system(size: 10, weight: isSelected ? .bold : .medium, design: .rounded))
+                            .font(.system(size: 10, weight: isSelected ? .bold : .medium))
                             .foregroundColor(isSelected ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
                     }
                     .frame(maxWidth: .infinity)

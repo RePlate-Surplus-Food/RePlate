@@ -31,81 +31,38 @@ struct RePlateIconView: View {
 // MARK: - Onboarding View (single opening screen)
 struct OnboardingView: View {
     @State private var showAuth = false
-    @State private var drift    = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ZStack {
-            Theme.Colors.pageBackground.ignoresSafeArea()
-            orbs.ignoresSafeArea()
+        VStack(alignment: .leading, spacing: 0) {
+            Text("RePlate")
+                .font(Theme.display(28, .semibold))
+                .foregroundColor(Theme.Colors.label)
 
-            VStack(alignment: .leading, spacing: 32) {
-                Spacer()
+            OliveBranch()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.vertical, 12)
+                .padding(.trailing, -20)
 
-                Text("GOOD FOOD\nDESERVES A\nSECOND\nPLATE.")
-                    .font(.system(size: 46, weight: .bold))
-                    .foregroundColor(Theme.Colors.label)
-                    .minimumScaleFactor(0.6)
-                    .accessibilityLabel("Good food deserves a second plate.")
-                    .accessibilityAddTraits(.isHeader)
+            Text("GOOD FOOD DESERVES A SECOND PLATE.")
+                .font(Theme.display(44))
+                .tracking(-0.5)
+                .foregroundColor(Theme.Colors.label)
+                .minimumScaleFactor(0.6)
+                .accessibilityLabel("Good food deserves a second plate.")
+                .accessibilityAddTraits(.isHeader)
 
-                Button {
-                    hapticFeedback(.medium)
-                    showAuth = true
-                } label: {
-                    Text("Get started")
-                        .font(.system(size: 17, weight: .semibold, design: .rounded))
-                        .foregroundColor(Theme.Colors.primaryDark)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 60)
-                        .background(Color.white, in: Capsule())
-                        .shadow(color: Color.black.opacity(0.08), radius: 14, y: 6)
-                }
-            }
-            .padding(.horizontal, 28)
-            .padding(.bottom, 24)
+            Text("Restaurants share today's surplus at a discount or for free. You pick it up nearby.")
+                .font(.system(size: 17))
+                .foregroundColor(Theme.Colors.secondaryLabel)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 16)
+                .padding(.bottom, 32)
+
+            OliveButton(title: "Get started") { showAuth = true }
         }
-        .readableStatusBar()
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 8).repeatForever(autoreverses: true)) { drift = true }
-        }
+        .padding(20)
+        .background(Theme.Colors.pageBackground.ignoresSafeArea())
         .fullScreenCover(isPresented: $showAuth) { AuthenticationView() }
-    }
-
-    // Soft olive and mauve orbs that drift slowly behind the headline.
-    private var orbs: some View {
-        GeometryReader { geo in
-            let w = geo.size.width
-            let h = geo.size.height
-
-            orb(light: Color(hex: "E3C3D0"), deep: Theme.Colors.accentMauve.opacity(0.6), size: w * 0.78)
-                .position(x: w * 0.86, y: h * 0.08)
-                .offset(x: drift ? -10 : 0, y: drift ? 16 : 0)
-
-            ZStack {
-                orb(light: Color(hex: "C9D39A"), deep: Theme.Colors.primary.opacity(0.55), size: w * 0.98)
-                Ellipse()
-                    .fill(Color.white.opacity(0.4))
-                    .frame(width: w * 0.23, height: w * 0.29)
-                    .rotationEffect(.degrees(-35))
-                    .offset(x: -w * 0.06, y: -w * 0.18)
-            }
-            .position(x: w * 0.18, y: h * 0.38)
-            .offset(x: drift ? 14 : 0, y: drift ? -18 : 0)
-        }
-        .accessibilityHidden(true)
-    }
-
-    private func orb(light: Color, deep: Color, size: CGFloat) -> some View {
-        Circle()
-            .fill(RadialGradient(
-                colors: [light, deep],
-                center: UnitPoint(x: 0.35, y: 0.35),
-                startRadius: 0,
-                endRadius: size * 0.7
-            ))
-            .frame(width: size, height: size)
     }
 }
 
@@ -119,89 +76,61 @@ struct AuthenticationView: View {
     @State private var showCustomerSignUp   = false
 
     var body: some View {
-        ZStack {
-            Theme.Colors.pageBackground.ignoresSafeArea()
+        VStack(spacing: 0) {
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 0) {
+                    OliveIconButton(icon: "chevron.left", label: "Back") { dismiss() }
+                        .padding(.top, 8)
+                        .padding(.bottom, 24)
 
-            Circle()
-                .fill(Theme.Colors.primary.opacity(0.12))
-                .frame(width: 300, height: 300)
-                .blur(radius: 70)
-                .offset(x: -80, y: -140)
-                .ignoresSafeArea()
+                    Text("How will you use RePlate?")
+                        .font(Theme.display(34))
+                        .foregroundColor(Theme.Colors.label)
+                        .accessibilityAddTraits(.isHeader)
 
-            VStack(spacing: 0) {
-                ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Button { dismiss() } label: {
-                            ZStack {
-                                Circle()
-                                    .fill(Theme.Colors.creamCard)
-                                    .frame(width: 42, height: 42)
-                                Image(systemName: "chevron.left")
-                                    .font(.system(size: 16, weight: .semibold))
-                                    .foregroundColor(Theme.Colors.secondaryLabel)
-                            }
-                        }
-                        .padding(.top, 16)
-                        .padding(.bottom, 28)
+                    Text("Choose your role in reducing food waste.")
+                        .font(.system(size: 17))
+                        .foregroundColor(Theme.Colors.secondaryLabel)
+                        .padding(.top, 8)
+                        .padding(.bottom, 32)
 
-                        Text("Join the Movement")
-                            .font(.system(size: 30, weight: .heavy, design: .rounded))
-                            .foregroundColor(Theme.Colors.label)
-
-                        Text("Choose your role in reducing food waste.")
-                            .font(.system(size: 16, weight: .medium))
-                            .foregroundColor(Theme.Colors.secondaryLabel)
-                            .padding(.top, 6)
-                            .padding(.bottom, 36)
-
+                    VStack(spacing: 12) {
                         AccountTypePickerCard(
-                            icon: "fork.knife",
-                            title: "Restaurant",
-                            description: "Post surplus food and track your impact.",
-                            accentColor: Theme.Colors.primary
-                        ) {
-                            hapticFeedback(.medium)
-                            showRestaurantSignUp = true
-                        }
-                        .padding(.bottom, 20)
-
-                        AccountTypePickerCard(
-                            icon: "person.fill",
-                            title: "Customer",
-                            description: "Discover and claim fresh surplus meals.",
-                            accentColor: Theme.Colors.primary
+                            icon: "bag",
+                            title: "I'm hungry",
+                            description: "Find discounted and free meals near you and pick them up."
                         ) {
                             hapticFeedback(.medium)
                             showCustomerSignUp = true
                         }
 
-                        Text("You can always change this later in settings")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(Theme.Colors.tertiaryLabel)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .padding(.top, 36)
-                            .padding(.bottom, 16)
+                        AccountTypePickerCard(
+                            icon: "storefront",
+                            title: "I run a restaurant",
+                            description: "Post today's surplus food and hand it over to neighbours."
+                        ) {
+                            hapticFeedback(.medium)
+                            showRestaurantSignUp = true
+                        }
                     }
-                    .padding(.horizontal, 24)
                 }
-
-                // Log In button lives outside the ScrollView so it is never
-                // overlapped by a card's extended touch zone.
-                Button {
-                    hapticFeedback(.light)
-                    showSignIn = true
-                } label: {
-                    Text("Already have an account?  \(Text("Log In").foregroundColor(Theme.Colors.primary))")
-                        .foregroundColor(Theme.Colors.secondaryLabel)
-                        .font(.system(size: 15, weight: .semibold))
-                }
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.vertical, 20)
-                .padding(.bottom, 10)
+                .padding(.horizontal, 20)
             }
+
+            // Log In button lives outside the ScrollView so it is never
+            // overlapped by a card's extended touch zone.
+            Button {
+                hapticFeedback(.light)
+                showSignIn = true
+            } label: {
+                Text("Already have an account?  \(Text("Log In").foregroundColor(Theme.Colors.primaryLight))")
+                    .foregroundColor(Theme.Colors.secondaryLabel)
+                    .font(.system(size: 15, weight: .semibold))
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+            .padding(.vertical, 20)
         }
-        .readableStatusBar()
+        .background(Theme.Colors.pageBackground.ignoresSafeArea())
         .sheet(isPresented: $showSignIn)            { SignInView() }
         .sheet(isPresented: $showRestaurantSignUp)  { RestaurantSignUpView() }
         .sheet(isPresented: $showCustomerSignUp)    { SignUpView(accountType: .customer) }
@@ -213,64 +142,33 @@ private struct AccountTypePickerCard: View {
     let icon: String
     let title: String
     let description: String
-    let accentColor: Color
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 0) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 20)
-                        .fill(LinearGradient(
-                            colors: [accentColor, accentColor.opacity(0.65)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ))
-                    Image(systemName: icon)
-                        .font(.system(size: 36, weight: .medium))
-                        .foregroundColor(.white)
-                }
-                .frame(width: 90, height: 90)
-                .padding(.leading, 8)
+            HStack(spacing: 16) {
+                Image(systemName: icon)
+                    .font(.system(size: 24))
+                    .foregroundColor(.white)
+                    .frame(width: 56, height: 56)
+                    .background(Theme.Colors.primary, in: Circle())
 
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 8) {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(accentColor.opacity(0.12))
-                                .frame(width: 28, height: 28)
-                            Image(systemName: icon)
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundColor(accentColor)
-                        }
-                        Text(title)
-                            .font(.system(size: 17, weight: .bold, design: .rounded))
-                            .foregroundColor(Theme.Colors.label)
-                    }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .font(Theme.display(22, .semibold))
+                        .foregroundColor(Theme.Colors.label)
                     Text(description)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.system(size: 15))
                         .foregroundColor(Theme.Colors.secondaryLabel)
+                        .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.leading, 16)
-
-                Spacer(minLength: 8)
-
-                ZStack {
-                    Circle()
-                        .fill(accentColor)
-                        .frame(width: 34, height: 34)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundColor(.white)
-                }
-                .padding(.trailing, 16)
+                Spacer(minLength: 0)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-            .background(RoundedRectangle(cornerRadius: 28).fill(Theme.Colors.creamCard))
-            .shadow(color: Color.black.opacity(0.07), radius: 14, y: 5)
-            .contentShape(RoundedRectangle(cornerRadius: 28))
+            .padding(16)
+            .frame(minHeight: 96)
+            .oliveCard()
+            .contentShape(RoundedRectangle(cornerRadius: 26))
         }
         .buttonStyle(SpringyButtonStyle())
     }
@@ -330,7 +228,7 @@ struct SignInView: View {
     private var signInHeading: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Welcome Back")
-                .font(.system(size: 30, weight: .heavy, design: .rounded))
+                .font(Theme.display(34))
                 .foregroundColor(Theme.Colors.label)
                 .padding(.top, 32)
             Text("Sign in to your RePlate account")
@@ -367,14 +265,12 @@ struct SignInView: View {
                     ProgressView().progressViewStyle(CircularProgressViewStyle(tint: .white))
                 } else {
                     Text("Sign In")
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .font(.system(size: 17, weight: .bold))
                         .foregroundColor(.white)
                 }
             }
             .frame(maxWidth: .infinity).frame(height: 56)
-            .background(Theme.Colors.primary)
-            .clipShape(RoundedRectangle(cornerRadius: 20))
-            .shadow(color: Theme.Colors.primary.opacity(0.30), radius: 12, y: 5)
+            .background(Theme.Colors.primary, in: Capsule())
         }
         .disabled(isLoading)
     }
@@ -383,7 +279,7 @@ struct SignInView: View {
         HStack(spacing: 12) {
             Rectangle().fill(Theme.Colors.primary.opacity(0.18)).frame(height: 1)
             Text("or")
-                .font(.system(size: 13, weight: .medium, design: .rounded))
+                .font(.system(size: 13, weight: .medium))
                 .foregroundColor(Theme.Colors.secondaryLabel)
             Rectangle().fill(Theme.Colors.primary.opacity(0.18)).frame(height: 1)
         }
@@ -395,8 +291,8 @@ struct SignInView: View {
             socialButton(
                 label: "Continue with Google",
                 icon: nil, googleLogo: true,
-                background: Color(.systemBackground),
-                border: Color(.systemGray4),
+                background: Theme.Colors.creamCard,
+                border: Theme.Colors.sand,
                 foreground: Color.primary
             ) {
                 Task {
@@ -458,7 +354,7 @@ struct SignInView: View {
                         .foregroundColor(foreground)
                 }
                 Text(label)
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(foreground)
             }
             .frame(maxWidth: .infinity).frame(height: 56)
@@ -468,7 +364,7 @@ struct SignInView: View {
                 RoundedRectangle(cornerRadius: 20)
                     .stroke(border, lineWidth: 1)
             )
-            .shadow(color: Color.black.opacity(background == Color(.systemBackground) ? 0.06 : 0),
+            .shadow(color: Color.black.opacity(background == Theme.Colors.creamCard ? 0.06 : 0),
                     radius: 6, y: 2)
         }
     }
@@ -607,7 +503,7 @@ struct SignUpView: View {
                                     .progressViewStyle(CircularProgressViewStyle(tint: .white))
                             } else {
                                 Text("Create Account")
-                                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                                    .font(.system(size: 17, weight: .bold))
                                     .foregroundColor(.white)
                             }
                         }
@@ -708,7 +604,7 @@ struct SignUpView: View {
                 Image(systemName: locationGranted ? "location.fill" : "location")
                     .font(.system(size: 15, weight: .semibold))
                 Text(locationGranted ? "Location Access Enabled" : "Allow Location Access")
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .font(.system(size: 16, weight: .semibold))
             }
             .foregroundColor(locationGranted ? Theme.Colors.primary : Theme.Colors.label)
             .frame(maxWidth: .infinity)
@@ -849,7 +745,7 @@ struct RestaurantSignUpView: View {
                             showSignIn = true
                         } label: {
                             Text("Already have an account?  \(Text("Sign In").foregroundColor(Theme.Colors.primary).bold())")
-                                .font(.system(size: 14, weight: .medium, design: .rounded))
+                                .font(.system(size: 14, weight: .medium))
                                 .foregroundColor(Theme.Colors.secondaryLabel)
                         }
                         .padding(.bottom, 40)
@@ -910,7 +806,7 @@ struct RestaurantSignUpView: View {
             .padding(.horizontal, 24)
 
             Text(stepLabel)
-                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .font(.system(size: 12, weight: .bold))
                 .foregroundColor(Theme.Colors.secondaryLabel)
         }
         .padding(.vertical, 14)
@@ -952,7 +848,7 @@ struct RestaurantSignUpView: View {
                                 .font(.system(size: 32, weight: .medium))
                                 .foregroundStyle(Theme.Colors.primary)
                             Text("Tap to Upload Logo")
-                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                                .font(.system(size: 14, weight: .bold))
                                 .foregroundColor(Theme.Colors.secondaryLabel)
                         }
                     }
@@ -980,7 +876,7 @@ struct RestaurantSignUpView: View {
             // Cuisine type chips
             VStack(alignment: .leading, spacing: 10) {
                 Text("CUISINE TYPE")
-                    .font(.system(size: 10, weight: .black, design: .rounded))
+                    .font(.system(size: 10, weight: .black))
                     .foregroundColor(Theme.Colors.secondaryLabel)
                     .tracking(1.2)
 
@@ -994,7 +890,7 @@ struct RestaurantSignUpView: View {
                             cuisineType = type
                         } label: {
                             Text(type)
-                                .font(.system(size: 13, weight: .bold, design: .rounded))
+                                .font(.system(size: 13, weight: .bold))
                                 .foregroundColor(cuisineType == type ? .white : Theme.Colors.label)
                                 .multilineTextAlignment(.center)
                                 .lineLimit(2)
@@ -1046,7 +942,7 @@ struct RestaurantSignUpView: View {
                 // Multi-box address section
                 VStack(alignment: .leading, spacing: 6) {
                     Text("ADDRESS")
-                        .font(.system(size: 10, weight: .black, design: .rounded))
+                        .font(.system(size: 10, weight: .black))
                         .foregroundColor(Theme.Colors.secondaryLabel)
                         .tracking(1.2)
 
@@ -1078,7 +974,7 @@ struct RestaurantSignUpView: View {
                 // Auto-formatted phone
                 VStack(alignment: .leading, spacing: 6) {
                     Text("PHONE NUMBER")
-                        .font(.system(size: 10, weight: .black, design: .rounded))
+                        .font(.system(size: 10, weight: .black))
                         .foregroundColor(Theme.Colors.secondaryLabel).tracking(1.2)
                     HStack {
                         TextField("(555) 123-4567", text: $rawPhone)
@@ -1089,7 +985,7 @@ struct RestaurantSignUpView: View {
                             }
                         if !formattedPhone.isEmpty {
                             Text(formattedPhone)
-                                .font(.system(size: 13, weight: .medium, design: .rounded))
+                                .font(.system(size: 13, weight: .medium))
                                 .foregroundColor(Theme.Colors.secondaryLabel)
                         }
                     }
@@ -1100,7 +996,7 @@ struct RestaurantSignUpView: View {
                 // Per-day hours table
                 VStack(alignment: .leading, spacing: 8) {
                     Text("BUSINESS HOURS")
-                        .font(.system(size: 10, weight: .black, design: .rounded))
+                        .font(.system(size: 10, weight: .black))
                         .foregroundColor(Theme.Colors.secondaryLabel)
                         .tracking(1.2)
                     OperatingHoursTable(schedule: $schedule)
@@ -1131,24 +1027,24 @@ struct RestaurantSignUpView: View {
                 HStack(spacing: 14) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 12)
-                            .fill(locationGranted ? Color(hex:"118b50").opacity(0.12) : Theme.Colors.primary.opacity(0.12))
+                            .fill(locationGranted ? Theme.Colors.primary.opacity(0.12) : Theme.Colors.primary.opacity(0.12))
                             .frame(width: 40, height: 40)
                         Image(systemName: locationGranted ? "location.fill" : "location")
                             .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(locationGranted ? Color(hex:"118b50") : Theme.Colors.primary)
+                            .foregroundColor(locationGranted ? Theme.Colors.primary : Theme.Colors.primary)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(locationGranted ? "Location Granted" : "Use Current Location")
-                            .font(.system(size: 15, weight: .bold, design: .rounded))
+                            .font(.system(size: 15, weight: .bold))
                             .foregroundColor(Theme.Colors.label)
                         Text(locationGranted ? "Address auto-filled" : "Auto-fill your address")
-                            .font(.system(size: 12, weight: .medium, design: .rounded))
+                            .font(.system(size: 12, weight: .medium))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                     }
                     Spacer()
                     Image(systemName: locationGranted ? "checkmark.circle.fill" : "chevron.right")
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(locationGranted ? Color(hex:"118b50") : Theme.Colors.tertiaryLabel)
+                        .foregroundColor(locationGranted ? Theme.Colors.primary : Theme.Colors.tertiaryLabel)
                 }
                 .padding(14)
                 .background(Theme.Colors.creamCard)
@@ -1197,7 +1093,7 @@ struct RestaurantSignUpView: View {
                     }
                     .animation(.easeInOut(duration: 0.2), value: password.count)
                     Text(strengthLabel)
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(strengthColor(bar: 0))
                 }
             }
@@ -1218,10 +1114,10 @@ struct RestaurantSignUpView: View {
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Verify Your Business")
-                            .font(.system(size: 15, weight: .bold, design: .rounded))
+                            .font(.system(size: 15, weight: .bold))
                             .foregroundColor(Theme.Colors.label)
                         Text("Required to post food listings")
-                            .font(.system(size: 12, weight: .medium, design: .rounded))
+                            .font(.system(size: 12, weight: .medium))
                             .foregroundColor(.orange)
                     }
                     Spacer()
@@ -1277,7 +1173,7 @@ struct RestaurantSignUpView: View {
                         } else {
                             HStack(spacing: 8) {
                                 Text("Create Account")
-                                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                                    .font(.system(size: 15, weight: .bold))
                                 Image(systemName: "checkmark")
                                     .font(.system(size: 13, weight: .black))
                             }
@@ -1304,7 +1200,7 @@ struct RestaurantSignUpView: View {
                             keyboard: UIKeyboardType = .default) -> some View {
         TextField(placeholder, text: text)
             .keyboardType(keyboard)
-            .font(.system(size: 15, design: .rounded))
+            .font(.system(size: 15))
             .padding(.horizontal, 14)
             .padding(.vertical, 14)
             .background(Theme.Colors.creamCard)
@@ -1313,10 +1209,10 @@ struct RestaurantSignUpView: View {
     private func stepHeading(title: String, subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.system(size: 26, weight: .heavy, design: .rounded))
+                .font(.system(size: 26, weight: .heavy))
                 .foregroundColor(Theme.Colors.label)
             Text(subtitle)
-                .font(.system(size: 15, weight: .medium, design: .rounded))
+                .font(.system(size: 15, weight: .medium))
                 .foregroundColor(Theme.Colors.secondaryLabel)
         }
     }
@@ -1324,7 +1220,7 @@ struct RestaurantSignUpView: View {
     private func nextOnlyButton(label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Text(label).font(.system(size: 16, weight: .bold, design: .rounded))
+                Text(label).font(.system(size: 16, weight: .bold))
                 Image(systemName: "chevron.right").font(.system(size: 13, weight: .black))
             }
             .foregroundColor(.white)
@@ -1342,7 +1238,7 @@ struct RestaurantSignUpView: View {
             backButton
             Button(action: onNext) {
                 HStack(spacing: 8) {
-                    Text("Next").font(.system(size: 16, weight: .bold, design: .rounded))
+                    Text("Next").font(.system(size: 16, weight: .bold))
                     Image(systemName: "chevron.right").font(.system(size: 13, weight: .black))
                 }
                 .foregroundColor(.white)
@@ -1362,7 +1258,7 @@ struct RestaurantSignUpView: View {
             withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { step -= 1 }
         } label: {
             Text("Back")
-                .font(.system(size: 16, weight: .bold, design: .rounded))
+                .font(.system(size: 16, weight: .bold))
                 .foregroundColor(Theme.Colors.secondaryLabel)
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
@@ -1387,7 +1283,7 @@ struct RestaurantSignUpView: View {
 
     private func strengthColor(bar: Int) -> Color {
         let filled = min(password.count / 3, 4)
-        let palette: [Color] = [.red, .orange, Color(hex: "5db996"), Color(hex: "118b50")]
+        let palette: [Color] = [.red, .orange, Theme.Colors.primary, Theme.Colors.primary]
         return bar < filled ? palette[min(filled - 1, palette.count - 1)] : Theme.Colors.primary.opacity(0.18)
     }
 

@@ -27,10 +27,10 @@ struct AccountTypeSelectionView: View {
                 
                 // Wordmark
                 Text("RePlate")
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .font(.system(size: 34, weight: .bold))
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [Color(hex: "118b50"), Color(hex: "5db996")],
+                            colors: [Theme.Colors.primary, Theme.Colors.primary],
                             startPoint: .leading,
                             endPoint: .trailing
                         )
@@ -38,7 +38,7 @@ struct AccountTypeSelectionView: View {
                 
                 // Label
                 Text("I am a…")
-                    .font(.system(size: 20, weight: .semibold, design: .rounded))
+                    .font(.system(size: 20, weight: .semibold))
                     .foregroundColor(.primary)
                     .padding(.top, 20)
                 
@@ -81,7 +81,7 @@ struct AccountTypeSelectionView: View {
                         showSignUp = true
                     } label: {
                         Text("Sign Up")
-                            .font(.system(size: 17, weight: .semibold, design: .rounded))
+                            .font(.system(size: 17, weight: .semibold))
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .frame(height: 56)
@@ -89,7 +89,7 @@ struct AccountTypeSelectionView: View {
                                 Group {
                                     if selectedType != nil {
                                         LinearGradient(
-                                            colors: [Color(hex: "118b50"), Color(hex: "5db996")],
+                                            colors: [Theme.Colors.primary, Theme.Colors.primary],
                                             startPoint: .leading,
                                             endPoint: .trailing
                                         )
@@ -111,8 +111,8 @@ struct AccountTypeSelectionView: View {
                         showSignIn = true
                     } label: {
                         Text("Already have an account? Sign In")
-                            .font(.system(size: 15, weight: .regular, design: .rounded))
-                            .foregroundColor(Color(hex: "118b50"))
+                            .font(.system(size: 15, weight: .regular))
+                            .foregroundColor(Theme.Colors.primary)
                     }
                 }
                 .padding(.horizontal, 32)
@@ -147,7 +147,7 @@ struct AccountTypeCard: View {
                         Circle()
                             .fill(
                                 LinearGradient(
-                                    colors: [Color(hex: "118b50"), Color(hex: "5db996")],
+                                    colors: [Theme.Colors.primary, Theme.Colors.primary],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
                                 )
@@ -166,11 +166,11 @@ struct AccountTypeCard: View {
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
-                        .font(.system(size: 17, weight: .semibold, design: .rounded))
+                        .font(.system(size: 17, weight: .semibold))
                         .foregroundColor(.primary)
                     
                     Text(subtitle)
-                        .font(.system(size: 14, weight: .regular, design: .rounded))
+                        .font(.system(size: 14, weight: .regular))
                         .foregroundColor(.secondary)
                 }
                 
@@ -179,16 +179,16 @@ struct AccountTypeCard: View {
                 if isSelected {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 24))
-                        .foregroundColor(Color(hex: "118b50"))
+                        .foregroundColor(Theme.Colors.primary)
                 }
             }
             .padding(20)
             .background(
                 RoundedRectangle(cornerRadius: 16)
-                    .fill(Color(.systemBackground))
+                    .fill(Theme.Colors.creamCard)
                     .overlay(
                         RoundedRectangle(cornerRadius: 16)
-                            .stroke(isSelected ? Color(hex: "118b50") : Color.clear, lineWidth: 2)
+                            .stroke(isSelected ? Theme.Colors.primary : Color.clear, lineWidth: 2)
                     )
             )
         }

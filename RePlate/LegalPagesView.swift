@@ -53,10 +53,10 @@ struct LegalPageView: View {
                         }
                         VStack(alignment: .leading, spacing: 4) {
                             Text(page.rawValue)
-                                .font(.system(size: 22, weight: .heavy, design: .rounded))
+                                .font(.system(size: 22, weight: .heavy))
                                 .foregroundColor(Theme.Colors.label)
                             Text("Effective June 1, 2026")
-                                .font(.system(size: 12, weight: .medium, design: .rounded))
+                                .font(.system(size: 12, weight: .medium))
                                 .foregroundColor(Theme.Colors.secondaryLabel)
                         }
                     }
@@ -67,7 +67,7 @@ struct LegalPageView: View {
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundColor(Color(hex: "92400e"))
                         Text("Non-binding template — must be reviewed by a qualified legal professional before real-world use.")
-                            .font(.system(size: 11, weight: .medium, design: .rounded))
+                            .font(.system(size: 11, weight: .medium))
                             .italic()
                             .foregroundColor(Color(hex: "92400e"))
                             .fixedSize(horizontal: false, vertical: true)
@@ -110,10 +110,10 @@ private struct Section: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.system(size: 16, weight: .bold, design: .rounded))
+                .font(.system(size: 16, weight: .bold))
                 .foregroundColor(Theme.Colors.label)
             Text(content)
-                .font(.system(size: 14, weight: .regular, design: .rounded))
+                .font(.system(size: 14, weight: .regular))
                 .foregroundColor(Theme.Colors.secondaryLabel)
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
@@ -132,7 +132,7 @@ private struct BulletList: View {
                         .font(.system(size: 14, weight: .bold))
                         .foregroundColor(Theme.Colors.primary)
                     Text(item)
-                        .font(.system(size: 14, weight: .regular, design: .rounded))
+                        .font(.system(size: 14, weight: .regular))
                         .foregroundColor(Theme.Colors.secondaryLabel)
                         .lineSpacing(3)
                         .fixedSize(horizontal: false, vertical: true)
@@ -506,7 +506,7 @@ private struct FAQContent: View {
                     } label: {
                         HStack(spacing: 12) {
                             Text(item.question)
-                                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                .font(.system(size: 15, weight: .semibold))
                                 .foregroundColor(Theme.Colors.label)
                                 .multilineTextAlignment(.leading)
                             Spacer()
@@ -520,7 +520,7 @@ private struct FAQContent: View {
 
                     if expanded == item.id {
                         Text(item.answer)
-                            .font(.system(size: 14, weight: .regular, design: .rounded))
+                            .font(.system(size: 14, weight: .regular))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                             .lineSpacing(4)
                             .fixedSize(horizontal: false, vertical: true)

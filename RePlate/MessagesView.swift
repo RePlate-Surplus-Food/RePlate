@@ -14,112 +14,38 @@ struct MessagesView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Gradient header matching other tabs
-            messagesHeader
+            OliveHeader(title: "Messages")
 
-            // Content
-            if viewModel.isLoading {
-                loadingView
-                Spacer(minLength: 0)
-            } else if viewModel.conversations.isEmpty {
-                Spacer(minLength: 0)
-                emptyView
-                Spacer(minLength: 0)
-            } else {
-                conversationsList
+            ScrollView(showsIndicators: false) {
+                LazyVStack(spacing: 0) {
+                    if viewModel.isLoading {
+                        ProgressView().padding(.top, 48)
+                    } else if viewModel.conversations.isEmpty {
+                        OliveEmptyState(title: "No messages yet",
+                                        message: "Open an order and tap Message to start a conversation about it.")
+                    } else {
+                        ForEach(viewModel.conversations) { conversation in
+                            Button {
+                                selectedConversation = conversation
+                                hapticFeedback(.light)
+                            } label: {
+                                ConversationRow(conversation: conversation)
+                            }
+                            .buttonStyle(.plain)
+                            OliveDivider(inset: 88)
+                        }
+                    }
+                }
+                .padding(.bottom, 110)
             }
+            .refreshable { await viewModel.loadConversations() }
         }
-        .ignoresSafeArea(edges: .top)
-        .background(Theme.Colors.pageBackground)
+        .oliveScreen()
         .task {
-            await viewModel.loadConversations()
-        }
-        .refreshable {
             await viewModel.loadConversations()
         }
         .sheet(item: $selectedConversation, onDismiss: { Task { await viewModel.loadConversations() } }) { conversation in
             ConversationView(conversation: conversation)
-        }
-    }
-
-    // MARK: - Gradient Header (matches OrdersView style)
-    private var messagesHeader: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Messages")
-                        .font(.system(size: 26, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
-                    Text(
-                        viewModel.conversations.isEmpty
-                            ? "No conversations yet"
-                            : "\(viewModel.conversations.count) conversation\(viewModel.conversations.count == 1 ? "" : "s")"
-                    )
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.8))
-                }
-                Spacer()
-                let unread = viewModel.conversations.filter { $0.unreadCount > 0 }.count
-                if unread > 0 {
-                    ZStack {
-                        Circle()
-                            .fill(Theme.Colors.accent)
-                            .frame(width: 44, height: 44)
-                        Text("\(unread)")
-                            .font(.system(size: 18, weight: .black, design: .rounded))
-                            .foregroundColor(Theme.Colors.primary)
-                    }
-                }
-            }
-            .padding(.top, 60)
-            .padding(.bottom, 44)
-        }
-        .padding(.horizontal, 20)
-        .background(Theme.Colors.primary)
-        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40))
-    }
-
-    private var loadingView: some View {
-        ScrollView {
-            VStack(spacing: Theme.Spacing.md) {
-                ForEach(0..<5, id: \.self) { _ in
-                    SkeletonView()
-                        .frame(height: 80)
-                        .padding(.horizontal, Theme.Spacing.lg)
-                }
-            }
-            .padding(.vertical, Theme.Spacing.md)
-        }
-    }
-
-    private var emptyView: some View {
-        EmptyStateView(
-            icon: "message",
-            title: "No Messages",
-            message: "Your conversations with restaurants will appear here"
-        )
-    }
-
-    private var conversationsList: some View {
-        ScrollView(showsIndicators: false) {
-            LazyVStack(spacing: 0, pinnedViews: []) {
-                ForEach(viewModel.conversations) { conversation in
-                    Button {
-                        selectedConversation = conversation
-                        hapticFeedback(.light)
-                    } label: {
-                        ConversationRow(conversation: conversation)
-                    }
-                    .buttonStyle(PlainButtonStyle())
-
-                    if conversation.id != viewModel.conversations.last?.id {
-                        Divider()
-                            .padding(.leading, 80)
-                    }
-                }
-            }
-            .padding(.top, 8)
-            .padding(.bottom, 110)
         }
     }
 }
@@ -132,63 +58,50 @@ struct ConversationRow: View {
         conversation.restaurantName ?? conversation.order?.restaurant?.name ?? "Unknown Restaurant"
     }
 
-    private var initials: String {
-        String(displayName.prefix(1)).uppercased()
-    }
-
     var body: some View {
-        HStack(spacing: Theme.Spacing.md) {
-            // Circular gradient avatar with first-letter initials
-            ZStack {
-                Circle()
-                    .fill(Theme.Colors.primary)
-                    .frame(width: 50, height: 50)
-                Text(initials)
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
-            }
+        HStack(spacing: 12) {
+            Circle()
+                .fill(Theme.Colors.sand)
+                .frame(width: 56, height: 56)
+                .overlay {
+                    Text(displayName.prefix(1).uppercased())
+                        .font(Theme.display(22, .semibold))
+                        .foregroundColor(Theme.Colors.label)
+                }
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
                 HStack {
                     Text(displayName)
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .font(.system(size: 17, weight: .semibold))
                         .foregroundColor(Theme.Colors.label)
-
+                        .lineLimit(1)
                     Spacer()
-
                     if let lastMessage = conversation.lastMessage {
                         Text(lastMessage.timestamp.formatted(date: .omitted, time: .shortened))
-                            .font(Theme.Typography.caption)
+                            .font(.system(size: 13))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                     }
                 }
-
                 HStack {
-                    if let lastMessage = conversation.lastMessage {
-                        Text(lastMessage.content)
-                            .font(Theme.Typography.subheadline)
-                            .foregroundColor(Theme.Colors.secondaryLabel)
-                            .lineLimit(1)
-                    }
-
+                    Text(conversation.lastMessage?.content ?? " ")
+                        .font(.system(size: 15))
+                        .foregroundColor(Theme.Colors.secondaryLabel)
+                        .lineLimit(1)
                     Spacer()
-
                     if conversation.unreadCount > 0 {
-                        // Small filled green dot for unread count
-                        ZStack {
-                            Circle()
-                                .fill(Theme.Colors.primary)
-                                .frame(width: 22, height: 22)
-                            Text("\(conversation.unreadCount)")
-                                .font(.system(size: 10, weight: .bold, design: .rounded))
-                                .foregroundColor(.white)
-                        }
+                        Text("\(conversation.unreadCount)")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundColor(.white)
+                            .frame(minWidth: 22, minHeight: 22)
+                            .background(Theme.Colors.primary, in: Circle())
                     }
                 }
             }
         }
         .padding(.horizontal, 20)
-        .padding(.vertical, 14)
+        .padding(.vertical, 8)
+        .frame(minHeight: 72)
+        .contentShape(Rectangle())
     }
 }
 
@@ -329,12 +242,12 @@ struct ConversationView: View {
             Image(systemName: "hand.raised.fill")
                 .font(.system(size: 14))
             Text("You've blocked \(restaurantName). They can no longer message you.")
-                .font(.system(size: 13, weight: .medium, design: .rounded))
+                .font(.system(size: 13, weight: .medium))
             Spacer()
             Button("Unblock") {
                 withAnimation { isBlocked = false }
             }
-            .font(.system(size: 13, weight: .bold, design: .rounded))
+            .font(.system(size: 13, weight: .bold))
             .foregroundColor(Theme.Colors.primary)
         }
         .foregroundColor(.white)
@@ -344,31 +257,30 @@ struct ConversationView: View {
     }
 
     private var messageInputBar: some View {
-        HStack(spacing: Theme.Spacing.sm) {
-            TextField("Type a message...", text: $messageText)
-                .font(Theme.Typography.body)
-                .padding(Theme.Spacing.md)
-                .background(
-                    RoundedRectangle(cornerRadius: Theme.CornerRadius.xl)
-                        .fill(Theme.Colors.primary.opacity(0.07))
-                )
-                .cornerRadius(Theme.CornerRadius.xl)
+        HStack(alignment: .bottom, spacing: 8) {
+            TextField("Message", text: $messageText, axis: .vertical)
+                .font(.system(size: 17))
+                .lineLimit(1...5)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 11)
+                .background(Theme.Colors.creamCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
 
             Button {
                 sendMessage()
             } label: {
-                Image(systemName: "arrow.up.circle.fill")
-                    .font(.system(size: 32))
-                    .foregroundStyle(Theme.Colors.primary)
+                Image(systemName: "arrow.up")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(width: 44, height: 44)
+                    .background(Theme.Colors.primary, in: Circle())
             }
             .disabled(messageText.isEmpty)
-            .opacity(messageText.isEmpty ? 0.5 : 1)
+            .opacity(messageText.isEmpty ? 0.4 : 1)
+            .accessibilityLabel("Send")
         }
-        .padding(Theme.Spacing.md)
-        .background(.ultraThinMaterial)
-        .overlay(alignment: .top) {
-            Divider().opacity(0.4)
-        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 8)
+        .background(Theme.Colors.pageBackground)
     }
 
     func sendMessage() {
@@ -473,13 +385,10 @@ struct MessageBubble: View {
                 Text(message.content)
                     .font(Theme.Typography.body)
                     .foregroundColor(isFromCurrentUser ? .white : Theme.Colors.label)
-                    .padding(Theme.Spacing.md)
-                    .background(
-                        isFromCurrentUser ?
-                        AnyShapeStyle(Theme.Colors.primary) :
-                        AnyShapeStyle(Theme.Colors.secondaryBackground)
-                    )
-                    .cornerRadius(Theme.CornerRadius.xl)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(isFromCurrentUser ? Theme.Colors.primary : Theme.Colors.creamCard,
+                                in: RoundedRectangle(cornerRadius: 20, style: .continuous))
 
                 Text(message.timestamp.formatted(date: .omitted, time: .shortened))
                     .font(Theme.Typography.caption2)
@@ -515,7 +424,7 @@ private struct OrderInfoSheet: View {
                     } else {
                         Text("No order information available.")
                             .foregroundColor(Theme.Colors.secondaryLabel)
-                            .font(.system(size: 15, weight: .medium, design: .rounded))
+                            .font(.system(size: 15, weight: .medium))
                     }
                 }
                 .padding(24)
@@ -538,15 +447,14 @@ private struct OrderInfoSheet: View {
                 .foregroundColor(Theme.Colors.primary)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 3) {
-                Text(label).font(.system(size: 11, weight: .bold, design: .rounded))
+                Text(label).font(.system(size: 11, weight: .bold))
                     .foregroundColor(Theme.Colors.tertiaryLabel).tracking(0.5)
-                Text(value).font(.system(size: 15, weight: .semibold, design: .rounded))
+                Text(value).font(.system(size: 15, weight: .semibold))
                     .foregroundColor(Theme.Colors.label)
             }
             Spacer()
         }
         .padding(16)
-        .background(Color(.systemGray6))
-        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .oliveCard()
     }
 }
