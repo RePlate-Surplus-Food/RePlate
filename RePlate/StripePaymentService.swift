@@ -130,7 +130,7 @@ class StripePaymentService: ObservableObject {
         STPAPIClient.shared.publishableKey = StripeConfig.publishableKey
 
         var config = PaymentSheet.Configuration()
-        config.merchantDisplayName = "RePlate"
+        config.merchantDisplayName = "Olive"
         config.allowsDelayedPaymentMethods = false
 
         let paymentSheet = PaymentSheet(paymentIntentClientSecret: clientSecret, configuration: config)

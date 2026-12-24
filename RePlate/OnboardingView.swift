@@ -34,7 +34,7 @@ struct OnboardingView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("RePlate")
+            Text("Olive")
                 .font(Theme.display(28, .semibold))
                 .foregroundColor(Theme.Colors.label)
 
@@ -83,7 +83,7 @@ struct AuthenticationView: View {
                         .padding(.top, 8)
                         .padding(.bottom, 24)
 
-                    Text("How will you use RePlate?")
+                    Text("How will you use Olive?")
                         .font(Theme.display(34))
                         .foregroundColor(Theme.Colors.label)
                         .accessibilityAddTraits(.isHeader)
@@ -231,7 +231,7 @@ struct SignInView: View {
                 .font(Theme.display(34))
                 .foregroundColor(Theme.Colors.label)
                 .padding(.top, 32)
-            Text("Sign in to your RePlate account")
+            Text("Sign in to your Olive account")
                 .font(.system(size: 16, weight: .medium))
                 .foregroundColor(Theme.Colors.secondaryLabel)
                 .padding(.top, 6)
@@ -427,7 +427,7 @@ struct SignUpView: View {
         NavigationView {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Join RePlate and start saving food")
+                    Text("Join Olive and start saving food")
                         .font(.system(size: 15, weight: .medium))
                         .foregroundColor(Theme.Colors.secondaryLabel)
                         .padding(.top, 8)
@@ -1066,7 +1066,7 @@ struct RestaurantSignUpView: View {
     private var step3Account: some View {
         VStack(alignment: .leading, spacing: 28) {
             stepHeading(title: "Create your account",
-                        subtitle: "You'll use these to log in to RePlate.")
+                        subtitle: "You'll use these to log in to Olive.")
 
             VStack(spacing: 18) {
                 AuthLabeledField(label: "Business Email",

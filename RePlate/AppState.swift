@@ -57,7 +57,7 @@ class AppState: ObservableObject {
             case .home: return "house"
             case .search: return "magnifyingglass"
             case .orders: return "bag"
-            case .messages: return "message"
+            case .messages: return "ellipsis.message"
             case .profile: return "person"
             }
         }
@@ -67,7 +67,7 @@ class AppState: ObservableObject {
             case .home: return "house.fill"
             case .search: return "magnifyingglass"
             case .orders: return "bag.fill"
-            case .messages: return "message.fill"
+            case .messages: return "ellipsis.message.fill"
             case .profile: return "person.fill"
             }
         }

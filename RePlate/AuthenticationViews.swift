@@ -26,7 +26,7 @@ struct AccountTypeSelectionView: View {
                 RePlateIconView(size: 90)
                 
                 // Wordmark
-                Text("RePlate")
+                Text("Olive")
                     .font(.system(size: 34, weight: .bold))
                     .foregroundStyle(
                         LinearGradient(

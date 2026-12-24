@@ -332,7 +332,7 @@ struct PostSurplusView: View {
     // MARK: - Step 3 · Price
     private var step3Price: some View {
         VStack(spacing: 28) {
-            stepTitle("Set a Price", subtitle: "RePlate auto-applies a 60% discount.")
+            stepTitle("Set a Price", subtitle: "Olive auto-applies a 60% discount.")
 
             // Free toggle
             Button {

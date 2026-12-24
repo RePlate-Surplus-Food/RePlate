@@ -12,6 +12,7 @@ import Charts
 // MARK: - Restaurant Insights View
 struct RestaurantInsightsView: View {
     @EnvironmentObject var appState: AppState
+    @Environment(\.dismiss) private var dismiss
     @State private var selectedPeriod  = 0 // 0 = This Week, 1 = This Month
     @State private var showAllReviews  = false
 
@@ -39,7 +40,10 @@ struct RestaurantInsightsView: View {
 
     // MARK: - Header
     private var header: some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
+            OliveIconButton(icon: "xmark", label: "Close") { dismiss() }
+                .padding(.horizontal, 20)
+                .padding(.top, 16)
             OliveHeader(title: "Insights", caption: "Your impact and performance") {
                 ShareLink(item: shareText) {
                     Image(systemName: "square.and.arrow.up")
@@ -56,7 +60,7 @@ struct RestaurantInsightsView: View {
     }
 
     private var shareText: String {
-        "RePlate Impact Report: \(totalMeals) meals rescued, $\(Int(totalRevenue)) revenue, \(Int(totalCO2)) kg CO₂ saved."
+        "Olive Impact Report: \(totalMeals) meals rescued, $\(Int(totalRevenue)) revenue, \(Int(totalCO2)) kg CO₂ saved."
     }
 
     // MARK: - Main Content
@@ -155,7 +159,7 @@ struct RestaurantInsightsView: View {
             .frame(height: 140)
         }
         .padding(20)
-        .background(Theme.Colors.pageBackground)
+        .background(Theme.Colors.creamCard)
         .clipShape(RoundedRectangle(cornerRadius: 26))
         .shadow(color: Color.black.opacity(0.08), radius: 16, y: 6)
     }
@@ -206,7 +210,7 @@ struct RestaurantInsightsView: View {
                 .foregroundColor(Theme.Colors.label)
         }
         .padding(16)
-        .background(Theme.Colors.pageBackground)
+        .background(Theme.Colors.creamCard)
         .clipShape(RoundedRectangle(cornerRadius: 22))
         .shadow(color: Color.black.opacity(0.06), radius: 10, y: 3)
     }
@@ -249,7 +253,7 @@ struct RestaurantInsightsView: View {
             }
         }
         .padding(20)
-        .background(Theme.Colors.pageBackground)
+        .background(Theme.Colors.creamCard)
         .clipShape(RoundedRectangle(cornerRadius: 26))
         .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
     }
@@ -374,7 +378,7 @@ struct RestaurantInsightsView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(16)
-        .background(Theme.Colors.pageBackground)
+        .background(Theme.Colors.creamCard)
         .clipShape(RoundedRectangle(cornerRadius: 22))
         .shadow(color: Color.black.opacity(0.05), radius: 10, y: 3)
     }
@@ -395,7 +399,7 @@ struct RestaurantInsightsView: View {
                     Text("Community Impact")
                         .font(.system(size: 18, weight: .heavy))
                         .foregroundColor(.white)
-                    Text("RePlate platform totals")
+                    Text("Olive platform totals")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(.white.opacity(0.75))
                 }
@@ -472,7 +476,7 @@ struct RestaurantInsightsView: View {
             if title.contains("CSV") {
                 return "Date,Meals,Revenue\n" + chartData.map { "\($0.day),\($0.meals),$\(String(format:"%.2f",Double($0.meals)*4.8))" }.joined(separator: "\n")
             }
-            return "RePlate Impact Report\nMeals Rescued: \(totalMeals)\nRevenue: $\(Int(totalRevenue))\nCO₂ Saved: \(Int(totalCO2))kg\nAvg Rating: 4.8/5"
+            return "Olive Impact Report\nMeals Rescued: \(totalMeals)\nRevenue: $\(Int(totalRevenue))\nCO₂ Saved: \(Int(totalCO2))kg\nAvg Rating: 4.8/5"
         }()
         return ShareLink(item: exportText, subject: Text(title), message: Text(subtitle)) {
             VStack(alignment: .leading, spacing: 10) {

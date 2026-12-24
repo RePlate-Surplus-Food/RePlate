@@ -20,6 +20,7 @@ struct RestaurantDashboardView: View {
     @State private var showNotifications     = false
     @State private var showMenuScanner       = false
     @State private var showConnectOnboarding = false
+    @State private var showInsights          = false
     @State private var selectedOrder: Order? = nil
     @State private var selectedListing: FoodListing? = nil
     @State private var listingToRemove: FoodListing? = nil
@@ -51,6 +52,7 @@ struct RestaurantDashboardView: View {
         .oliveScreen()
         .task { await viewModel.loadDashboard() }
         .sheet(isPresented: $showPostListing) { PostSurplusView() }
+        .sheet(isPresented: $showInsights) { RestaurantInsightsView() }
         .sheet(isPresented: $showVerificationGate) { VerificationGateView() }
         .sheet(isPresented: $showSettings) { RestaurantSettingsView() }
         .sheet(isPresented: $showNotifications) { NotificationsView() }
@@ -100,12 +102,16 @@ struct RestaurantDashboardView: View {
     // MARK: - Main Content
     private var mainContent: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                OliveStat(value: "\(viewModel.todayStats.mealsSaved)", label: "meals saved")
-                OliveStat(value: "\(String(format: "%.0f", viewModel.todayStats.co2Reduced)) kg", label: "CO₂ avoided")
-                OliveStat(value: "$\(String(format: "%.0f", viewModel.todayStats.revenueToday))", label: "revenue")
+            VStack(spacing: 0) {
+                HStack(spacing: 12) {
+                    OliveStat(value: "\(viewModel.todayStats.mealsSaved)", label: "meals saved")
+                    OliveStat(value: "\(String(format: "%.0f", viewModel.todayStats.co2Reduced)) kg", label: "CO₂ avoided")
+                    OliveStat(value: "$\(String(format: "%.0f", viewModel.todayStats.revenueToday))", label: "revenue")
+                }
+                .padding(16)
+                OliveDivider()
+                OliveRow(icon: "chart.bar", label: "View insights") { showInsights = true }
             }
-            .padding(16)
             .oliveCard()
             .padding(.horizontal, 20)
             .padding(.top, 8)

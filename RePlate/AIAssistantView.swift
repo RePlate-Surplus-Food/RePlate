@@ -153,7 +153,7 @@ struct AIAssistantView: View {
                 // Input bar (pinned to bottom)
                 inputBar
             }
-            .navigationTitle("Ask RePlate AI")
+            .navigationTitle("Ask Olive AI")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -185,7 +185,7 @@ struct AIAssistantView: View {
                         .font(.system(size: 22))
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("RePlate AI")
+                    Text("Olive AI")
                         .font(.system(size: 16, weight: .bold))
                         .foregroundColor(Theme.Colors.label)
                     Text("Powered by Claude")

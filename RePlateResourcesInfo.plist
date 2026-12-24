@@ -5,7 +5,7 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>$(DEVELOPMENT_LANGUAGE)</string>
     <key>CFBundleDisplayName</key>
-    <string>RePlate</string>
+    <string>Olive</string>
     <key>CFBundleExecutable</key>
     <string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key>
@@ -41,15 +41,15 @@
     
     <!-- Privacy Permissions -->
     <key>NSCameraUsageDescription</key>
-    <string>RePlate needs access to your camera to take photos of food items you want to list.</string>
+    <string>Olive needs access to your camera to take photos of food items you want to list.</string>
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>RePlate needs access to your photo library to select photos of food items.</string>
+    <string>Olive needs access to your photo library to select photos of food items.</string>
     <key>NSPhotoLibraryAddUsageDescription</key>
-    <string>RePlate would like to save photos to your library.</string>
+    <string>Olive would like to save photos to your library.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
-    <string>RePlate uses your location to show you nearby surplus food listings and help customers find your restaurant.</string>
+    <string>Olive uses your location to show you nearby surplus food listings and help customers find your restaurant.</string>
     <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-    <string>RePlate uses your location in the background to send timely pickup reminders and show relevant food listings near you.</string>
+    <string>Olive uses your location in the background to send timely pickup reminders and show relevant food listings near you.</string>
     
     <!-- App Transport Security -->
     <key>NSAppTransportSecurity</key>

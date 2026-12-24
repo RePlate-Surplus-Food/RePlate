@@ -393,7 +393,7 @@ struct NotificationsView: View {
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .shadow(color: Color.black.opacity(0.05), radius: 8, y: 2)
 
-            Text("Manage these in Settings → Notifications → RePlate.")
+            Text("Manage these in Settings → Notifications → Olive.")
                 .font(.system(size: 11))
                 .foregroundColor(Theme.Colors.tertiaryLabel)
                 .padding(.horizontal, 2)

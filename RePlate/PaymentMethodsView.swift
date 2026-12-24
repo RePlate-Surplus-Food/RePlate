@@ -538,7 +538,7 @@ struct AddCardView: View {
                         Image(systemName: "lock.shield.fill")
                             .font(.system(size: 13))
                             .foregroundColor(Theme.Colors.primary)
-                        Text("Your card details are encrypted and sent directly to Stripe. RePlate never sees or stores your card number, CVV, or full expiry.")
+                        Text("Your card details are encrypted and sent directly to Stripe. Olive never sees or stores your card number, CVV, or full expiry.")
                             .font(.system(size: 12))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                     }
@@ -569,7 +569,7 @@ struct AddCardView: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text("RePlate")
+                    Text("Olive")
                         .font(.system(size: 18, weight: .black))
                         .foregroundColor(.white)
                     Spacer()

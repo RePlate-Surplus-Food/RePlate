@@ -96,7 +96,7 @@ struct ProfileView: View {
                 .oliveCard()
                 .padding(.horizontal, 20)
 
-                ShareLink(item: "I've rescued \(user.mealsSaved) meals and saved \(String(format: "%.1f", user.co2Reduced)) kg of CO₂ with @RePlate! Join me in reducing food waste.") {
+                ShareLink(item: "I've rescued \(user.mealsSaved) meals and saved \(String(format: "%.1f", user.co2Reduced)) kg of CO₂ with Olive! Join me in reducing food waste.") {
                     Label("Share your impact", systemImage: "square.and.arrow.up")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundColor(Theme.Colors.primaryLight)
@@ -114,8 +114,8 @@ struct ProfileView: View {
 
             // §1.5: Easy contact method required. §1.2: report mechanism. §4.5.4: notification opt-out.
             menuCard("Help & Support", [
-                ("envelope", "Contact Support", { email("RePlate%20Support") }),
-                ("exclamationmark.bubble", "Report a Problem", { email("RePlate%20Problem%20Report") }),
+                ("envelope", "Contact Support", { email("Olive%20Support") }),
+                ("exclamationmark.bubble", "Report a Problem", { email("Olive%20Problem%20Report") }),
                 ("questionmark.circle", "FAQs", { showLegalPage = .faq }),
                 ("bell.badge", "Notification Preferences", { showNotifications = true })
             ])
@@ -217,13 +217,13 @@ struct ProfileView: View {
 
     private func exportData() {
         let user = viewModel.user ?? appState.currentUser
-        var csv = "RePlate Data Export\nGenerated,\(Date().formatted(date: .abbreviated, time: .shortened))\n\n"
+        var csv = "Olive Data Export\nGenerated,\(Date().formatted(date: .abbreviated, time: .shortened))\n\n"
         csv += "ACCOUNT\n"
         csv += "Name,\(user?.name ?? "")\n"
         csv += "Email,\(user?.email ?? "")\n"
         csv += "Account Type,\(user?.accountType.displayName ?? "")\n\n"
         let tmp = FileManager.default.temporaryDirectory
-            .appendingPathComponent("replate_data_export.csv")
+            .appendingPathComponent("olive_data_export.csv")
         try? csv.write(to: tmp, atomically: true, encoding: .utf8)
         exportURL = tmp
         showExportShare = true
@@ -397,7 +397,7 @@ struct SettingsView: View {
     @State private var showExportShare = false
 
     private var exportCSV: String {
-        "RePlate Account Export\nDate,\(Date().formatted(date: .abbreviated, time: .shortened))\nNotifications Enabled,\(notificationsEnabled)\nPush,\(pushNotificationsEnabled)\nEmail,\(emailNotificationsEnabled)"
+        "Olive Account Export\nDate,\(Date().formatted(date: .abbreviated, time: .shortened))\nNotifications Enabled,\(notificationsEnabled)\nPush,\(pushNotificationsEnabled)\nEmail,\(emailNotificationsEnabled)"
     }
 
     var body: some View {
@@ -539,7 +539,7 @@ struct SettingsView: View {
 
                 Divider()
 
-                ShareLink(item: exportCSV, subject: Text("My RePlate Data"), message: Text("Exported account data from RePlate")) {
+                ShareLink(item: exportCSV, subject: Text("My Olive Data"), message: Text("Exported account data from Olive")) {
                     HStack {
                         Text("Export My Data")
                             .font(Theme.Typography.body)

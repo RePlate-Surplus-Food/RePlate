@@ -281,10 +281,10 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSCameraUsageDescription = "RePlate uses your camera to scan restaurant menus and automatically import food items into your listings.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "RePlate uses your location to show surplus food and restaurants near you.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "RePlate accesses your photo library so you can select menu images to scan and import food items.";
-				INFOPLIST_KEY_NSUserNotificationsUsageDescription = "RePlate sends you order updates, pickup reminders, and alerts when new surplus food is available near you.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Olive uses your camera to scan restaurant menus and automatically import food items into your listings.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Olive uses your location to show surplus food and restaurants near you.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Olive accesses your photo library so you can select menu images to scan and import food items.";
+				INFOPLIST_KEY_NSUserNotificationsUsageDescription = "Olive sends you order updates, pickup reminders, and alerts when new surplus food is available near you.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -297,7 +297,7 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.JyotikaMithil.RePlate;
-				PRODUCT_NAME = "RePlate: Surplus Food";
+				PRODUCT_NAME = Olive;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -318,10 +318,10 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSCameraUsageDescription = "RePlate uses your camera to scan restaurant menus and automatically import food items into your listings.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "RePlate uses your location to show surplus food and restaurants near you.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "RePlate accesses your photo library so you can select menu images to scan and import food items.";
-				INFOPLIST_KEY_NSUserNotificationsUsageDescription = "RePlate sends you order updates, pickup reminders, and alerts when new surplus food is available near you.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Olive uses your camera to scan restaurant menus and automatically import food items into your listings.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Olive uses your location to show surplus food and restaurants near you.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Olive accesses your photo library so you can select menu images to scan and import food items.";
+				INFOPLIST_KEY_NSUserNotificationsUsageDescription = "Olive sends you order updates, pickup reminders, and alerts when new surplus food is available near you.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -334,7 +334,7 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.JyotikaMithil.RePlate;
-				PRODUCT_NAME = "RePlate: Surplus Food";
+				PRODUCT_NAME = Olive;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;

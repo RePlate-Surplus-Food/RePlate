@@ -148,7 +148,7 @@ private struct PrivacyPolicyContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Section(title: "1. Introduction",
-                    content: "RePlate, Inc. (\"RePlate,\" \"we,\" \"our,\" or \"us\") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our mobile application and related services (collectively, the \"Platform\"). Please read this policy carefully.")
+                    content: "RePlate, Inc. (\"Olive,\" \"we,\" \"our,\" or \"us\") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our mobile application and related services (collectively, the \"Platform\"). Please read this policy carefully.")
 
             Section(title: "2. Information We Collect",
                     content: "We collect information you provide directly, information collected automatically, and information from third parties.")
@@ -203,16 +203,16 @@ private struct TermsOfServiceContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Section(title: "1. Acceptance of Terms",
-                    content: "By creating an account or using RePlate, you agree to these Terms of Service (\"Terms\"). If you do not agree, do not use the Platform. These Terms constitute a legally binding agreement between you and RePlate, Inc.")
+                    content: "By creating an account or using Olive, you agree to these Terms of Service (\"Terms\"). If you do not agree, do not use the Platform. These Terms constitute a legally binding agreement between you and RePlate, Inc.")
 
             Section(title: "2. Eligibility",
-                    content: "You must be at least 18 years old to use RePlate. By using the Platform, you represent that you meet this requirement. Restaurant accounts must be operated by an authorised representative of the business.")
+                    content: "You must be at least 18 years old to use Olive. By using the Platform, you represent that you meet this requirement. Restaurant accounts must be operated by an authorised representative of the business.")
 
             Section(title: "3. Accounts",
                     content: "You are responsible for maintaining the confidentiality of your account credentials and for all activities under your account. Notify us immediately of any unauthorised access. You may not share or transfer your account.")
 
             Section(title: "4. Restaurant Obligations",
-                    content: "Restaurants using RePlate agree to:")
+                    content: "Restaurants using Olive agree to:")
 
             BulletList(items: [
                 "Complete verification before posting listings.",
@@ -225,12 +225,12 @@ private struct TermsOfServiceContent: View {
             ])
 
             Section(title: "5. Customer Obligations",
-                    content: "Customers using RePlate agree to:")
+                    content: "Customers using Olive agree to:")
 
             BulletList(items: [
                 "Arrive within the designated pickup window.",
                 "Use the correct pickup code to confirm collection.",
-                "Not resell food purchased through RePlate.",
+                "Not resell food purchased through Olive.",
                 "Treat restaurant staff with respect.",
                 "Report food safety concerns promptly.",
             ])
@@ -239,13 +239,13 @@ private struct TermsOfServiceContent: View {
                     content: "Users may not post false or misleading information, manipulate pricing or availability, create fake accounts, harass other users, use the Platform for commercial resale, or attempt to circumvent platform security.")
 
             Section(title: "7. Payments",
-                    content: "RePlate processes payments through third-party payment providers. By making a purchase, you agree to the payment provider's terms. RePlate charges restaurants a service fee on completed orders.")
+                    content: "Olive processes payments through third-party payment providers. By making a purchase, you agree to the payment provider's terms. Olive charges restaurants a service fee on completed orders.")
 
             Section(title: "8. Disclaimers",
-                    content: "RePlate is a technology platform connecting restaurants and customers. We do not prepare, inspect, or guarantee the quality of food. All food is consumed at the user's own risk. RePlate makes no warranties about the accuracy of listings.")
+                    content: "Olive is a technology platform connecting restaurants and customers. We do not prepare, inspect, or guarantee the quality of food. All food is consumed at the user's own risk. Olive makes no warranties about the accuracy of listings.")
 
             Section(title: "9. Limitation of Liability",
-                    content: "To the maximum extent permitted by law, RePlate shall not be liable for indirect, incidental, consequential, or punitive damages. Our total liability shall not exceed the amount you paid to RePlate in the 12 months preceding the claim.")
+                    content: "To the maximum extent permitted by law, Olive shall not be liable for indirect, incidental, consequential, or punitive damages. Our total liability shall not exceed the amount you paid to Olive in the 12 months preceding the claim.")
 
             Section(title: "10. Termination",
                     content: "We may suspend or terminate accounts that violate these Terms. You may delete your account at any time through app settings.")
@@ -264,10 +264,10 @@ private struct CommunityGuidelinesContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Section(title: "Our Mission",
-                    content: "RePlate exists to reduce food waste and build stronger communities. Our community guidelines help ensure the Platform remains safe, fair, and beneficial for everyone.")
+                    content: "Olive exists to reduce food waste and build stronger communities. Our community guidelines help ensure the Platform remains safe, fair, and beneficial for everyone.")
 
             Section(title: "For Restaurants",
-                    content: "Great restaurant partners on RePlate:")
+                    content: "Great restaurant partners on Olive:")
 
             BulletList(items: [
                 "Post food that is fresh, safe, and accurately described.",
@@ -279,7 +279,7 @@ private struct CommunityGuidelinesContent: View {
             ])
 
             Section(title: "For Customers",
-                    content: "Great customers on RePlate:")
+                    content: "Great customers on Olive:")
 
             BulletList(items: [
                 "Pick up orders within the confirmed window.",
@@ -297,7 +297,7 @@ private struct CommunityGuidelinesContent: View {
                 "Harassment, threats, or abusive language directed at any user.",
                 "Fraudulent listings or fake reviews.",
                 "Discrimination based on race, religion, gender, sexual orientation, disability, or any other protected characteristic.",
-                "Reselling food purchased through RePlate for commercial profit.",
+                "Reselling food purchased through Olive for commercial profit.",
                 "Submitting false verification documents.",
                 "Intentional food safety violations.",
             ])
@@ -316,10 +316,10 @@ private struct FoodSafetyPolicyContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Section(title: "Our Commitment",
-                    content: "Food safety is the foundation of RePlate. We require all participating restaurants to comply with applicable food safety laws and follow best practices for surplus food distribution.")
+                    content: "Food safety is the foundation of Olive. We require all participating restaurants to comply with applicable food safety laws and follow best practices for surplus food distribution.")
 
             Section(title: "Restaurant Requirements",
-                    content: "All restaurants on RePlate must:")
+                    content: "All restaurants on Olive must:")
 
             BulletList(items: [
                 "Hold a valid food service permit in their jurisdiction.",
@@ -355,7 +355,7 @@ private struct RefundPolicyContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Section(title: "Overview",
-                    content: "RePlate facilitates transactions between restaurants and customers. Our refund policy is designed to be fair to both parties while accounting for the nature of surplus food.")
+                    content: "Olive facilitates transactions between restaurants and customers. Our refund policy is designed to be fair to both parties while accounting for the nature of surplus food.")
 
             Section(title: "Eligible Refunds",
                     content: "You are entitled to a full refund if:")
@@ -383,13 +383,13 @@ private struct RefundPolicyContent: View {
                     content: "1. Open the order in the Orders tab.\n2. Tap 'Report Issue'.\n3. Select the reason and provide any supporting details or photos.\n4. Submit your request.\n\nOur team will review within 1–2 business days.")
 
             Section(title: "Refund Processing",
-                    content: "Approved refunds are returned to your original payment method within 3–7 business days, depending on your bank. RePlate credits may be offered as an alternative with faster processing.")
+                    content: "Approved refunds are returned to your original payment method within 3–7 business days, depending on your bank. Olive credits may be offered as an alternative with faster processing.")
 
             Section(title: "Disputes",
                     content: "If you disagree with a refund decision, you may escalate to replateog@gmail.com within 14 days of the original decision. Escalated cases are reviewed by our Trust & Safety team.")
 
             Section(title: "Platform Service Fees",
-                    content: "RePlate's platform service fee is non-refundable except in cases where the order was cancelled by the restaurant or a technical error occurred on our side.")
+                    content: "Olive's platform service fee is non-refundable except in cases where the order was cancelled by the restaurant or a technical error occurred on our side.")
         }
     }
 }
@@ -399,7 +399,7 @@ private struct DataPolicyContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Section(title: "Data We Collect",
-                    content: "This policy provides additional detail on how RePlate collects, processes, and protects your data beyond our Privacy Policy.")
+                    content: "This policy provides additional detail on how Olive collects, processes, and protects your data beyond our Privacy Policy.")
 
             Section(title: "Categories of Data",
                     content: "We process the following categories of personal data:")
@@ -439,7 +439,7 @@ private struct DataPolicyContent: View {
                     content: "When you delete your account: profile data is deleted within 30 days, transaction records are retained for 7 years for legal and tax compliance, aggregated anonymised impact statistics may be retained indefinitely.")
 
             Section(title: "Cookies & Tracking",
-                    content: "The RePlate mobile app uses local storage (not browser cookies) to maintain your session and preferences. We use analytics SDKs that collect anonymised, aggregated usage data. We do not use cross-app tracking.")
+                    content: "The Olive mobile app uses local storage (not browser cookies) to maintain your session and preferences. We use analytics SDKs that collect anonymised, aggregated usage data. We do not use cross-app tracking.")
 
             Section(title: "Contact",
                     content: "For data-related questions: replateog@gmail.com\nData Protection Officer: replateog@gmail.com")
@@ -458,8 +458,8 @@ private struct FAQContent: View {
 
     private let items: [FAQItem] = [
         FAQItem(
-            question: "What is RePlate?",
-            answer: "RePlate is a food waste reduction platform that connects restaurants with surplus food to nearby customers at a discounted price. Restaurants reduce waste, customers save money, and the community wins."
+            question: "What is Olive?",
+            answer: "Olive is a food waste reduction platform that connects restaurants with surplus food to nearby customers at a discounted price. Restaurants reduce waste, customers save money, and the community wins."
         ),
         FAQItem(
             question: "How do I place an order?",
@@ -479,7 +479,7 @@ private struct FAQContent: View {
         ),
         FAQItem(
             question: "Is my payment information secure?",
-            answer: "Yes. Payments are processed by Stripe, a PCI DSS Level 1 certified provider. RePlate never stores your card number — only a tokenised reference from Stripe."
+            answer: "Yes. Payments are processed by Stripe, a PCI DSS Level 1 certified provider. Olive never stores your card number — only a tokenised reference from Stripe."
         ),
         FAQItem(
             question: "How do I report a problem with a restaurant or user?",

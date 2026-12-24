@@ -1322,7 +1322,7 @@ struct NotificationsPreferencesView: View {
             VStack(spacing: 0) {
                 SubScreenHeader(
                     title: "Notifications",
-                    subtitle: "Choose how RePlate reaches you",
+                    subtitle: "Choose how Olive reaches you",
                     onDismiss: { dismiss() }
                 )
 
@@ -1448,8 +1448,8 @@ struct HelpCenterView: View {
                     a: "Payouts are processed every Monday for the previous week's completed orders. Funds arrive in 2–3 business days."
                 ),
                 (
-                    q: "What fees does RePlate charge?",
-                    a: "RePlate charges a 15% platform fee on paid listings. Free listings have no fee — giving away food is always free."
+                    q: "What fees does Olive charge?",
+                    a: "Olive charges a 15% platform fee on paid listings. Free listings have no fee — giving away food is always free."
                 ),
             ]
         ),
@@ -1753,7 +1753,7 @@ struct StaffAccountsView: View {
                         Image(systemName: "envelope.badge.fill")
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundColor(Theme.Colors.primary)
-                        Text("Staff will receive an email invitation to download RePlate and join your restaurant.")
+                        Text("Staff will receive an email invitation to download Olive and join your restaurant.")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                             .fixedSize(horizontal: false, vertical: true)

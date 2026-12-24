@@ -58,7 +58,7 @@ struct SplashScreenView: View {
         VStack(spacing: 24) {
             OliveBranch(whole: true)
                 .frame(width: 280, height: 320)
-            Text("RePlate")
+            Text("Olive")
                 .font(Theme.display(34, .semibold))
                 .foregroundColor(Theme.Colors.label)
         }
@@ -92,6 +92,10 @@ extension View {
 // MARK: - Main Tab View
 struct MainTabView: View {
     @EnvironmentObject var appState: AppState
+    @State private var showPostListing = false
+    @State private var showVerificationGate = false
+
+    private var isRestaurant: Bool { appState.currentUser?.accountType == .restaurant }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -109,11 +113,8 @@ struct MainTabView: View {
                         .tag(AppState.Tab.home)
                 }
 
-                // Search / Insights
-                if appState.currentUser?.accountType == .restaurant {
-                    RestaurantInsightsView()
-                        .tag(AppState.Tab.search)
-                } else {
+                // Search (restaurants open Insights from their dashboard)
+                if !isRestaurant {
                     SearchView()
                         .tag(AppState.Tab.search)
                 }
@@ -147,67 +148,133 @@ struct MainTabView: View {
             .background(Theme.Colors.pageBackground)
 
             // Custom Tab Bar
-            CustomTabBar(selectedTab: $appState.selectedTab)
+            CustomTabBar(
+                selectedTab: $appState.selectedTab,
+                centerIcon: isRestaurant ? "plus" : "magnifyingglass",
+                centerLabel: isRestaurant ? "Post surplus food" : "Search",
+                centerSelected: !isRestaurant && appState.selectedTab == .search,
+                centerAction: centerTapped
+            )
         }
         .ignoresSafeArea(.keyboard)
+        .sheet(isPresented: $showPostListing) { PostSurplusView() }
+        .sheet(isPresented: $showVerificationGate) { VerificationGateView() }
+    }
+
+    private func centerTapped() {
+        if !isRestaurant {
+            withAnimation(.spring(response: 0.3)) { appState.selectedTab = .search }
+        } else if appState.currentUser?.verifiedRestaurant ?? false {
+            // SECURITY: server must check verified flag before accepting listing
+            showPostListing = true
+        } else {
+            showVerificationGate = true
+        }
     }
 }
 
+
+
 // MARK: - Custom Tab Bar
+/// Floating pill with a dip in the middle that cradles a round button.
 struct CustomTabBar: View {
     @Binding var selectedTab: AppState.Tab
+    let centerIcon: String
+    let centerLabel: String
+    let centerSelected: Bool
+    let centerAction: () -> Void
+
+    private let barHeight: CGFloat = 72
+    private let buttonSize: CGFloat = 60
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(AppState.Tab.allCases, id: \.self) { tab in
-                let isSelected = selectedTab == tab
-                Button {
-                    withAnimation(.spring(response: 0.3)) {
-                        selectedTab = tab
-                    }
-                    hapticFeedback(.light)
-                } label: {
-                    VStack(spacing: 4) {
-                        Image(systemName: isSelected ? tab.iconFilled : tab.icon)
-                            .font(.system(size: 20, weight: .semibold))
-                            .foregroundColor(isSelected ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
-                            .frame(width: 52, height: 30)
-                            .background(
-                                Capsule().fill(Theme.Colors.primary.opacity(isSelected ? 0.14 : 0))
-                            )
-
-                        Text(tab.rawValue)
-                            .font(.system(size: 10, weight: isSelected ? .bold : .medium))
-                            .foregroundColor(isSelected ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .contentShape(Rectangle())
-                }
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
+        ZStack(alignment: .top) {
+            HStack(spacing: 0) {
+                item(.home)
+                item(.orders)
+                Color.clear.frame(width: 112)
+                item(.messages)
+                item(.profile)
             }
+            .padding(.horizontal, 8)
+            .frame(height: barHeight)
+            .background(
+                NotchedCapsule()
+                    .fill(Theme.Colors.creamCard)
+                    .shadow(color: Color.black.opacity(0.14), radius: 16, y: 8)
+            )
+
+            Button {
+                hapticFeedback(.medium)
+                centerAction()
+            } label: {
+                Image(systemName: centerIcon)
+                    .font(.system(size: 24, weight: .medium))
+                    .foregroundColor(.white)
+                    .frame(width: buttonSize, height: buttonSize)
+                    .background(Theme.Colors.primary, in: Circle())
+                    .overlay(
+                        Circle()
+                            .stroke(Theme.Colors.primary.opacity(centerSelected ? 0.35 : 0), lineWidth: 4)
+                            .padding(-3)
+                    )
+                    .shadow(color: Theme.Colors.primary.opacity(0.4), radius: 12, y: 8)
+            }
+            .offset(y: -buttonSize / 2)
+            .accessibilityLabel(centerLabel)
+            .accessibilityAddTraits(centerSelected ? .isSelected : [])
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 10)
-        .modifier(GlassCapsule())
         .padding(.horizontal, 16)
         .padding(.bottom, 24)
         // Measure from the screen edge, not the home-indicator inset.
         .frame(maxHeight: .infinity, alignment: .bottom)
         .ignoresSafeArea(.container, edges: .bottom)
     }
+
+    private func item(_ tab: AppState.Tab) -> some View {
+        let isSelected = selectedTab == tab
+        return Button {
+            withAnimation(.spring(response: 0.3)) { selectedTab = tab }
+            hapticFeedback(.light)
+        } label: {
+            Image(systemName: isSelected ? tab.iconFilled : tab.icon)
+                .font(.system(size: 21, weight: .semibold))
+                .foregroundColor(isSelected ? Theme.Colors.primary : Theme.Colors.secondaryLabel.opacity(0.6))
+                .frame(width: 48, height: 48)
+                .background(Circle().fill(Theme.Colors.sand.opacity(isSelected ? 0.45 : 0)))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(tab.rawValue)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
 }
 
-/// Liquid Glass on iOS 26, frosted blur on earlier versions.
-private struct GlassCapsule: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content.glassEffect(.regular.interactive(), in: .capsule)
-        } else {
-            content
-                .background(.ultraThinMaterial, in: Capsule())
-                .overlay(Capsule().stroke(Color.white.opacity(0.35), lineWidth: 1))
-                .shadow(color: Color.black.opacity(0.14), radius: 18, y: 8)
-        }
+private struct NotchedCapsule: Shape {
+    func path(in rect: CGRect) -> Path {
+        let radius = rect.height / 2
+        let mid = rect.midX
+        let top = rect.minY
+        let halfWidth: CGFloat = 69
+        let depth: CGFloat = 36
+
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + radius, y: top))
+        path.addLine(to: CGPoint(x: mid - halfWidth, y: top))
+        path.addCurve(to: CGPoint(x: mid, y: top + depth),
+                      control1: CGPoint(x: mid - 44, y: top),
+                      control2: CGPoint(x: mid - 34, y: top + depth))
+        path.addCurve(to: CGPoint(x: mid + halfWidth, y: top),
+                      control1: CGPoint(x: mid + 34, y: top + depth),
+                      control2: CGPoint(x: mid + 44, y: top))
+        path.addLine(to: CGPoint(x: rect.maxX - radius, y: top))
+        path.addArc(center: CGPoint(x: rect.maxX - radius, y: rect.midY), radius: radius,
+                    startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: false)
+        path.addLine(to: CGPoint(x: rect.minX + radius, y: rect.maxY))
+        path.addArc(center: CGPoint(x: rect.minX + radius, y: rect.midY), radius: radius,
+                    startAngle: .degrees(90), endAngle: .degrees(270), clockwise: false)
+        path.closeSubpath()
+        return path
     }
 }
 

@@ -239,8 +239,8 @@ struct ConnectOnboardingView: View {
 
     private var infoFooter: some View {
         VStack(alignment: .leading, spacing: 12) {
-            infoRow(icon: "lock.shield.fill", text: "Your bank details are stored securely by Stripe — RePlate never sees them.")
-            infoRow(icon: "dollarsign.circle.fill", text: "Payouts go directly from your customers to your bank, minus RePlate's 10% platform fee.")
+            infoRow(icon: "lock.shield.fill", text: "Your bank details are stored securely by Stripe — Olive never sees them.")
+            infoRow(icon: "dollarsign.circle.fill", text: "Payouts go directly from your customers to your bank, minus Olive's 10% platform fee.")
             infoRow(icon: "clock.fill", text: "First payout typically arrives 2–3 business days after a transaction.")
         }
         .padding(16)

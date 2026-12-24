@@ -213,7 +213,7 @@ struct RestaurantVerificationView: View {
                     }
                     Button("Cancel", role: .cancel) {}
                 } message: {
-                    Text("By submitting, you confirm all information is accurate and legally binding. RePlate will review within 1–2 business days.")
+                    Text("By submitting, you confirm all information is accurate and legally binding. Olive will review within 1–2 business days.")
                 }
             }
         }
@@ -311,22 +311,22 @@ struct RestaurantVerificationView: View {
 
             agreementRow(
                 title: "Terms of Service",
-                detail: "I have read and agree to the RePlate Terms of Service, including all policies governing restaurant participation.",
+                detail: "I have read and agree to the Olive Terms of Service, including all policies governing restaurant participation.",
                 binding: $agreeTerms
             )
             agreementRow(
                 title: "Food Safety Requirements",
-                detail: "I confirm that all food posted on RePlate meets applicable food safety standards and is handled, stored, and labeled in compliance with local health regulations.",
+                detail: "I confirm that all food posted on Olive meets applicable food safety standards and is handled, stored, and labeled in compliance with local health regulations.",
                 binding: $agreeFoodSafety
             )
             agreementRow(
                 title: "Liability Acknowledgement",
-                detail: "I acknowledge that RePlate is not liable for disputes between my restaurant and customers. I accept full responsibility for the safety and quality of food I list.",
+                detail: "I acknowledge that Olive is not liable for disputes between my restaurant and customers. I accept full responsibility for the safety and quality of food I list.",
                 binding: $agreeLiability
             )
             agreementRow(
                 title: "Platform Policies",
-                detail: "I agree to comply with RePlate's community standards, anti-fraud policies, and all posting guidelines.",
+                detail: "I agree to comply with Olive's community standards, anti-fraud policies, and all posting guidelines.",
                 binding: $agreePlatform
             )
             agreementRow(
@@ -369,7 +369,7 @@ struct RestaurantVerificationView: View {
             }
             .padding(.top, 8)
 
-            legalNote("Submitting false information may result in permanent account termination and legal action. All submitted documents are reviewed by the RePlate team within 1–2 business days.")
+            legalNote("Submitting false information may result in permanent account termination and legal action. All submitted documents are reviewed by the Olive team within 1–2 business days.")
         }
     }
 
