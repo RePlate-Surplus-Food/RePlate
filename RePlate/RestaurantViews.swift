@@ -432,7 +432,7 @@ struct RestaurantDashboardView: View {
                             }
                             Task {
                                 try? await supabase
-                                    .from("food_listings")
+                                    .from("listings")
                                     .delete()
                                     .eq("id", value: listing.id)
                                     .execute()
@@ -1620,11 +1620,21 @@ class RestaurantOrdersViewModel: ObservableObject {
 
         guard let uid = supabase.auth.currentSession?.user.id.uuidString else { return }
 
+        // Orders point at the restaurant's id, not the owner's user id
+        struct Owned: Decodable { let id: String }
+        guard let restaurant: Owned = try? await supabase
+            .from("restaurants")
+            .select("id")
+            .eq("owner_id", value: uid)
+            .single()
+            .execute()
+            .value else { return }
+
         do {
             let rows: [RestOrderRow] = try await supabase
                 .from("orders")
-                .select("id, listing_id, customer_id, restaurant_id, quantity, total_amount, status, pickup_code, pickup_window_start, pickup_window_end, notes, payment_id, created_at, completed_at")
-                .eq("restaurant_id", value: uid)
+                .select(Order.selectColumns)
+                .eq("restaurant_id", value: restaurant.id)
                 .order("created_at", ascending: false)
                 .execute()
                 .value
@@ -1676,8 +1686,12 @@ private struct RestOrderRow: Decodable {
     let createdAt: Date
     let completedAt: Date?
 
+    let listings: OrderListingName?
+    let restaurants: OrderPlace?
+    let profiles: OrderPerson?
+
     enum CodingKeys: String, CodingKey {
-        case id, quantity, notes, status
+        case id, quantity, notes, status, listings, restaurants, profiles
         case listingId = "listing_id"
         case customerId = "customer_id"
         case restaurantId = "restaurant_id"
@@ -1694,7 +1708,7 @@ private struct RestOrderRow: Decodable {
         let now = Date()
         let start = pickupWindowStart ?? now
         let end = pickupWindowEnd ?? now.addingTimeInterval(3600)
-        return Order(
+        var order = Order(
             id: id,
             listingId: listingId ?? "",
             listing: nil,
@@ -1714,6 +1728,8 @@ private struct RestOrderRow: Decodable {
             notes: notes,
             paymentId: paymentId
         )
+        order.attach(item: listings, place: restaurants, person: profiles)
+        return order
     }
 
     private func dbStatusToOrderStatus(_ s: String) -> Order.OrderStatus {

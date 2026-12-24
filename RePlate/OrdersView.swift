@@ -312,6 +312,7 @@ struct OrderDetailView: View {
     var viewModel: OrdersViewModel? = nil
     @State private var showCancelConfirmation = false
     @State private var isCancelled = false
+    @State private var showChat = false
     @State private var now = Date()
 
     // Tick every second for the countdown timer
@@ -355,6 +356,9 @@ struct OrderDetailView: View {
                 .padding(Theme.Spacing.lg)
             }
             .background(Theme.Colors.background)
+            .sheet(isPresented: $showChat) {
+                OrderChatView(order: order, title: order.restaurant?.name ?? "Restaurant")
+            }
             .navigationTitle("Order Details")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -527,8 +531,7 @@ struct OrderDetailView: View {
         VStack(spacing: Theme.Spacing.md) {
             PrimaryButton("Contact Restaurant") {
                 hapticFeedback(.light)
-                appState.selectedTab = .messages
-                dismiss()
+                showChat = true
             }
 
             Button("Get Directions") {

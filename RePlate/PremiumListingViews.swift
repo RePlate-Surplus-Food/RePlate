@@ -714,6 +714,8 @@ struct FlowLayout: Layout {
 
 // MARK: - Claim Listing Sheet
 struct ClaimListingSheet: View {
+    /// Called once the order is saved (and paid for, when it has a price).
+    var onReserved: () -> Void = {}
     let listing: FoodListing
     @Binding var selectedQuantity: Int
     @Environment(\.dismiss) var dismiss
@@ -870,7 +872,7 @@ struct ClaimListingSheet: View {
                     paymentSuccessOverlay
                 }
             }
-            .alert("Payment Error", isPresented: $showError) {
+            .alert("Couldn't Reserve", isPresented: $showError) {
                 Button("OK") {}
                 Button("Retry") { handlePayment() }
             } message: {
@@ -925,6 +927,7 @@ struct ClaimListingSheet: View {
         }
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                onReserved()
                 dismiss()
             }
         }
@@ -932,14 +935,15 @@ struct ClaimListingSheet: View {
 
     // MARK: - Handle Payment
     private func handlePayment() {
-        isProcessing = true
         hapticFeedback(.medium)
 
-        guard let uid = supabase.auth.currentSession?.user.id.uuidString,
-              let accessToken = supabase.auth.currentSession?.accessToken else {
-            isProcessing = false
+        guard let session = supabase.auth.currentSession else {
+            errorMessage = "Please log in to reserve food."
+            showError = true
             return
         }
+        isProcessing = true
+        let customerId = session.user.id.uuidString.lowercased()
 
         // Generate a random 6-char uppercase pickup code
         let pickupCode = String((0..<6).compactMap { _ in
@@ -963,7 +967,7 @@ struct ClaimListingSheet: View {
         let iso = ISO8601DateFormatter()
         let payload = OrderInsert(
             listing_id: listing.id,
-            customer_id: uid,
+            customer_id: customerId,
             restaurant_id: listing.restaurantId,
             quantity: selectedQuantity,
             total_amount: listing.isFree ? 0 : listing.discountedPrice * Double(selectedQuantity),
@@ -974,62 +978,85 @@ struct ClaimListingSheet: View {
             pickup_window_end: iso.string(from: listing.pickupEndTime)
         )
 
-        if listing.isFree {
-            Task {
-                _ = try? await supabase
+        Task {
+            let order: InsertResult
+            do {
+                order = try await supabase
                     .from("orders")
                     .insert(payload)
                     .select("id")
+                    .single()
                     .execute()
-                    .value as [InsertResult]
-                await MainActor.run {
-                    isProcessing = false
-                    withAnimation { paymentComplete = true }
-                }
-            }
-            return
-        }
-
-        // Paid listing — create order row with status=pending, then call Stripe
-        // SECURITY: payment amount is validated server-side in the Edge Function
-        Task {
-            var orderId = UUID().uuidString
-            if let results = try? await supabase
-                .from("orders")
-                .insert(payload)
-                .select("id")
-                .execute()
-                .value as [InsertResult],
-               let first = results.first {
-                orderId = first.id
+                    .value
+            } catch {
+                fail("Your order wasn't saved. \(error.localizedDescription)")
+                return
             }
 
-            await MainActor.run {
-                guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-                      let rootVC = windowScene.windows.first?.rootViewController else {
-                    isProcessing = false
-                    return
-                }
+            if listing.isFree {
+                await finish(orderId: order.id, customerId: customerId)
+                return
+            }
 
-                paymentService.startPayment(
-                    orderId: orderId,
-                    supabaseToken: accessToken,
-                    from: rootVC
-                ) { result in
-                    isProcessing = false
+            // Paid listing — the amount is worked out server-side in the Edge Function
+            guard let presenter = topViewController() else {
+                await release(orderId: order.id)
+                fail("The payment screen couldn't open.")
+                return
+            }
+            paymentService.startPayment(
+                orderId: order.id,
+                supabaseToken: session.accessToken,
+                from: presenter
+            ) { result in
+                Task { @MainActor in
                     switch result {
-                    case .completed(let paymentIntentId):
-                        // Webhook (stripe-webhook Edge Function) is source of truth for status=confirmed
-                        print("[Payment] Completed, intentId: \(paymentIntentId)")
-                        withAnimation { paymentComplete = true }
+                    case .completed:
+                        // The stripe-webhook Edge Function is what marks the order confirmed
+                        await finish(orderId: order.id, customerId: customerId)
                     case .canceled:
-                        break
+                        await release(orderId: order.id)
+                        isProcessing = false
                     case .failed(let error):
-                        errorMessage = error.localizedDescription
-                        showError = true
+                        await release(orderId: order.id)
+                        fail(error.localizedDescription)
                     }
                 }
             }
         }
+    }
+
+    private func finish(orderId: String, customerId: String) async {
+        // Open the chat now so both sides can message about this pickup
+        _ = try? await ConversationStore.open(orderId: orderId, customerId: customerId,
+                                              restaurantId: listing.restaurantId)
+        isProcessing = false
+        withAnimation { paymentComplete = true }
+    }
+
+    /// An order that was never paid for must not reach the restaurant as a real one.
+    private func release(orderId: String) async {
+        _ = try? await supabase
+            .from("orders")
+            .update(["status": "cancelled"])
+            .eq("id", value: orderId)
+            .execute()
+    }
+
+    private func fail(_ message: String) {
+        isProcessing = false
+        errorMessage = message
+        showError = true
+    }
+
+    /// Stripe has to present from whatever sheet is currently on top.
+    private func topViewController() -> UIViewController? {
+        var controller = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first(where: \.isKeyWindow)?
+            .rootViewController
+        while let next = controller?.presentedViewController { controller = next }
+        return controller
     }
 }

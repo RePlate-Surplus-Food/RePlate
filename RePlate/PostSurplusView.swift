@@ -68,7 +68,7 @@ struct PostSurplusView: View {
         .init(name: "Italian",       icon: "fork.knife.circle.fill"),
         .init(name: "Mexican",       icon: "leaf.arrow.circlepath"),
         .init(name: "Japanese",      icon: "fish.fill"),
-        .init(name: "Asian",         icon: "bowl.fill"),
+        .init(name: "Asian",         icon: "globe.asia.australia.fill"),
         .init(name: "Korean",        icon: "flame.circle.fill"),
         .init(name: "Chinese",       icon: "cup.and.saucer.fill"),
         .init(name: "Thai",          icon: "leaf.circle.fill"),
@@ -765,14 +765,20 @@ struct PostSurplusView: View {
             return (customDate, customDate.addingTimeInterval(7200))
         case "6:00 PM – 9:00 PM":
             let start = cal.date(bySettingHour: 18, minute: 0, second: 0, of: now) ?? now
-            return (start, start.addingTimeInterval(10800))
+            return upcoming(start, start.addingTimeInterval(10800))
         case "7:00 PM – 10:00 PM":
             let start = cal.date(bySettingHour: 19, minute: 0, second: 0, of: now) ?? now
-            return (start, start.addingTimeInterval(10800))
+            return upcoming(start, start.addingTimeInterval(10800))
         default: // "Until Close"
             let end = cal.date(bySettingHour: 23, minute: 59, second: 0, of: now) ?? now
-            return (now, end)
+            return upcoming(now, end)
         }
+    }
+
+    private func upcoming(_ start: Date, _ end: Date) -> (start: Date, end: Date) {
+        guard end <= Date() else { return (start, end) }
+        let day: TimeInterval = 86_400
+        return (start.addingTimeInterval(day), end.addingTimeInterval(day))
     }
 
     // MARK: - Shared helpers

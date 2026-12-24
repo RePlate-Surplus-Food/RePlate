@@ -30,10 +30,11 @@ class HomeViewModel: ObservableObject {
 
         do {
             let rows: [ListingRow] = try await supabase
-                .from("food_listings")
-                .select()
+                .from("listings")
+                .select(ListingRow.columns)
                 .eq("status", value: "active")
-                .gte("pickup_end", value: ISO8601DateFormatter().string(from: Date()))
+                .gt("available_quantity", value: 0)
+                .gte("pickup_end_time", value: ISO8601DateFormatter().string(from: Date()))
                 .order("created_at", ascending: false)
                 .limit(50)
                 .execute()
@@ -96,7 +97,7 @@ class RestaurantDashboardViewModel: ObservableObject {
                 .value {
                 let rows: [ListingRow] = try await supabase
                     .from("listings")
-                    .select()
+                    .select(ListingRow.columns)
                     .eq("restaurant_id", value: r.id)
                     .eq("status", value: "active")
                     .execute()
@@ -110,10 +111,21 @@ class RestaurantDashboardViewModel: ObservableObject {
         }
 
         pendingOrders = []
+        if let restaurant: RestaurantIDOnly = try? await supabase
+            .from("restaurants").select("id").eq("owner_id", value: supabase.auth.currentSession?.user.id.uuidString ?? "")
+            .single().execute().value,
+           let rows: [OrderRow] = try? await supabase
+            .from("orders").select(Order.selectColumns)
+            .eq("restaurant_id", value: restaurant.id)
+            .in("status", values: ["pending", "confirmed", "ready"])
+            .order("created_at", ascending: false)
+            .execute().value {
+            pendingOrders = rows.map { $0.toOrder() }
+        }
         hasUnreadNotifications = false
         todayStats = DashboardStats(
             activeListings: activeListings.count,
-            pendingOrders: 0,
+            pendingOrders: pendingOrders.count,
             revenueToday: 0,
             mealsSaved: 0,
             co2Reduced: 0
@@ -190,6 +202,8 @@ class PostListingViewModel: ObservableObject {
     func postListing() async {
         guard canPost else { return }
         isPosting = true
+        postError = nil
+        showSuccess = false
         defer { isPosting = false }
 
         guard let uid = supabase.auth.currentSession?.user.id.uuidString else { return }
@@ -208,7 +222,10 @@ class PostListingViewModel: ObservableObject {
             restaurantId = row.id
         }
 
-        guard !restaurantId.isEmpty else { return }
+        guard !restaurantId.isEmpty else {
+            postError = "We couldn't find your restaurant profile. Add your details under Profile, Restaurant Details, then try again."
+            return
+        }
 
         // Upload first listing photo if provided
         var uploadedImageUrls: [String] = []
@@ -228,6 +245,7 @@ class PostListingViewModel: ObservableObject {
             let title: String
             let description: String
             let category: String
+            let tags: [String]
             let original_price: Double?
             let discounted_price: Double?
             let is_free: Bool
@@ -246,7 +264,9 @@ class PostListingViewModel: ObservableObject {
             restaurant_id: restaurantId,
             title: title,
             description: description,
-            category: category.rawValue,
+            category: ["Meals", "Bakery", "Produce", "Beverages", "Desserts", "Snacks", "Other"]
+                .contains(category.rawValue) ? category.rawValue : "Meals",
+            tags: [category.rawValue],
             original_price: isFree ? nil : Double(originalPrice),
             discounted_price: isFree ? nil : Double(discountedPrice),
             is_free: isFree,
@@ -319,7 +339,7 @@ class OrdersViewModel: ObservableObject {
         do {
             let rows: [OrderRow] = try await supabase
                 .from("orders")
-                .select("id, listing_id, customer_id, restaurant_id, quantity, total_amount, status, pickup_code, pickup_window_start, pickup_window_end, notes, payment_id, created_at, completed_at")
+                .select(Order.selectColumns)
                 .eq("customer_id", value: uid)
                 .order("created_at", ascending: false)
                 .execute()
@@ -393,9 +413,11 @@ class SearchViewModel: ObservableObject {
 
         do {
             let rows: [ListingRow] = try await supabase
-                .from("food_listings")
-                .select()
+                .from("listings")
+                .select(ListingRow.columns)
                 .eq("status", value: "active")
+                .gt("available_quantity", value: 0)
+                .gte("pickup_end_time", value: ISO8601DateFormatter().string(from: Date()))
                 .ilike("title", value: "%\(searchQuery)%")
                 .order("created_at", ascending: false)
                 .limit(30)
@@ -474,10 +496,29 @@ class MessagesViewModel: ObservableObject {
         let orderId: String?
         let customerId: String
         let restaurantId: String
-        let updatedAt: String
+        let updatedAt: Date
         let restaurants: RestaurantJoin?
+        let profiles: OrderPerson?
+        let messages: [LastMessage]?
 
-        struct RestaurantJoin: Decodable { let name: String }
+        struct RestaurantJoin: Decodable {
+            let name: String
+            let ownerId: String
+            enum CodingKeys: String, CodingKey {
+                case name
+                case ownerId = "owner_id"
+            }
+        }
+        struct LastMessage: Decodable {
+            let content: String
+            let senderId: String
+            let createdAt: Date
+            enum CodingKeys: String, CodingKey {
+                case content
+                case senderId = "sender_id"
+                case createdAt = "created_at"
+            }
+        }
 
         enum CodingKeys: String, CodingKey {
             case id
@@ -485,24 +526,26 @@ class MessagesViewModel: ObservableObject {
             case customerId = "customer_id"
             case restaurantId = "restaurant_id"
             case updatedAt = "updated_at"
-            case restaurants
+            case restaurants, profiles, messages
         }
     }
 
     func loadConversations() async {
         isLoading = true
         defer { isLoading = false }
-        guard supabase.auth.currentSession != nil else {
+        guard let session = supabase.auth.currentSession else {
             if DemoData.isScreenshotMode { conversations = DemoData.conversations }
             return
         }
         do {
             let rows: [ConvRow] = try await supabase
                 .from("conversations")
-                .select("id, order_id, customer_id, restaurant_id, updated_at, restaurants(name)")
+                .select("id, order_id, customer_id, restaurant_id, updated_at, restaurants(name, owner_id), profiles(name), messages(content, sender_id, created_at)")
                 .order("updated_at", ascending: false)
+                .order("created_at", ascending: false, referencedTable: "messages")
+                .limit(1, referencedTable: "messages")
                 .execute().value
-            let iso = ISO8601DateFormatter()
+            let myId = session.user.id.uuidString.lowercased()
             conversations = rows.map { row in
                 var conv = Conversation(
                     id: row.id,
@@ -510,11 +553,17 @@ class MessagesViewModel: ObservableObject {
                     order: nil,
                     participantIds: [row.customerId, row.restaurantId],
                     participants: nil,
-                    lastMessage: nil,
+                    lastMessage: row.messages?.first.map {
+                        Message(id: row.id, orderId: row.orderId ?? "", senderId: $0.senderId, receiverId: "",
+                                content: $0.content, timestamp: $0.createdAt, read: true, messageType: .text)
+                    },
                     unreadCount: 0,
-                    updatedAt: iso.date(from: row.updatedAt) ?? Date()
+                    updatedAt: row.updatedAt
                 )
-                conv.restaurantName = row.restaurants?.name
+                // A restaurant sees the customer's name; a customer sees the restaurant's
+                conv.restaurantName = row.restaurants?.ownerId == myId
+                    ? row.profiles?.name ?? "Customer"
+                    : row.restaurants?.name
                 return conv
             }
         } catch {
@@ -528,6 +577,51 @@ class MessagesViewModel: ObservableObject {
 // MockData is defined in MockData.swift
 
 // MARK: - Supabase row decodable for orders
+
+// What order screens show besides the order's own columns
+struct OrderListingName: Decodable { let title: String }
+struct OrderPlace: Decodable { let name: String; let address: String? }
+struct OrderPerson: Decodable {
+    let name: String?
+    let phoneNumber: String?
+    enum CodingKeys: String, CodingKey {
+        case name
+        case phoneNumber = "phone_number"
+    }
+}
+
+extension Order {
+    static let selectColumns = "id, listing_id, customer_id, restaurant_id, quantity, total_amount, status, pickup_code, pickup_window_start, pickup_window_end, notes, payment_id, created_at, completed_at, listings(title), restaurants(name, address), profiles(name, phone_number)"
+
+    mutating func attach(item: OrderListingName?, place: OrderPlace?, person: OrderPerson?) {
+        if let place {
+            restaurant = Restaurant(
+                id: restaurantId, name: place.name, description: "", address: place.address ?? "",
+                location: .init(latitude: 0, longitude: 0), phoneNumber: "", email: "",
+                imageURL: nil, coverImageURL: nil, cuisine: [], rating: 0, totalReviews: 0,
+                verified: false, activeListingsCount: 0, isPremium: false
+            )
+        }
+        if let item {
+            listing = FoodListing(
+                id: listingId, restaurantId: restaurantId, restaurant: restaurant, title: item.title,
+                description: "", category: .meals, imageURLs: [], originalPrice: 0, discountedPrice: 0,
+                isFree: totalAmount == 0, quantity: quantity, availableQuantity: 0,
+                pickupStartTime: pickupWindowStart, pickupEndTime: pickupWindowEnd, status: .active,
+                createdAt: createdAt, expiresAt: pickupWindowEnd, tags: [], dietaryInfo: []
+            )
+        }
+        if let person {
+            customer = User(
+                id: customerId, email: "", name: person.name ?? "Customer", phoneNumber: person.phoneNumber,
+                profileImageURL: nil, accountType: .customer, createdAt: createdAt,
+                verifiedRestaurant: false, stripeAccountId: nil, mealsSaved: 0, co2Reduced: 0, foodRescued: 0
+            )
+        }
+    }
+}
+
+private struct RestaurantIDOnly: Decodable { let id: String }
 
 private struct OrderRow: Decodable {
     let id: String
@@ -545,8 +639,12 @@ private struct OrderRow: Decodable {
     let createdAt: Date
     let completedAt: Date?
 
+    let listings: OrderListingName?
+    let restaurants: OrderPlace?
+    let profiles: OrderPerson?
+
     enum CodingKeys: String, CodingKey {
-        case id, quantity, notes, status
+        case id, quantity, notes, status, listings, restaurants, profiles
         case listingId = "listing_id"
         case customerId = "customer_id"
         case restaurantId = "restaurant_id"
@@ -563,7 +661,7 @@ private struct OrderRow: Decodable {
         let now = Date()
         let start = pickupWindowStart ?? now
         let end = pickupWindowEnd ?? now.addingTimeInterval(3600)
-        return Order(
+        var order = Order(
             id: id,
             listingId: listingId ?? "",
             listing: nil,
@@ -583,6 +681,8 @@ private struct OrderRow: Decodable {
             notes: notes,
             paymentId: paymentId
         )
+        order.attach(item: listings, place: restaurants, person: profiles)
+        return order
     }
 
     private func dbStatusToOrderStatus(_ s: String) -> Order.OrderStatus {
@@ -596,57 +696,75 @@ private struct OrderRow: Decodable {
     }
 }
 
-// MARK: - Supabase row decodable for food_listings
+// MARK: - Supabase row decodable for listings
 
 private struct ListingRow: Decodable {
+    /// Listing columns plus the restaurant that posted it.
+    static let columns = "*, restaurants(name, address, latitude, longitude, image_url)"
+
     let id: String
     let restaurantId: String
     let title: String
-    let description: String
+    let description: String?
     let category: String
     let originalPrice: Double?
     let discountedPrice: Double?
     let isFree: Bool
     let quantity: Int
-    let quantityRemaining: Int
-    let pickupStart: Date
-    let pickupEnd: Date
+    let availableQuantity: Int
+    let pickupStartTime: Date?
+    let pickupEndTime: Date?
     let status: String
-    let dietaryInfo: [String]
-    let imageUrl: String?
-    let restaurantName: String?
-    let address: String?
+    let dietaryInfo: [String]?
+    let tags: [String]?
+    let imageUrls: [String]?
     let createdAt: Date
+    let restaurants: RestaurantJoin?
+
+    struct RestaurantJoin: Decodable {
+        let name: String
+        let address: String?
+        let latitude: Double?
+        let longitude: Double?
+        let imageUrl: String?
+        enum CodingKeys: String, CodingKey {
+            case name, address, latitude, longitude
+            case imageUrl = "image_url"
+        }
+    }
 
     enum CodingKeys: String, CodingKey {
-        case id, title, description, category, quantity, status, address
+        case id, title, description, category, quantity, status, tags, restaurants
         case restaurantId = "restaurant_id"
         case originalPrice = "original_price"
         case discountedPrice = "discounted_price"
         case isFree = "is_free"
-        case quantityRemaining = "quantity_remaining"
-        case pickupStart = "pickup_start"
-        case pickupEnd = "pickup_end"
+        case availableQuantity = "available_quantity"
+        case pickupStartTime = "pickup_start_time"
+        case pickupEndTime = "pickup_end_time"
         case dietaryInfo = "dietary_info"
-        case imageUrl = "image_url"
-        case restaurantName = "restaurant_name"
+        case imageUrls = "image_urls"
         case createdAt = "created_at"
     }
 
     func toFoodListing() -> FoodListing {
-        let cat = FoodListing.FoodCategory(rawValue: category.capitalized)
-            ?? FoodListing.FoodCategory.meals
-        let dietary = dietaryInfo.compactMap { FoodListing.DietaryInfo(rawValue: $0) }
+        // The database only has a few categories, so the one the restaurant picked is kept in tags
+        let cat = (tags ?? []).lazy.compactMap { FoodListing.FoodCategory(rawValue: $0) }.first
+            ?? FoodListing.FoodCategory(rawValue: category)
+            ?? .meals
+        let dietary = (dietaryInfo ?? []).compactMap { FoodListing.DietaryInfo(rawValue: $0) }
+        let start = pickupStartTime ?? createdAt
+        let end = pickupEndTime ?? start.addingTimeInterval(3600)
 
         let restaurant = Restaurant(
             id: restaurantId,
-            name: restaurantName ?? "Unknown Restaurant",
+            name: restaurants?.name ?? "Unknown Restaurant",
             description: "",
-            address: address ?? "",
-            location: .init(latitude: 0, longitude: 0),
+            address: restaurants?.address ?? "",
+            location: .init(latitude: restaurants?.latitude ?? 0, longitude: restaurants?.longitude ?? 0),
             phoneNumber: "",
             email: "",
-            imageURL: nil,
+            imageURL: restaurants?.imageUrl,
             coverImageURL: nil,
             cuisine: [],
             rating: 0,
@@ -661,20 +779,20 @@ private struct ListingRow: Decodable {
             restaurantId: restaurantId,
             restaurant: restaurant,
             title: title,
-            description: description,
+            description: description ?? "",
             category: cat,
-            imageURLs: imageUrl.map { [$0] } ?? [],
+            imageURLs: imageUrls ?? [],
             originalPrice: originalPrice ?? 0,
             discountedPrice: discountedPrice ?? 0,
             isFree: isFree,
             quantity: quantity,
-            availableQuantity: quantityRemaining,
-            pickupStartTime: pickupStart,
-            pickupEndTime: pickupEnd,
+            availableQuantity: availableQuantity,
+            pickupStartTime: start,
+            pickupEndTime: end,
             status: FoodListing.ListingStatus(rawValue: status) ?? .active,
             createdAt: createdAt,
-            expiresAt: pickupEnd,
-            tags: [],
+            expiresAt: end,
+            tags: tags ?? [],
             dietaryInfo: dietary
         )
     }

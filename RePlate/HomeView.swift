@@ -66,7 +66,7 @@ struct HomeView: View {
             .padding(.trailing, 20)
             .padding(.bottom, 100)
         }
-        .sheet(item: $selectedListing) { ListingDetailView(listing: $0) }
+        .sheet(item: $selectedListing, onDismiss: { Task { await viewModel.loadListings() } }) { ListingDetailView(listing: $0) }
         .sheet(isPresented: $showNotifications) { NotificationsView() }
         .sheet(isPresented: $showAIAssistant) {
             AIAssistantView().environmentObject(appState)
@@ -425,6 +425,8 @@ struct ListingDetailView: View {
     let listing: FoodListing
     @Environment(\.dismiss) var dismiss
     @State private var rating: Int = 0
+    @State private var showClaim = false
+    @State private var quantity = 1
 
     var body: some View {
         NavigationView {
@@ -481,18 +483,20 @@ struct ListingDetailView: View {
                             .padding(.top, 12)
 
                         HStack(alignment: .firstTextBaseline) {
-                            Text("$\(String(format: "%.2f", listing.discountedPrice))")
+                            Text(listing.isFree ? "Free" : "$\(String(format: "%.2f", listing.discountedPrice))")
                                 .font(.system(size: 32, weight: .bold, design: .rounded))
                                 .foregroundColor(Theme.Colors.primary)
-                            Text("$\(String(format: "%.2f", listing.originalPrice))")
-                                .font(.system(size: 15, weight: .medium))
-                                .foregroundColor(Theme.Colors.tertiaryLabel)
-                                .strikethrough()
-                                .padding(.leading, 4)
+                            if listing.originalPrice > listing.discountedPrice && !listing.isFree {
+                                Text("$\(String(format: "%.2f", listing.originalPrice))")
+                                    .font(.system(size: 15, weight: .medium))
+                                    .foregroundColor(Theme.Colors.tertiaryLabel)
+                                    .strikethrough()
+                                    .padding(.leading, 4)
+                            }
                             Spacer()
                             VStack(alignment: .trailing, spacing: 2) {
                                 Text("Pickup by").font(.system(size: 11)).foregroundColor(Theme.Colors.secondaryLabel)
-                                Text("8:00 PM").font(.system(size: 14, weight: .bold, design: .rounded)).foregroundColor(Theme.Colors.label)
+                                Text(listing.pickupEndTime.formatted(date: .omitted, time: .shortened)).font(.system(size: 14, weight: .bold, design: .rounded)).foregroundColor(Theme.Colors.label)
                             }
                         }
                         .padding(.top, 16)
@@ -515,10 +519,11 @@ struct ListingDetailView: View {
                         }
                         .padding(.top, 18)
 
-                        PrimaryButton("Reserve now · $\(String(format: "%.2f", listing.discountedPrice))") {
-                            hapticFeedback(.success)
-                            dismiss()
+                        PrimaryButton(listing.isFree ? "Claim for free" : "Reserve now · $\(String(format: "%.2f", listing.discountedPrice))") {
+                            hapticFeedback(.light)
+                            showClaim = true
                         }
+                        .disabled(listing.availableQuantity < 1)
                         .padding(.top, 20)
                     }
                     .padding(.horizontal, 20)
@@ -527,6 +532,9 @@ struct ListingDetailView: View {
             }
             .background(Theme.Colors.pageBackground)
             .navigationBarTitleDisplayMode(.inline)
+            .sheet(isPresented: $showClaim) {
+                ClaimListingSheet(onReserved: { dismiss() }, listing: listing, selectedQuantity: $quantity)
+            }
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Close") { dismiss() }.foregroundColor(Theme.Colors.primary)

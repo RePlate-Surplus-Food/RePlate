@@ -37,7 +37,7 @@ struct MessagesView: View {
         .refreshable {
             await viewModel.loadConversations()
         }
-        .sheet(item: $selectedConversation) { conversation in
+        .sheet(item: $selectedConversation, onDismiss: { Task { await viewModel.loadConversations() } }) { conversation in
             ConversationView(conversation: conversation)
         }
     }
@@ -199,6 +199,7 @@ struct ConversationView: View {
     @State private var messageText   = ""
     @State private var messages: [Message] = []
     @State private var currentUserId = ""
+    @State private var sendFailed    = false
     @State private var showOrderInfo = false
     // §1.2: UGC — must provide report/block mechanism for all user-generated messaging
     @State private var showReportMenu   = false
@@ -254,8 +255,16 @@ struct ConversationView: View {
             .navigationTitle(restaurantName)
             .navigationBarTitleDisplayMode(.inline)
             .task {
-                currentUserId = supabase.auth.currentSession?.user.id.uuidString ?? ""
-                await loadMessages()
+                currentUserId = supabase.auth.currentSession?.user.id.uuidString.lowercased() ?? ""
+                while !Task.isCancelled {
+                    await loadMessages()
+                    try? await Task.sleep(nanoseconds: 3_000_000_000)
+                }
+            }
+            .alert("Message Not Sent", isPresented: $sendFailed) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Check your connection and try again.")
             }
             .sheet(isPresented: $showOrderInfo) { OrderInfoSheet(order: conversation.order) }
             .confirmationDialog("Report or Block", isPresented: $showReportMenu, titleVisibility: .visible) {
@@ -381,28 +390,30 @@ struct ConversationView: View {
         Task {
             struct MsgInsert: Encodable {
                 let conversationId: String
-                let topic: String
                 let senderId: String
-                let msgExtension: String
                 let content: String
                 let messageType: String
                 enum CodingKeys: String, CodingKey {
-                    case topic, content
+                    case content
                     case conversationId = "conversation_id"
                     case senderId = "sender_id"
-                    case msgExtension = "extension"
                     case messageType = "message_type"
                 }
             }
             let payload = MsgInsert(
                 conversationId: conversation.id,
-                topic: conversation.id,
                 senderId: currentUserId,
-                msgExtension: "chat",
                 content: content,
                 messageType: "text"
             )
-            try? await supabase.from("messages").insert(payload).execute()
+            do {
+                try await supabase.from("messages").insert(payload).execute()
+                await loadMessages()
+            } catch {
+                messages.removeAll { $0.id == optimistic.id }
+                messageText = content
+                sendFailed = true
+            }
         }
     }
 
@@ -411,7 +422,7 @@ struct ConversationView: View {
             let id: String
             let senderId: String
             let content: String
-            let createdAt: String
+            let createdAt: Date
             let read: Bool
             let messageType: String
             enum CodingKeys: String, CodingKey {
@@ -428,7 +439,6 @@ struct ConversationView: View {
                 .eq("conversation_id", value: conversation.id)
                 .order("created_at", ascending: true)
                 .execute().value
-            let iso = ISO8601DateFormatter()
             messages = rows.map { row in
                 Message(
                     id: row.id,
@@ -436,7 +446,7 @@ struct ConversationView: View {
                     senderId: row.senderId,
                     receiverId: "",
                     content: row.content,
-                    timestamp: iso.date(from: row.createdAt) ?? Date(),
+                    timestamp: row.createdAt,
                     read: row.read,
                     messageType: Message.MessageType(rawValue: row.messageType) ?? .text
                 )
