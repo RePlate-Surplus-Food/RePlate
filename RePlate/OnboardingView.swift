@@ -21,7 +21,7 @@ struct RePlateIconView: View {
     var size: CGFloat = 80
 
     var body: some View {
-        Image("RePlateLogo")
+        Image("OliveLogo")
             .resizable()
             .scaledToFit()
             .frame(width: size, height: size)
@@ -34,9 +34,13 @@ struct OnboardingView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Olive")
-                .font(Theme.display(28, .semibold))
-                .foregroundColor(Theme.Colors.label)
+            HStack(spacing: 4) {
+                RePlateIconView(size: 52)
+                    .accessibilityHidden(true)
+                Text("Olive")
+                    .font(Theme.display(28, .semibold))
+                    .foregroundColor(Theme.Colors.label)
+            }
 
             OliveBranch()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -56,8 +56,8 @@ struct SplashScreenView: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            OliveBranch(whole: true)
-                .frame(width: 280, height: 320)
+            RePlateIconView(size: 220)
+                .accessibilityHidden(true)
             Text("Olive")
                 .font(Theme.display(34, .semibold))
                 .foregroundColor(Theme.Colors.label)
