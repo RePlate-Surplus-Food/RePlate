@@ -698,19 +698,20 @@ private struct HoursRow: View {
                         entry.isExpanded.toggle()
                     }
                 } label: {
-                    HStack(spacing: 10) {
+                    HStack(spacing: 6) {
                         Text(entry.day)
                             .font(.system(size: 15, weight: .semibold, design: .rounded))
                             .foregroundColor(Theme.Colors.label)
-                            .frame(width: 92, alignment: .leading)
+                            .frame(width: 86, alignment: .leading)
 
-                        Spacer()
+                        Spacer(minLength: 0)
 
                         if entry.isOpen {
                             Text("\(timeFormatter.string(from: entry.openTime)) – \(timeFormatter.string(from: entry.closeTime))")
                                 .font(.system(size: 13, weight: .medium, design: .rounded))
                                 .foregroundColor(Theme.Colors.primary)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.8)
 
                             Image(systemName: entry.isExpanded ? "chevron.up" : "chevron.down")
                                 .font(.system(size: 11, weight: .semibold))
@@ -722,13 +723,13 @@ private struct HoursRow: View {
                                 .foregroundColor(Theme.Colors.secondaryLabel)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
-                                .background(Color(.systemGray5))
+                                .background(Theme.Colors.primary.opacity(0.12))
                                 .clipShape(Capsule())
                         }
                     }
                     .padding(.vertical, 14)
-                    .padding(.leading, 16)
-                    .padding(.trailing, 10)
+                    .padding(.leading, 14)
+                    .padding(.trailing, 6)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -737,7 +738,7 @@ private struct HoursRow: View {
                 Toggle("", isOn: $entry.isOpen)
                     .labelsHidden()
                     .tint(Theme.Colors.primary)
-                    .padding(.trailing, 16)
+                    .padding(.trailing, 12)
                     .onChange(of: entry.isOpen) { _, open in
                         if !open {
                             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
@@ -794,7 +795,7 @@ struct OperatingHoursTable: View {
                 }
             }
         }
-        .background(Theme.Colors.pageBackground)
+        .background(Theme.Colors.creamCard)
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(color: Color.black.opacity(0.05), radius: 10, y: 3)
     }

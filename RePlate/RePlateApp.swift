@@ -81,16 +81,16 @@ class RePlateAppDelegate: NSObject, UIApplicationDelegate {
         let navAppearance = UINavigationBarAppearance()
         navAppearance.configureWithTransparentBackground()
         navAppearance.titleTextAttributes = [
-            .foregroundColor: UIColor.white,
+            .foregroundColor: UIColor.label,
             .font: UIFont.systemFont(ofSize: 17, weight: .bold)
         ]
         navAppearance.largeTitleTextAttributes = [
-            .foregroundColor: UIColor.white
+            .foregroundColor: UIColor.label
         ]
         UINavigationBar.appearance().standardAppearance   = navAppearance
         UINavigationBar.appearance().scrollEdgeAppearance = navAppearance
         UINavigationBar.appearance().compactAppearance    = navAppearance
-        UINavigationBar.appearance().tintColor            = UIColor(Color(hex: "5db996"))
+        UINavigationBar.appearance().tintColor            = UIColor(Theme.Colors.primary)
 
         // Tab bar: we use a custom floating CustomTabBar so the system UITabBar
         // must be fully hidden. .page TabView style suppresses the bar's UI but on

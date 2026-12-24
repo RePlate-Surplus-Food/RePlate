@@ -315,12 +315,9 @@ struct SignInView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button { dismiss() } label: {
-                        ZStack {
-                            Circle().fill(Color(.systemGray6)).frame(width: 36, height: 36)
-                            Image(systemName: "chevron.left")
+                        Image(systemName: "chevron.left")
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundColor(Theme.Colors.secondaryLabel)
-                        }
                     }
                 }
             }
@@ -384,11 +381,11 @@ struct SignInView: View {
 
     private var orDivider: some View {
         HStack(spacing: 12) {
-            Rectangle().fill(Color(.systemGray5)).frame(height: 1)
+            Rectangle().fill(Theme.Colors.primary.opacity(0.18)).frame(height: 1)
             Text("or")
                 .font(.system(size: 13, weight: .medium, design: .rounded))
-                .foregroundColor(Theme.Colors.tertiaryLabel)
-            Rectangle().fill(Color(.systemGray5)).frame(height: 1)
+                .foregroundColor(Theme.Colors.secondaryLabel)
+            Rectangle().fill(Theme.Colors.primary.opacity(0.18)).frame(height: 1)
         }
         .padding(.vertical, 20)
     }
@@ -479,7 +476,7 @@ struct SignInView: View {
     private var demoHint: some View {
         Text("Don't have an account? Go back and sign up.")
             .font(.system(size: 12, weight: .medium))
-            .foregroundColor(Theme.Colors.tertiaryLabel)
+            .foregroundColor(Theme.Colors.secondaryLabel)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
             .padding(.top, 20)
@@ -565,7 +562,7 @@ struct SignUpView: View {
                     locationPermissionButton.padding(.bottom, 8)
                     Text("We need your location to show surplus food near you")
                         .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(Theme.Colors.tertiaryLabel)
+                        .foregroundColor(Theme.Colors.secondaryLabel)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 20)
@@ -578,11 +575,11 @@ struct SignUpView: View {
                         } label: {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 6)
-                                    .fill(agreedToTerms ? Theme.Colors.primary : Color(.systemGray6))
+                                    .fill(agreedToTerms ? Theme.Colors.primary : Theme.Colors.creamCard)
                                     .frame(width: 22, height: 22)
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 6)
-                                            .stroke(agreedToTerms ? Color.clear : Color(.systemGray4), lineWidth: 1.5)
+                                            .stroke(agreedToTerms ? Color.clear : Theme.Colors.primary.opacity(0.18), lineWidth: 1.5)
                                     )
                                 if agreedToTerms {
                                     Image(systemName: "checkmark")
@@ -616,7 +613,7 @@ struct SignUpView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .frame(height: 56)
-                        .background(agreedToTerms ? Theme.Colors.primary : Color(.systemGray4))
+                        .background(agreedToTerms ? Theme.Colors.primary : Theme.Colors.primary.opacity(0.65))
                         .clipShape(RoundedRectangle(cornerRadius: 20))
                         .shadow(color: Theme.Colors.primary.opacity(agreedToTerms ? 0.30 : 0), radius: 12, y: 5)
                     }
@@ -632,12 +629,9 @@ struct SignUpView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button { dismiss() } label: {
-                        ZStack {
-                            Circle().fill(Color(.systemGray6)).frame(width: 36, height: 36)
-                            Image(systemName: "chevron.left")
+                        Image(systemName: "chevron.left")
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundColor(Theme.Colors.secondaryLabel)
-                        }
                     }
                 }
             }
@@ -667,7 +661,7 @@ struct SignUpView: View {
             } label: {
                 ZStack {
                     Circle()
-                        .fill(Color(.systemGray6))
+                        .fill(Theme.Colors.creamCard)
                         .frame(width: 96, height: 96)
                     if let avatarImage {
                         avatarImage
@@ -677,12 +671,12 @@ struct SignUpView: View {
                             .clipShape(Circle())
                     } else {
                         Circle()
-                            .strokeBorder(Color(.systemGray4),
+                            .strokeBorder(Theme.Colors.primary.opacity(0.18),
                                           style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
                             .frame(width: 96, height: 96)
                         Image(systemName: "camera.fill")
                             .font(.system(size: 28, weight: .medium))
-                            .foregroundColor(Theme.Colors.tertiaryLabel)
+                            .foregroundColor(Theme.Colors.secondaryLabel)
                     }
                     // Camera badge overlay
                     ZStack {
@@ -722,7 +716,7 @@ struct SignUpView: View {
             .background(
                 locationGranted
                     ? Theme.Colors.primary.opacity(0.12)
-                    : Color(.systemGray6)
+                    : Theme.Colors.creamCard
             )
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .overlay(
@@ -871,12 +865,9 @@ struct RestaurantSignUpView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button { dismiss() } label: {
-                        ZStack {
-                            Circle().fill(Color(.systemGray6)).frame(width: 36, height: 36)
-                            Image(systemName: "xmark")
+                        Image(systemName: "xmark")
                                 .font(.system(size: 12, weight: .bold))
                                 .foregroundColor(Theme.Colors.secondaryLabel)
-                        }
                     }
                 }
             }
@@ -911,7 +902,7 @@ struct RestaurantSignUpView: View {
                     Capsule()
                         .fill(s <= step
                               ? Theme.Colors.primary
-                              : Color(.systemGray5))
+                              : Theme.Colors.primary.opacity(0.18))
                         .frame(height: 5)
                         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: step)
                 }
@@ -920,12 +911,11 @@ struct RestaurantSignUpView: View {
 
             Text(stepLabel)
                 .font(.system(size: 12, weight: .bold, design: .rounded))
-                .foregroundColor(Theme.Colors.tertiaryLabel)
+                .foregroundColor(Theme.Colors.secondaryLabel)
         }
         .padding(.vertical, 14)
         .background(
-            Color(.systemBackground)
-                .shadow(color: Color.black.opacity(0.04), radius: 4, y: 2)
+            Theme.Colors.pageBackground
         )
     }
 
@@ -991,7 +981,7 @@ struct RestaurantSignUpView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("CUISINE TYPE")
                     .font(.system(size: 10, weight: .black, design: .rounded))
-                    .foregroundColor(Theme.Colors.tertiaryLabel)
+                    .foregroundColor(Theme.Colors.secondaryLabel)
                     .tracking(1.2)
 
                 LazyVGrid(
@@ -1014,7 +1004,7 @@ struct RestaurantSignUpView: View {
                                 .background(
                                     cuisineType == type
                                         ? Theme.Colors.primary
-                                        : Color(.systemGray6)
+                                        : Theme.Colors.creamCard
                                 )
                                 .clipShape(RoundedRectangle(cornerRadius: 14))
                         }
@@ -1057,24 +1047,24 @@ struct RestaurantSignUpView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("ADDRESS")
                         .font(.system(size: 10, weight: .black, design: .rounded))
-                        .foregroundColor(Theme.Colors.tertiaryLabel)
+                        .foregroundColor(Theme.Colors.secondaryLabel)
                         .tracking(1.2)
 
-                    VStack(spacing: 2) {
+                    VStack(spacing: 0) {
                         // Street line 1
                         addressBox(placeholder: "Street address", text: $streetLine1)
-                        Divider().background(Color(.systemGray4))
+                        Rectangle().fill(Theme.Colors.primary.opacity(0.18)).frame(height: 1)
                         // Street line 2
                         addressBox(placeholder: "Apt, suite, floor (optional)", text: $streetLine2)
-                        Divider().background(Color(.systemGray4))
+                        Rectangle().fill(Theme.Colors.primary.opacity(0.18)).frame(height: 1)
                         // City / State / ZIP row
                         HStack(spacing: 0) {
                             addressBox(placeholder: "City", text: $city)
                                 .frame(maxWidth: .infinity)
-                            Divider().background(Color(.systemGray4)).frame(height: 48)
+                            Rectangle().fill(Theme.Colors.primary.opacity(0.18)).frame(width: 1, height: 48)
                             addressBox(placeholder: "State", text: $addressState)
                                 .frame(width: 72)
-                            Divider().background(Color(.systemGray4)).frame(height: 48)
+                            Rectangle().fill(Theme.Colors.primary.opacity(0.18)).frame(width: 1, height: 48)
                             addressBox(placeholder: "ZIP", text: $zipCode, keyboard: .numberPad)
                                 .frame(width: 80)
                         }
@@ -1082,14 +1072,14 @@ struct RestaurantSignUpView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                     .overlay(
                         RoundedRectangle(cornerRadius: 16)
-                            .stroke(Color(.systemGray4), lineWidth: 1)
+                            .stroke(Theme.Colors.primary.opacity(0.18), lineWidth: 1)
                     )
                 }
                 // Auto-formatted phone
                 VStack(alignment: .leading, spacing: 6) {
                     Text("PHONE NUMBER")
                         .font(.system(size: 10, weight: .black, design: .rounded))
-                        .foregroundColor(Theme.Colors.tertiaryLabel).tracking(1.2)
+                        .foregroundColor(Theme.Colors.secondaryLabel).tracking(1.2)
                     HStack {
                         TextField("(555) 123-4567", text: $rawPhone)
                             .keyboardType(.numberPad)
@@ -1104,14 +1094,14 @@ struct RestaurantSignUpView: View {
                         }
                     }
                     .padding(.horizontal, 18).padding(.vertical, 16)
-                    .background(Color(.systemGray6))
+                    .background(Theme.Colors.creamCard)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                 }
                 // Per-day hours table
                 VStack(alignment: .leading, spacing: 8) {
                     Text("BUSINESS HOURS")
                         .font(.system(size: 10, weight: .black, design: .rounded))
-                        .foregroundColor(Theme.Colors.tertiaryLabel)
+                        .foregroundColor(Theme.Colors.secondaryLabel)
                         .tracking(1.2)
                     OperatingHoursTable(schedule: $schedule)
                     HStack(spacing: 6) {
@@ -1161,7 +1151,7 @@ struct RestaurantSignUpView: View {
                         .foregroundColor(locationGranted ? Color(hex:"118b50") : Theme.Colors.tertiaryLabel)
                 }
                 .padding(14)
-                .background(Color(.systemGray6))
+                .background(Theme.Colors.creamCard)
                 .clipShape(RoundedRectangle(cornerRadius: 18))
             }
 
@@ -1237,10 +1227,10 @@ struct RestaurantSignUpView: View {
                     Spacer()
                     Image(systemName: "chevron.right")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(Theme.Colors.tertiaryLabel)
+                        .foregroundColor(Theme.Colors.secondaryLabel)
                 }
                 .padding(14)
-                .background(Color(.systemGray6))
+                .background(Theme.Colors.creamCard)
                 .clipShape(RoundedRectangle(cornerRadius: 18))
             }
 
@@ -1252,11 +1242,11 @@ struct RestaurantSignUpView: View {
                 } label: {
                     ZStack {
                         RoundedRectangle(cornerRadius: 6)
-                            .fill(agreedToTerms ? Theme.Colors.primary : Color(.systemGray6))
+                            .fill(agreedToTerms ? Theme.Colors.primary : Theme.Colors.creamCard)
                             .frame(width: 22, height: 22)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 6)
-                                    .stroke(agreedToTerms ? Color.clear : Color(.systemGray4), lineWidth: 1.5)
+                                    .stroke(agreedToTerms ? Color.clear : Theme.Colors.primary.opacity(0.18), lineWidth: 1.5)
                             )
                         if agreedToTerms {
                             Image(systemName: "checkmark")
@@ -1296,7 +1286,7 @@ struct RestaurantSignUpView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .frame(height: 56)
-                    .background(agreedToTerms ? Theme.Colors.primary : Color(.systemGray4))
+                    .background(agreedToTerms ? Theme.Colors.primary : Theme.Colors.primary.opacity(0.65))
                     .clipShape(RoundedRectangle(cornerRadius: 20))
                     .shadow(color: Theme.Colors.primary.opacity(agreedToTerms ? 0.3 : 0), radius: 10, y: 5)
                 }
@@ -1317,7 +1307,7 @@ struct RestaurantSignUpView: View {
             .font(.system(size: 15, design: .rounded))
             .padding(.horizontal, 14)
             .padding(.vertical, 14)
-            .background(Color(.systemGray6))
+            .background(Theme.Colors.creamCard)
     }
 
     private func stepHeading(title: String, subtitle: String) -> some View {
@@ -1376,7 +1366,7 @@ struct RestaurantSignUpView: View {
                 .foregroundColor(Theme.Colors.secondaryLabel)
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
-                .background(Color(.systemGray6))
+                .background(Theme.Colors.creamCard)
                 .clipShape(RoundedRectangle(cornerRadius: 20))
         }
     }
@@ -1398,7 +1388,7 @@ struct RestaurantSignUpView: View {
     private func strengthColor(bar: Int) -> Color {
         let filled = min(password.count / 3, 4)
         let palette: [Color] = [.red, .orange, Color(hex: "5db996"), Color(hex: "118b50")]
-        return bar < filled ? palette[min(filled - 1, palette.count - 1)] : Color(.systemGray5)
+        return bar < filled ? palette[min(filled - 1, palette.count - 1)] : Theme.Colors.primary.opacity(0.18)
     }
 
     private func createAccount() async {
@@ -1511,7 +1501,7 @@ struct AuthLabeledField: View {
             .font(.system(size: 16, weight: .regular))
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
-            .background(Color(.systemGray6))
+            .background(Theme.Colors.creamCard)
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .overlay(
                 RoundedRectangle(cornerRadius: 16)
