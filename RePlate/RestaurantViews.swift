@@ -24,13 +24,14 @@ struct RestaurantDashboardView: View {
     @State private var selectedOrder: Order? = nil
     @State private var selectedListing: FoodListing? = nil
     @State private var listingToRemove: FoodListing? = nil
+    @State private var saveError: String? = nil
 
     private var isVerified: Bool {
         appState.currentUser?.verifiedRestaurant ?? false
     }
 
     private var restaurantDisplayName: String {
-        appState.currentUser?.name ?? "Verde Bistro"
+        appState.currentUser?.name ?? "Your restaurant"
     }
 
     var body: some View {
@@ -51,7 +52,7 @@ struct RestaurantDashboardView: View {
         }
         .oliveScreen()
         .task { await viewModel.loadDashboard() }
-        .sheet(isPresented: $showPostListing) { PostSurplusView() }
+        .sheet(isPresented: $showPostListing, onDismiss: reload) { PostSurplusView() }
         .sheet(isPresented: $showInsights) { RestaurantInsightsView() }
         .sheet(isPresented: $showVerificationGate) { VerificationGateView() }
         .sheet(isPresented: $showSettings) { RestaurantSettingsView() }
@@ -59,44 +60,60 @@ struct RestaurantDashboardView: View {
         .sheet(isPresented: $showConnectOnboarding) { ConnectOnboardingView() }
         .sheet(isPresented: $showMenuScanner) {
             MenuScannerView { scannedItems in
-                let now = Date()
-                let pickup5pm = Calendar.current.date(bySettingHour: 17, minute: 0, second: 0, of: now) ?? now.addingTimeInterval(3600)
-                let pickup9pm = Calendar.current.date(bySettingHour: 21, minute: 0, second: 0, of: now) ?? now.addingTimeInterval(7200)
-                let restaurantId = appState.currentUser?.id ?? "restaurant"
-
-                let newListings: [FoodListing] = scannedItems.compactMap { item in
-                    guard let originalPrice = Double(item.price.replacingOccurrences(of: ",", with: ".")) else { return nil }
-                    return FoodListing(
-                        id: UUID().uuidString,
-                        restaurantId: restaurantId,
-                        restaurant: nil,
-                        title: item.name,
-                        description: item.description.isEmpty ? "Freshly rescued from today's menu" : item.description,
-                        category: item.category,
-                        imageURLs: [],
-                        originalPrice: originalPrice,
-                        discountedPrice: round(originalPrice * 0.6 * 100) / 100,
-                        isFree: false,
-                        quantity: 5,
-                        availableQuantity: 5,
-                        pickupStartTime: pickup5pm,
-                        pickupEndTime: pickup9pm,
-                        status: .active,
-                        createdAt: now,
-                        expiresAt: pickup9pm,
-                        tags: [],
-                        dietaryInfo: []
-                    )
-                }
-                withAnimation { viewModel.activeListings.append(contentsOf: newListings) }
+                Task { await post(scannedItems) }
             }
         }
-        .sheet(item: $selectedOrder) { order in
+        .sheet(item: $selectedOrder, onDismiss: reload) { order in
             RestaurantOrderDetailView(order: order)
         }
-        .sheet(item: $selectedListing) { listing in
+        .sheet(item: $selectedListing, onDismiss: reload) { listing in
             EditListingView(listing: listing)
         }
+        .alert("Not Saved", isPresented: Binding(get: { saveError != nil },
+                                                set: { if !$0 { saveError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(saveError ?? "")
+        }
+    }
+
+    private func reload() {
+        Task { await viewModel.loadDashboard() }
+    }
+
+    /// Posts the items picked from a scanned menu: 40% off, 5 of each, pickup tonight.
+    private func post(_ items: [ScannedMenuItem]) async {
+        let cal = Calendar.current
+        var start = cal.date(bySettingHour: 17, minute: 0, second: 0, of: Date()) ?? Date()
+        var end = cal.date(bySettingHour: 21, minute: 0, second: 0, of: Date()) ?? Date()
+        if end <= Date() {
+            start = cal.date(byAdding: .day, value: 1, to: start) ?? start
+            end = cal.date(byAdding: .day, value: 1, to: end) ?? end
+        }
+        var skipped = 0
+        for item in items {
+            guard let price = Double(item.price.replacingOccurrences(of: ",", with: ".")) else {
+                skipped += 1
+                continue
+            }
+            // A fresh one each time: it clears itself shortly after posting
+            let poster = PostListingViewModel()
+            poster.title = item.name
+            poster.description = item.description.isEmpty ? "Freshly rescued from today's menu" : item.description
+            poster.category = item.category
+            poster.originalPrice = String(format: "%.2f", price)
+            poster.discountedPrice = String(format: "%.2f", price * 0.6)
+            poster.quantity = "5"
+            poster.pickupStartTime = start
+            poster.pickupEndTime = end
+            await poster.postListing()
+            if let error = poster.postError {
+                saveError = error
+                break
+            }
+        }
+        if skipped > 0 { saveError = "\(skipped) item(s) had no readable price and weren't posted." }
+        await viewModel.loadDashboard()
     }
 
     // MARK: - Main Content
@@ -222,11 +239,16 @@ struct RestaurantDashboardView: View {
             viewModel.activeListings.removeAll { $0.id == listing.id }
         }
         Task {
-            try? await supabase
-                .from("listings")
-                .delete()
-                .eq("id", value: listing.id)
-                .execute()
+            do {
+                try await supabase
+                    .from("listings")
+                    .delete()
+                    .eq("id", value: listing.id)
+                    .execute()
+            } catch {
+                saveError = "\(listing.title) couldn't be deleted. Please try again."
+                await viewModel.loadDashboard()
+            }
         }
     }
 }
@@ -1170,12 +1192,13 @@ class RestaurantOrdersViewModel: ObservableObject {
         confirmedOrderId = order.id
         showPickupConfirmed = true
         Task {
-            try? await supabase
-                .from("orders")
-                .update(["status": "completed",
-                         "completed_at": ISO8601DateFormatter().string(from: Date())])
-                .eq("id", value: order.id)
-                .execute()
+            do {
+                try await OrderStore.setStatus("completed", orderId: order.id)
+            } catch {
+                showPickupConfirmed = false
+                await loadOrders()
+                return
+            }
             try? await Task.sleep(nanoseconds: 2_000_000_000)
             showPickupConfirmed = false
             confirmedOrderId = nil
@@ -1409,7 +1432,9 @@ struct RestaurantOrdersView: View {
             .task {
                 await viewModel.loadOrders()
             }
-            .sheet(item: $selectedOrder)       { order in RestaurantOrderDetailView(order: order) }
+            .sheet(item: $selectedOrder, onDismiss: { Task { await viewModel.loadOrders() } }) { order in
+                RestaurantOrderDetailView(order: order)
+            }
             .sheet(item: $messageOrder)        { order in MessageCustomerView(order: order) }
             .sheet(isPresented: $showRepostListing) { PostSurplusView() }
 
@@ -1637,10 +1662,10 @@ struct RestaurantProfileView: View {
     @State private var showLocationPickup     = false
     @State private var showConnectOnboarding  = false
     @State private var showNotifications      = false
-    @State private var showStaffAccounts      = false
     @State private var showHelpCenter         = false
     @State private var showContactSupport     = false
     @State private var showSignOutConfirm     = false
+    @State private var impact                 = Impact()
 
     private var restaurantName: String { appState.currentUser?.name ?? "Your Restaurant" }
     private var isVerified: Bool { appState.currentUser?.verifiedRestaurant ?? false }
@@ -1654,7 +1679,10 @@ struct RestaurantProfileView: View {
             .padding(.bottom, 100)
         }
         .oliveScreen()
-        .task { await profileVM.load() }
+        .task {
+            await profileVM.load()
+            impact = Impact.total(await Impact.restaurantRows())
+        }
         .sheet(isPresented: $showRestaurantDetails)  {
             RestaurantDetailsEditView()
                 .onDisappear { Task { await profileVM.load() } }
@@ -1665,7 +1693,6 @@ struct RestaurantProfileView: View {
         }
         .sheet(isPresented: $showConnectOnboarding)  { ConnectOnboardingView() }
         .sheet(isPresented: $showNotifications)      { NotificationsPreferencesView() }
-        .sheet(isPresented: $showStaffAccounts)      { StaffAccountsView() }
         .sheet(isPresented: $showHelpCenter)         { HelpCenterView() }
         .sheet(isPresented: $showContactSupport)     { ContactSupportView() }
         .alert("Sign Out?", isPresented: $showSignOutConfirm) {
@@ -1734,7 +1761,6 @@ struct RestaurantProfileView: View {
                 label: "Preferences",
                 rows: [
                     ("bell.fill",        "Notifications",      "Push and email preferences", { showNotifications = true }),
-                    ("person.2.fill",    "Staff Accounts",     "Manage team access",         { showStaffAccounts = true }),
                 ]
             )
             .padding(.horizontal, 20)
@@ -1819,11 +1845,11 @@ struct RestaurantProfileView: View {
     // MARK: Quick Stats
     private var quickStats: some View {
         HStack(spacing: 0) {
-            profileStatCell(value: "\(appState.currentUser?.mealsSaved ?? 0)", label: "Meals Saved")
+            profileStatCell(value: "\(impact.meals)", label: "Meals Saved")
             Divider().frame(height: 40)
-            profileStatCell(value: String(format: "%.1f", appState.currentUser?.co2Reduced ?? 0), label: "kg CO₂ Saved")
+            profileStatCell(value: String(format: "%.0f", impact.co2), label: "kg CO₂ (est.)")
             Divider().frame(height: 40)
-            profileStatCell(value: String(format: "%.1f", appState.currentUser?.foodRescued ?? 0), label: "kg Rescued")
+            profileStatCell(value: String(format: "$%.0f", impact.money), label: "Earned")
         }
         .padding(.vertical, 18)
         .oliveCard()

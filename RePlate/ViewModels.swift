@@ -123,16 +123,20 @@ class RestaurantDashboardViewModel: ObservableObject {
             pendingOrders = rows.map { $0.toOrder() }
         }
         hasUnreadNotifications = false
+        let today = Impact.total(await Impact.restaurantRows().filter { Calendar.current.isDateInToday($0.createdAt) })
         todayStats = DashboardStats(
             activeListings: activeListings.count,
             pendingOrders: pendingOrders.count,
-            revenueToday: 0,
-            mealsSaved: 0,
-            co2Reduced: 0
+            revenueToday: today.money,
+            mealsSaved: today.meals,
+            co2Reduced: today.co2
         )
     }
     
     func refreshDashboard() async {
+        if let uid = supabase.auth.currentSession?.user.id.uuidString {
+            await RePlateAuthService.shared.loadProfile(userId: uid)
+        }
         await loadDashboard()
     }
 }
@@ -206,37 +210,20 @@ class PostListingViewModel: ObservableObject {
         showSuccess = false
         defer { isPosting = false }
 
-        guard let uid = supabase.auth.currentSession?.user.id.uuidString else { return }
-
-        struct RestaurantFields: Decodable {
-            let id: String
-        }
-        var restaurantId = ""
-        if let row: RestaurantFields = try? await supabase
-            .from("restaurants")
-            .select("id")
-            .eq("owner_id", value: uid)
-            .single()
-            .execute()
-            .value {
-            restaurantId = row.id
-        }
-
-        guard !restaurantId.isEmpty else {
+        guard let restaurantId = try? await RestaurantStore.mine() else {
             postError = "We couldn't find your restaurant profile. Add your details under Profile, Restaurant Details, then try again."
             return
         }
 
-        // Upload first listing photo if provided
+        // Upload the photo first: a listing shouldn't go out without the one that was chosen
         var uploadedImageUrls: [String] = []
-        if let firstImage = selectedImages.first,
-           let jpegData = firstImage.jpegData(compressionQuality: 0.8) {
-            let imagePath = "\(uid)/\(UUID().uuidString).jpg"
-            try? await supabase.storage.from("listing-images")
-                .upload(imagePath, data: jpegData,
-                        options: FileOptions(contentType: "image/jpeg", upsert: false))
-            if let imageUrl = try? supabase.storage.from("listing-images").getPublicURL(path: imagePath) {
-                uploadedImageUrls = [imageUrl.absoluteString]
+        if let jpegData = selectedImages.first?.jpegData(compressionQuality: 0.8) {
+            do {
+                uploadedImageUrls = [try await ImageStore.upload(
+                    jpegData, bucket: "listing-images", name: "\(UUID().uuidString).jpg")]
+            } catch {
+                postError = "The photo couldn't be uploaded. \(error.localizedDescription)"
+                return
             }
         }
 
@@ -361,11 +348,11 @@ class OrdersViewModel: ObservableObject {
         }
         hapticFeedback(.success)
         Task {
-            try? await supabase
-                .from("orders")
-                .update(["status": "cancelled"])
-                .eq("id", value: order.id)
-                .execute()
+            do {
+                try await OrderStore.setStatus("cancelled", orderId: order.id)
+            } catch {
+                await loadOrders()
+            }
         }
     }
 
@@ -409,28 +396,10 @@ class ProfileViewModel: ObservableObject {
             return
         }
 
-        try? await Task.sleep(nanoseconds: 500_000_000)
-
         // Load from auth service
         user = RePlateAuthService.shared.currentUser
     }
     
-    func updateProfile(name: String, email: String, phoneNumber: String?) async {
-        isLoading = true
-        defer { isLoading = false }
-        RePlateAuthService.shared.updateCurrentUser(name: name, email: email, phoneNumber: phoneNumber)
-        hapticFeedback(.success)
-        await loadProfile()
-    }
-    
-    func exportData() async {
-        // Export user data
-        hapticFeedback(.success)
-    }
-    
-    func deleteAccount() async {
-        _ = await RePlateAuthService.shared.deleteAccount()
-    }
 }
 
 // MARK: - Messages View Model

@@ -22,7 +22,10 @@ struct PostSurplusView: View {
     @State private var showSuccess  = false
 
     // Step 1
-    @State private var hasPhoto     = false  // simulated
+    @State private var showCamera   = false
+    @State private var showLibrary  = false
+    private var photo: UIImage? { listingVM.selectedImages.first }
+    private var hasPhoto: Bool { photo != nil }
 
     // Step 2
     @State private var title        = ""
@@ -199,6 +202,12 @@ struct PostSurplusView: View {
                 RoundedRectangle(cornerRadius: 32)
                     .stroke(Theme.Colors.primary.opacity(0.22),
                             style: StrokeStyle(lineWidth: 2, dash: [10, 6]))
+                if let photo {
+                    Color.clear
+                        .frame(height: 220)
+                        .overlay { Image(uiImage: photo).resizable().scaledToFill() }
+                        .clipShape(RoundedRectangle(cornerRadius: 32))
+                } else {
                 VStack(spacing: 16) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 24)
@@ -221,15 +230,26 @@ struct PostSurplusView: View {
                     }
                 }
                 .padding(.vertical, 44)
+                }
             }
 
             VStack(spacing: 12) {
-                actionButton(label: "Take Photo", icon: "camera.fill", style: .gradient) {
-                    hapticFeedback(.medium); hasPhoto = true
+                if CameraPicker.isAvailable {
+                    actionButton(label: "Take Photo", icon: "camera.fill", style: .gradient) {
+                        hapticFeedback(.medium); showCamera = true
+                    }
                 }
                 actionButton(label: "Choose from Gallery", icon: "photo.fill.on.rectangle.fill", style: .gray) {
-                    hapticFeedback(.light); hasPhoto = true
+                    hapticFeedback(.light); showLibrary = true
                 }
+            }
+            .sheet(isPresented: $showLibrary) {
+                PHPickerBridge { images in
+                    if let image = images.first { listingVM.selectedImages = [image] }
+                }
+            }
+            .fullScreenCover(isPresented: $showCamera) {
+                CameraPicker { listingVM.selectedImages = [$0] }.ignoresSafeArea()
             }
 
             accentNextButton(label: "Next Step") { advance() }
@@ -637,10 +657,8 @@ struct PostSurplusView: View {
                 // Photo placeholder
                 ZStack {
                     Theme.Colors.sand.opacity(0.35)
-                    if hasPhoto {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 36))
-                            .foregroundColor(Theme.Colors.primary.opacity(0.6))
+                    if let photo {
+                        Color.clear.overlay { Image(uiImage: photo).resizable().scaledToFill() }
                     } else {
                         VStack(spacing: 6) {
                             Image(systemName: "photo")
@@ -652,6 +670,7 @@ struct PostSurplusView: View {
                     }
                 }
                 .frame(height: 160)
+                .clipped()
 
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(alignment: .top) {

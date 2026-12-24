@@ -138,13 +138,7 @@ struct RestaurantVerificationView: View {
     @State private var currentSection = 0   // 0=docs, 1=info, 2=agreements
     @State private var showSubmitConfirm = false
     @State private var submitted = false
-
-    // Section 0 — Document uploads
-    @State private var uploadedLicense    = false
-    @State private var uploadedFoodPermit = false
-    @State private var uploadedHealth     = false
-    @State private var uploadedTax        = false
-    @State private var uploadedID         = false
+    @State private var sendFailed = false
 
     // Section 1 — Business info
     @State private var legalName  = ""
@@ -160,16 +154,34 @@ struct RestaurantVerificationView: View {
     @State private var agreePickup      = false
     @State private var agreeAccurate    = false
 
-    private var allDocsUploaded: Bool {
-        uploadedLicense && uploadedFoodPermit && uploadedHealth && uploadedTax && uploadedID
-    }
     private var infoComplete: Bool {
         !legalName.isEmpty && !bizAddress.isEmpty && !bizPhone.isEmpty && !bizEmail.isEmpty
     }
     private var allAgreements: Bool {
         agreeTerms && agreeFoodSafety && agreeLiability && agreePlatform && agreePickup && agreeAccurate
     }
-    private var canSubmit: Bool { allDocsUploaded && infoComplete && allAgreements }
+    private var canSubmit: Bool { infoComplete && allAgreements }
+
+    private var documentsEmail: URL? {
+        var parts = URLComponents()
+        parts.scheme = "mailto"
+        parts.path = "replateog@gmail.com"
+        parts.queryItems = [URLQueryItem(name: "subject", value: "Verification documents: \(legalName)")]
+        return parts.url
+    }
+
+    private func submit() {
+        Task {
+            let restaurantId = (try? await RestaurantStore.mine()) ?? "unknown"
+            let details = "Legal name: \(legalName)\nAddress: \(bizAddress)\nPhone: \(bizPhone)\nEmail: \(bizEmail)\nAll six agreements accepted."
+            if await ReportStore.send(type: "verification", targetId: restaurantId, reason: details) {
+                hapticFeedback(.success)
+                withAnimation { submitted = true }
+            } else {
+                sendFailed = true
+            }
+        }
+    }
 
     var body: some View {
         if submitted {
@@ -206,11 +218,13 @@ struct RestaurantVerificationView: View {
                         EmptyView()
                     }
                 }
+                .alert("Not Sent", isPresented: $sendFailed) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text("Your request couldn't be sent. Check that you're signed in and online, or email replateog@gmail.com.")
+                }
                 .alert("Submit Verification", isPresented: $showSubmitConfirm) {
-                    Button("Submit", role: .none) {
-                        hapticFeedback(.success)
-                        withAnimation { submitted = true }
-                    }
+                    Button("Submit", role: .none) { submit() }
                     Button("Cancel", role: .cancel) {}
                 } message: {
                     Text("By submitting, you confirm all information is accurate and legally binding. Olive will review within 1–2 business days.")
@@ -250,16 +264,36 @@ struct RestaurantVerificationView: View {
         VStack(alignment: .leading, spacing: 20) {
             sectionHeader(
                 title: "Business Documentation",
-                subtitle: "Upload all required documents. Accepted formats: PDF, JPG, PNG."
+                subtitle: "Have these ready. After you submit, email them to us."
             )
 
-            UploadRow(label: "Business License",         icon: "doc.text.fill",            uploaded: $uploadedLicense)
-            UploadRow(label: "Food Service Permit",      icon: "cross.fill",               uploaded: $uploadedFoodPermit)
-            UploadRow(label: "Health Inspection Report", icon: "heart.text.square.fill",   uploaded: $uploadedHealth)
-            UploadRow(label: "Tax Documentation (EIN)",  icon: "building.columns.fill",    uploaded: $uploadedTax)
-            UploadRow(label: "Government-Issued ID",     icon: "person.text.rectangle.fill", uploaded: $uploadedID)
+            VStack(alignment: .leading, spacing: 14) {
+                documentRow("Business License", icon: "doc.text.fill")
+                documentRow("Food Service Permit", icon: "cross.fill")
+                documentRow("Health Inspection Report", icon: "heart.text.square.fill")
+                documentRow("Tax Documentation (EIN)", icon: "building.columns.fill")
+                documentRow("Government-Issued ID", icon: "person.text.rectangle.fill")
+            }
+            .padding(16)
+            .oliveCard()
 
-            legalNote("All documents are encrypted and stored securely. They are only used for verification purposes and are not shared with customers.")
+            legalNote("Documents are only used to verify your business and are never shown to customers.")
+
+            OliveButton(title: "Next: business details") {
+                withAnimation { currentSection = 1 }
+            }
+        }
+    }
+
+    private func documentRow(_ name: String, icon: String) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon)
+                .foregroundColor(Theme.Colors.primary)
+                .frame(width: 24)
+            Text(name)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(Theme.Colors.label)
+            Spacer()
         }
     }
 
@@ -380,7 +414,6 @@ struct RestaurantVerificationView: View {
                 .foregroundColor(Theme.Colors.tertiaryLabel)
                 .tracking(1.0)
 
-            requirementRow(met: allDocsUploaded,   label: "All 5 documents uploaded")
             requirementRow(met: infoComplete,       label: "Business information complete")
             requirementRow(met: allAgreements,      label: "All 6 agreements acknowledged")
         }
@@ -454,14 +487,14 @@ struct RestaurantVerificationView: View {
                 Text("Submitted for Review")
                     .font(.system(size: 28, weight: .heavy))
                     .foregroundColor(Theme.Colors.label)
-                Text("We'll review your verification within 1–2 business days and notify you by email.")
+                Text("Now email your five documents to replateog@gmail.com. We'll review them and reply by email.")
                     .font(.system(size: 15, weight: .medium))
                     .foregroundColor(Theme.Colors.secondaryLabel)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
             }
             VStack(spacing: 10) {
-                reviewStep("1", text: "Documents reviewed by our team")
+                reviewStep("1", text: "Email your documents to us")
                 reviewStep("2", text: "Business information validated")
                 reviewStep("3", text: "Verification approved & badge applied")
             }
@@ -471,6 +504,12 @@ struct RestaurantVerificationView: View {
             .shadow(color: Color.black.opacity(0.07), radius: 14, y: 5)
             .padding(.horizontal, 24)
             Spacer()
+            if let documentsEmail {
+                Link("Email documents", destination: documentsEmail)
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundColor(Theme.Colors.primary)
+                    .frame(minHeight: 44)
+            }
             Button(action: { dismiss() }) {
                 Text("Done")
                     .font(.system(size: 17, weight: .bold))
@@ -527,72 +566,5 @@ struct RestaurantVerificationView: View {
         .padding(14)
         .background(Theme.Colors.sand.opacity(0.35))
         .clipShape(RoundedRectangle(cornerRadius: 14))
-    }
-}
-
-// MARK: - Upload Row
-private struct UploadRow: View {
-    let label: String
-    let icon: String
-    @Binding var uploaded: Bool
-    @State private var showPicker = false
-    @State private var fileName: String?
-
-    private static let allowedTypes: [UTType] = [.pdf, .jpeg, .png, .image]
-
-    var body: some View {
-        HStack(spacing: 16) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(uploaded ? Theme.Colors.primary.opacity(0.12) : Theme.Colors.sand.opacity(0.35))
-                    .frame(width: 44, height: 44)
-                Image(systemName: icon)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundColor(uploaded ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(label)
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundColor(Theme.Colors.label)
-                Text(uploaded ? (fileName ?? "Uploaded") : "Required")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(uploaded ? Theme.Colors.primary : .orange)
-                    .lineLimit(1)
-            }
-            Spacer()
-            Button {
-                hapticFeedback(.light)
-                showPicker = true
-            } label: {
-                Text(uploaded ? "Replace" : "Upload")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(uploaded ? Theme.Colors.secondaryLabel : .white)
-                    .padding(.horizontal, 16).padding(.vertical, 8)
-                    .background(uploaded
-                        ? AnyShapeStyle(Theme.Colors.sand.opacity(0.6))
-                        : AnyShapeStyle(Theme.Colors.primary))
-                    .clipShape(Capsule())
-            }
-        }
-        .padding(16)
-        .background(Theme.Colors.pageBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .shadow(color: Color.black.opacity(0.05), radius: 8, y: 3)
-        .fileImporter(
-            isPresented: $showPicker,
-            allowedContentTypes: Self.allowedTypes,
-            allowsMultipleSelection: false
-        ) { result in
-            switch result {
-            case .success(let urls):
-                guard let url = urls.first else { return }
-                _ = url.startAccessingSecurityScopedResource()
-                fileName = url.lastPathComponent
-                uploaded = true
-                hapticFeedback(.success)
-            case .failure:
-                break
-            }
-        }
     }
 }

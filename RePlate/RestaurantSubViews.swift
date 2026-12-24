@@ -234,6 +234,9 @@ struct EditListingView: View {
     @State private var pickupEnd: Date
     @State private var availableUntilClose = false
     @State private var isSaving = false
+    @State private var newPhoto: UIImage? = nil
+    @State private var showPhotoPicker = false
+    @State private var saveError: String? = nil
 
     init(listing: FoodListing) {
         self.listing = listing
@@ -259,25 +262,33 @@ struct EditListingView: View {
                 VStack(spacing: 24) {
                     // Photo row
                     VStack(alignment: .leading, spacing: 12) {
-                        sectionLabel("Photos")
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 20)
-                                .fill(Theme.Colors.primary.opacity(0.06))
-                            RoundedRectangle(cornerRadius: 20)
-                                .stroke(
-                                    Theme.Colors.primary.opacity(0.35),
-                                    style: StrokeStyle(lineWidth: 2, dash: [8, 5])
-                                )
-                            VStack(spacing: 8) {
-                                Image(systemName: "photo.badge.plus")
-                                    .font(.system(size: 32, weight: .medium))
-                                    .foregroundColor(Theme.Colors.primary.opacity(0.55))
-                                Text("Tap to update photos")
-                                    .font(.system(size: 14, weight: .medium))
-                                    .foregroundColor(Theme.Colors.secondaryLabel)
+                        sectionLabel("Photo")
+                        Button { showPhotoPicker = true } label: {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 20)
+                                    .fill(Theme.Colors.primary.opacity(0.06))
+                                if let newPhoto {
+                                    Image(uiImage: newPhoto).resizable().scaledToFill()
+                                } else if let first = listing.imageURLs.first, let url = URL(string: first) {
+                                    AsyncImage(url: url) { image in
+                                        image.resizable().scaledToFill()
+                                    } placeholder: { ProgressView() }
+                                } else {
+                                    VStack(spacing: 8) {
+                                        Image(systemName: "photo.badge.plus")
+                                            .font(.system(size: 32, weight: .medium))
+                                            .foregroundColor(Theme.Colors.primary.opacity(0.55))
+                                        Text("Tap to add a photo")
+                                            .font(.system(size: 14, weight: .medium))
+                                            .foregroundColor(Theme.Colors.secondaryLabel)
+                                    }
+                                }
                             }
+                            .frame(height: 130)
+                            .frame(maxWidth: .infinity)
+                            .clipShape(RoundedRectangle(cornerRadius: 20))
                         }
-                        .frame(height: 130)
+                        .buttonStyle(.plain)
                     }
 
                     // Details
@@ -372,7 +383,13 @@ struct EditListingView: View {
                         }
                     }
 
-                    SaveButton(isSaving: $isSaving) { dismiss() }
+                    if let saveError {
+                        Text(saveError)
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(Theme.Colors.error)
+                    }
+
+                    SaveButton(isSaving: $isSaving) { await save() }
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 28)
@@ -381,6 +398,75 @@ struct EditListingView: View {
         }
         .ignoresSafeArea(edges: .top)
         .background(Theme.Colors.pageBackground)
+        .sheet(isPresented: $showPhotoPicker) {
+            PHPickerBridge { images in newPhoto = images.first ?? newPhoto }
+        }
+    }
+
+    private func save() async {
+        saveError = nil
+        let count = Int(quantity) ?? -1
+        let full = isFree ? 0 : Double(originalPrice.replacingOccurrences(of: ",", with: ".")) ?? -1
+        let price = isFree ? 0 : Double(discountedPrice.replacingOccurrences(of: ",", with: ".")) ?? -1
+        guard !title.trimmingCharacters(in: .whitespaces).isEmpty, count >= 0, price >= 0, full >= price else {
+            saveError = "Check the title, quantity and prices. The sale price can't be above the original."
+            return
+        }
+        let (start, end) = pickupTimes
+        let iso = ISO8601DateFormatter()
+        var fields: [String: AnyJSON] = [
+            "title": .string(title),
+            "description": .string(description),
+            "quantity": .integer(max(listing.quantity, count)),
+            "available_quantity": .integer(count),
+            "status": .string(count == 0 ? "sold_out" : "active"),
+            "is_free": .bool(isFree),
+            "original_price": .double(full),
+            "discounted_price": .double(price),
+            "pickup_start_time": .string(iso.string(from: start)),
+            "pickup_end_time": .string(iso.string(from: end))
+        ]
+        do {
+            if let newPhoto, let jpeg = newPhoto.jpegData(compressionQuality: 0.8) {
+                let url = try await ImageStore.upload(jpeg, bucket: "listing-images", name: "\(UUID().uuidString).jpg")
+                fields["image_urls"] = .array([.string(url)])
+            }
+            struct Row: Decodable { let id: String }
+            let rows: [Row] = try await supabase.from("listings")
+                .update(fields)
+                .eq("id", value: listing.id)
+                .select("id")
+                .execute()
+                .value
+            guard !rows.isEmpty else { throw BackendError.notSaved }
+            dismiss()
+        } catch {
+            saveError = error.localizedDescription
+        }
+    }
+
+    /// The pickers only set a time of day, so changed times are moved onto the next such window.
+    private var pickupTimes: (Date, Date) {
+        let cal = Calendar.current
+        let now = Date()
+        if availableUntilClose {
+            let end = cal.date(bySettingHour: 23, minute: 59, second: 0, of: now) ?? now
+            return (now, end)
+        }
+        if pickupStart == listing.pickupStartTime && pickupEnd == listing.pickupEndTime {
+            return (pickupStart, pickupEnd)
+        }
+        func today(_ date: Date) -> Date {
+            cal.date(bySettingHour: cal.component(.hour, from: date),
+                     minute: cal.component(.minute, from: date), second: 0, of: now) ?? date
+        }
+        var start = today(pickupStart), end = today(pickupEnd)
+        if end <= start { end = cal.date(byAdding: .day, value: 1, to: end) ?? end }
+        if end <= now {
+            start = cal.date(byAdding: .day, value: 1, to: start) ?? start
+            end = cal.date(byAdding: .day, value: 1, to: end) ?? end
+        }
+        return (start, end)
     }
 }
 
@@ -389,7 +475,25 @@ struct RestaurantOrderDetailView: View {
     let order: Order
     @Environment(\.dismiss) var dismiss
     @State private var showMessage = false
-    @State private var isMarkedPickedUp = false
+    @State private var newStatus: Order.OrderStatus? = nil
+    @State private var saveError: String? = nil
+
+    private var status: Order.OrderStatus { newStatus ?? order.status }
+    private var isMarkedPickedUp: Bool { status == .completed }
+    private var isOpen: Bool { [.pending, .confirmed, .ready].contains(status) }
+
+    private func set(_ status: Order.OrderStatus, as value: String) {
+        saveError = nil
+        Task {
+            do {
+                try await OrderStore.setStatus(value, orderId: order.id)
+                hapticFeedback(.success)
+                withAnimation { newStatus = status }
+            } catch {
+                saveError = error.localizedDescription
+            }
+        }
+    }
 
     private var customerName: String   { order.customer?.name        ?? "Customer" }
     private var customerPhone: String  { order.customer?.phoneNumber  ?? "—" }
@@ -403,7 +507,7 @@ struct RestaurantOrderDetailView: View {
                     HStack {
                         OliveIconButton(icon: "xmark", label: "Close") { dismiss() }
                         Spacer()
-                        Text(isMarkedPickedUp ? "Completed" : order.status.rawValue)
+                        Text(status.rawValue)
                             .font(.system(size: 13, weight: .bold))
                             .foregroundColor(Theme.Colors.onMint)
                             .padding(.horizontal, 12)
@@ -515,11 +619,17 @@ struct RestaurantOrderDetailView: View {
 
                     // CTAs
                     VStack(spacing: 14) {
+                        if let saveError {
+                            Text(saveError)
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundColor(Theme.Colors.error)
+                        }
+                        if status == .confirmed {
+                            OliveButton(title: "Ready for pickup") { set(.ready, as: "ready") }
+                        }
+                        if isOpen || isMarkedPickedUp {
                         Button {
-                            hapticFeedback(.success)
-                            withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
-                                isMarkedPickedUp = true
-                            }
+                            set(.completed, as: "completed")
                         } label: {
                             HStack(spacing: 8) {
                                 Image(systemName: isMarkedPickedUp ? "checkmark.circle.fill" : "bag.badge.checkmark")
@@ -539,6 +649,7 @@ struct RestaurantOrderDetailView: View {
                             .shadow(color: Theme.Colors.primary.opacity(isMarkedPickedUp ? 0 : 0.3), radius: 10, y: 5)
                         }
                         .disabled(isMarkedPickedUp)
+                        }
 
                         Button {
                             hapticFeedback(.light)
@@ -1039,22 +1150,11 @@ struct RestaurantDetailsEditView: View {
                 restaurantId = idRow.id
             }
             // Upload logo if a new one was selected
-            if let img = logoImage, let jpegData = img.jpegData(compressionQuality: 0.8),
-               let finalId = restaurantId {
-                let logoPath = "\(userId)/logo.jpg"
-                try? await supabase.storage.from("restaurant-images")
-                    .upload(logoPath, data: jpegData,
-                            options: FileOptions(contentType: "image/jpeg", upsert: true))
-                if let logoUrl = try? supabase.storage.from("restaurant-images").getPublicURL(path: logoPath) {
-                    try? await supabase.from("restaurants")
-                        .update(["image_url": logoUrl.absoluteString])
-                        .eq("id", value: finalId)
-                        .execute()
-                }
+            if let img = logoImage, let jpegData = img.jpegData(compressionQuality: 0.8) {
+                try await ImageStore.saveLogo(jpegData)
             }
-            RePlateAuthService.shared.updateCurrentUser(
+            try await RePlateAuthService.shared.updateProfile(
                 name: restaurantName.isEmpty ? (appState.currentUser?.name ?? "") : restaurantName,
-                email: appState.currentUser?.email ?? "",
                 phoneNumber: phone.isEmpty ? nil : phone
             )
             dismiss()
@@ -1310,12 +1410,12 @@ struct PaymentSettingsView: View {
 // MARK: - Notifications Preferences
 struct NotificationsPreferencesView: View {
     @Environment(\.dismiss) var dismiss
-    @State private var newOrders      = true
-    @State private var reminders      = true
-    @State private var confirmations  = true
-    @State private var reviews        = false
-    @State private var emailDigest    = true
-    @State private var emailPromo     = false
+    @AppStorage("notify.newOrders")     private var newOrders      = true
+    @AppStorage("notify.reminders")     private var reminders      = true
+    @AppStorage("notify.confirmations") private var confirmations  = true
+    @AppStorage("notify.reviews")       private var reviews        = false
+    @AppStorage("notify.emailDigest")   private var emailDigest    = true
+    @AppStorage("notify.emailPromo")    private var emailPromo     = false
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -1354,6 +1454,10 @@ struct NotificationsPreferencesView: View {
                             }
                         }
                     }
+
+                    Text("Olive doesn't send alerts yet. Your choices are saved on this phone for when it does.")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundColor(Theme.Colors.secondaryLabel)
 
                     Button {
                         hapticFeedback(.success)
@@ -1435,7 +1539,7 @@ struct HelpCenterView: View {
                 ),
                 (
                     q: "What if a customer doesn't show?",
-                    a: "If a customer misses their window, mark the order as No Show. We'll notify the customer and release the item back to the listing."
+                    a: "Send them a message from the order. If they never arrive, contact support."
                 ),
             ]
         ),
@@ -1523,7 +1627,6 @@ struct HelpCenterView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         sectionLabel("Quick Actions")
                         HStack(spacing: 14) {
-                            helpQuickAction(icon: "play.rectangle.fill", label: "Video Tutorials") {}
                             helpQuickAction(icon: "message.fill",        label: "Contact Support") {
                                 showContact = true
                             }
@@ -1602,6 +1705,7 @@ struct ContactSupportView: View {
     @State private var message = ""
     @State private var isSending = false
     @State private var showConfirmation = false
+    @State private var sendFailed = false
 
     private let categories = ["Technical Issue", "Payment Help", "Order Problem", "Feature Request", "Other"]
 
@@ -1676,9 +1780,12 @@ struct ContactSupportView: View {
                         Button {
                             hapticFeedback(.success)
                             isSending = true
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                            Task {
+                                let sent = await ReportStore.send(
+                                    type: "support", targetId: selectedCategory,
+                                    reason: "\(subject)\n\n\(message)")
                                 isSending = false
-                                showConfirmation = true
+                                if sent { showConfirmation = true } else { sendFailed = true }
                             }
                         } label: {
                             HStack(spacing: 8) {
@@ -1708,235 +1815,16 @@ struct ContactSupportView: View {
         }
         .ignoresSafeArea(edges: .top)
         .background(Theme.Colors.pageBackground)
+        .alert("Not Sent", isPresented: $sendFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Your message couldn't be sent. Email replateog@gmail.com instead.")
+        }
         .alert("Message Sent!", isPresented: $showConfirmation) {
             Button("Done") { dismiss() }
         } message: {
-            Text("We've received your message and will respond within 2 business hours.")
+            Text("We've received your message and will reply by email.")
         }
-    }
-}
-
-// MARK: - Staff Accounts View
-struct StaffAccountsView: View {
-    @Environment(\.dismiss) var dismiss
-    @State private var showAddForm = false
-    @State private var newName  = ""
-    @State private var newEmail = ""
-    @State private var newRole  = "Staff"
-    private let roles = ["Staff", "Manager", "Admin"]
-
-    // Internal model — not persisted
-    @State private var staffMembers: [StaffMember] = [
-        StaffMember(name: "Maria Garcia", email: "maria@verde.com", role: "Manager"),
-        StaffMember(name: "Luca Rossi",   email: "luca@verde.com",  role: "Staff"),
-    ]
-
-    private struct StaffMember: Identifiable {
-        let id = UUID()
-        let name: String
-        let email: String
-        let role: String
-    }
-
-    var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 0) {
-                SubScreenHeader(
-                    title: "Staff Accounts",
-                    subtitle: "Manage your team's access",
-                    onDismiss: { dismiss() }
-                )
-
-                VStack(spacing: 24) {
-                    // Info banner
-                    HStack(spacing: 12) {
-                        Image(systemName: "envelope.badge.fill")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(Theme.Colors.primary)
-                        Text("Staff will receive an email invitation to download Olive and join your restaurant.")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(Theme.Colors.secondaryLabel)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(16)
-                    .background(Theme.Colors.primary.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: 18))
-
-                    // Add form / button
-                    if showAddForm {
-                        addMemberForm
-                    } else {
-                        addMemberButton
-                    }
-
-                    // Staff list
-                    if !staffMembers.isEmpty {
-                        VStack(alignment: .leading, spacing: 12) {
-                            sectionLabel("Team Members (\(staffMembers.count))")
-                            VStack(spacing: 10) {
-                                ForEach(staffMembers) { member in
-                                    staffCard(member: member)
-                                }
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 28)
-                .padding(.bottom, 48)
-            }
-        }
-        .ignoresSafeArea(edges: .top)
-        .background(Theme.Colors.pageBackground)
-    }
-
-    // MARK: Add button
-    private var addMemberButton: some View {
-        Button {
-            hapticFeedback(.medium)
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { showAddForm = true }
-        } label: {
-            HStack(spacing: 12) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(Theme.Colors.primary)
-                        .frame(width: 38, height: 38)
-                    Image(systemName: "plus")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundColor(.white)
-                }
-                Text("Add Staff Member")
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundColor(Theme.Colors.primary)
-                Spacer()
-            }
-            .padding(18)
-            .background(Theme.Colors.pageBackground)
-            .clipShape(RoundedRectangle(cornerRadius: 22))
-            .shadow(color: Color.black.opacity(0.07), radius: 10, y: 3)
-        }
-        .buttonStyle(PlainButtonStyle())
-    }
-
-    // MARK: Inline add form
-    private var addMemberForm: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            sectionLabel("New Staff Member")
-            FormCard {
-                VStack(spacing: 16) {
-                    AuthLabeledField(label: "Full Name", placeholder: "e.g. Jane Smith",     text: $newName)
-                    AuthLabeledField(label: "Email",     placeholder: "jane@restaurant.com", text: $newEmail, keyboardType: .emailAddress)
-
-                    // Role chips
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Role")
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(Theme.Colors.secondaryLabel)
-                        HStack(spacing: 10) {
-                            ForEach(roles, id: \.self) { role in
-                                Button {
-                                    hapticFeedback(.light)
-                                    newRole = role
-                                } label: {
-                                    Text(role)
-                                        .font(.system(size: 13, weight: .bold))
-                                        .foregroundColor(newRole == role ? .white : Theme.Colors.label)
-                                        .padding(.horizontal, 16)
-                                        .padding(.vertical, 9)
-                                        .background(
-                                            newRole == role
-                                                ? Theme.Colors.primary
-                                                : Theme.Colors.sand.opacity(0.35)
-                                        )
-                                        .clipShape(Capsule())
-                                }
-                            }
-                        }
-                    }
-
-                    HStack(spacing: 12) {
-                        Button("Cancel") {
-                            hapticFeedback(.light)
-                            withAnimation { showAddForm = false }
-                            newName = ""; newEmail = ""; newRole = "Staff"
-                        }
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundColor(Theme.Colors.secondaryLabel)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Theme.Colors.sand.opacity(0.35))
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
-
-                        let canSend = !newName.trimmingCharacters(in: .whitespaces).isEmpty &&
-                                      !newEmail.trimmingCharacters(in: .whitespaces).isEmpty
-
-                        Button("Send Invite") {
-                            guard canSend else { return }
-                            hapticFeedback(.success)
-                            let m = StaffMember(name: newName, email: newEmail, role: newRole)
-                            withAnimation { staffMembers.append(m); showAddForm = false }
-                            newName = ""; newEmail = ""; newRole = "Staff"
-                        }
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Theme.Colors.primary)
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
-                        .opacity(canSend ? 1 : 0.5)
-                        .disabled(!canSend)
-                    }
-                }
-            }
-        }
-    }
-
-    // MARK: Staff card row
-    private func staffCard(member: StaffMember) -> some View {
-        HStack(spacing: 14) {
-            ZStack {
-                Circle()
-                    .fill(Theme.Colors.primary.opacity(0.12))
-                    .frame(width: 44, height: 44)
-                Text(String(member.name.prefix(1)).uppercased())
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundColor(Theme.Colors.primary)
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(member.name)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(Theme.Colors.label)
-                Text(member.email)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(Theme.Colors.secondaryLabel)
-            }
-            Spacer()
-            Text(member.role)
-                .font(.system(size: 11, weight: .bold))
-                .foregroundColor(Theme.Colors.primary)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Theme.Colors.primary.opacity(0.1))
-                .clipShape(Capsule())
-
-            Button {
-                hapticFeedback(.light)
-                withAnimation { staffMembers.removeAll { $0.id == member.id } }
-            } label: {
-                ZStack {
-                    Circle()
-                        .fill(Color.red.opacity(0.1))
-                        .frame(width: 34, height: 34)
-                    Image(systemName: "trash")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.red)
-                }
-            }
-        }
-        .padding(14)
-        .background(Theme.Colors.pageBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .shadow(color: Color.black.opacity(0.06), radius: 8, y: 3)
     }
 }
 

@@ -11,6 +11,7 @@ import UIKit
 struct ContentView: View {
     @EnvironmentObject var appState: AppState
     @State private var showSplash = true
+    @ObservedObject private var auth = RePlateAuthService.shared
 
     var body: some View {
         ZStack {
@@ -42,6 +43,14 @@ struct ContentView: View {
             }
         }
         .preferredColorScheme(appState.colorScheme.colorScheme)
+        .sheet(isPresented: Binding(get: { auth.needsNewPassword },
+                                    set: { auth.needsNewPassword = $0 })) { NewPasswordView() }
+        .alert("Link", isPresented: Binding(get: { auth.linkError != nil },
+                                            set: { if !$0 { auth.linkError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(auth.linkError ?? "")
+        }
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
                 withAnimation(.easeOut(duration: 0.5)) { showSplash = false }

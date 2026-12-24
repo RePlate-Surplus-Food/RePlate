@@ -15,6 +15,7 @@ struct HomeView: View {
     @EnvironmentObject var appState: AppState
     @StateObject private var viewModel = HomeViewModel()
     @ObservedObject private var locationService = LocationService.shared
+    @State private var reportMessage: String?
     @State private var selectedListing: FoodListing?
     @State private var showNotifications = false
     @State private var showAIAssistant = false
@@ -76,6 +77,12 @@ struct HomeView: View {
             .padding(.trailing, 20)
             .padding(.bottom, 90)
         }
+        .alert("Report", isPresented: Binding(get: { reportMessage != nil },
+                                              set: { if !$0 { reportMessage = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(reportMessage ?? "")
+        }
         .sheet(item: $selectedListing, onDismiss: { Task { await viewModel.loadListings() } }) { ListingDetailView(listing: $0) }
         .sheet(isPresented: $showNotifications) { NotificationsView() }
         .sheet(isPresented: $showAIAssistant) {
@@ -133,15 +140,9 @@ struct HomeView: View {
 
     private func report(_ listing: FoodListing) {
         Task {
-            guard let uid = supabase.auth.currentSession?.user.id.uuidString else { return }
-            try? await supabase.from("reports")
-                .insert([
-                    "reporter_id": uid,
-                    "listing_id": listing.id,
-                    "reason": "inappropriate",
-                    "created_at": ISO8601DateFormatter().string(from: Date())
-                ])
-                .execute()
+            reportMessage = await ReportStore.send(type: "listing", targetId: listing.id, reason: "inappropriate")
+                ? "Thanks. Our team will review this listing."
+                : "Your report couldn't be sent. Email replateog@gmail.com instead."
         }
     }
 }
@@ -290,10 +291,10 @@ struct ListingDetailView: View {
 struct NotificationsView: View {
     @Environment(\.dismiss) var dismiss
     @State private var permissionStatus: UNAuthorizationStatus = .notDetermined
-    @State private var orderUpdates    = true
-    @State private var newListingsNearby = true
-    @State private var marketingOffers  = false
-    @State private var reminders        = true
+    @AppStorage("notify.orders")    private var orderUpdates      = true
+    @AppStorage("notify.nearby")    private var newListingsNearby = true
+    @AppStorage("notify.marketing") private var marketingOffers   = false
+    @AppStorage("notify.reminders") private var reminders         = true
 
     var body: some View {
         NavigationView {
@@ -335,7 +336,7 @@ struct NotificationsView: View {
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(Theme.Colors.label)
                 Text(permissionStatus == .authorized
-                     ? "You'll be notified about order updates and listings near you."
+                     ? "Olive has permission to notify you."
                      : "Stay updated when your order is ready and new deals drop nearby.")
                     .font(.system(size: 13))
                     .foregroundColor(Theme.Colors.secondaryLabel)
@@ -393,7 +394,7 @@ struct NotificationsView: View {
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .shadow(color: Color.black.opacity(0.05), radius: 8, y: 2)
 
-            Text("Manage these in Settings → Notifications → Olive.")
+            Text("Olive doesn't send alerts yet. Your choices are saved on this phone for when it does.")
                 .font(.system(size: 11))
                 .foregroundColor(Theme.Colors.tertiaryLabel)
                 .padding(.horizontal, 2)

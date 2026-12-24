@@ -110,6 +110,7 @@ class AppState: ObservableObject {
                 guard let self else { return }
                 self.isAuthenticated = self.authService.isAuthenticated
                 self.currentUser = self.authService.currentUser
+                if self.isAuthenticated && !self.hasCompletedOnboarding { self.completeOnboarding() }
             }
         }
     }

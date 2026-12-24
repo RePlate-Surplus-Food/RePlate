@@ -21,6 +21,8 @@ struct ProfileView: View {
     @State private var showPhotoPicker     = false
     @State private var showExportShare     = false
     @State private var exportURL: URL?
+    @State private var impact = Impact()
+    @State private var photoFailed = false
 
     private var displayName: String {
         viewModel.user?.name ?? appState.currentUser?.name ?? "User"
@@ -44,7 +46,15 @@ struct ProfileView: View {
             }
         }
         .oliveScreen()
-        .task { await viewModel.loadProfile() }
+        .task {
+            await viewModel.loadProfile()
+            impact = Impact.total(await Impact.customerRows())
+        }
+        .alert("Photo Not Saved", isPresented: $photoFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Check your connection and try again.")
+        }
         .sheet(isPresented: $showEditProfile) { EditProfileView() }
         .sheet(isPresented: $showNotifications) { NotificationsView() }
         .sheet(isPresented: $showSettings) { SettingsView() }
@@ -64,18 +74,8 @@ struct ProfileView: View {
                 profileImage = Image(uiImage: ui)
                 appState.profileImageData = jpegData
                 Task {
-                    guard let uid = supabase.auth.currentSession?.user.id.uuidString else { return }
-                    let path = "\(uid)/profile.jpg"
-                    try? await supabase.storage.from("avatars")
-                        .upload(path, data: jpegData,
-                                options: FileOptions(contentType: "image/jpeg", upsert: true))
-                    if let url = try? supabase.storage.from("avatars").getPublicURL(path: path) {
-                        try? await supabase.from("profiles")
-                            .update(["profile_image_url": url.absoluteString])
-                            .eq("id", value: uid)
-                            .execute()
-                        appState.currentUser?.profileImageURL = url.absoluteString
-                    }
+                    do { _ = try await ImageStore.saveAvatar(jpegData) }
+                    catch { photoFailed = true }
                 }
             }
         }
@@ -85,18 +85,18 @@ struct ProfileView: View {
         VStack(spacing: 0) {
             identityCard
 
-            if let user = viewModel.user ?? appState.currentUser {
+            if accountType != nil {
                 OliveSectionTitle("Impact")
                 HStack(spacing: 12) {
-                    OliveStat(value: "\(user.mealsSaved)", label: "meals saved")
-                    OliveStat(value: String(format: "%.1f kg", user.co2Reduced), label: "CO₂ avoided")
-                    OliveStat(value: String(format: "%.1f lb", user.foodRescued), label: "food rescued")
+                    OliveStat(value: "\(impact.meals)", label: "meals saved")
+                    OliveStat(value: String(format: "%.0f kg", impact.co2), label: "CO₂ avoided (est.)")
+                    OliveStat(value: String(format: "$%.0f", impact.saved), label: "money saved")
                 }
                 .padding(16)
                 .oliveCard()
                 .padding(.horizontal, 20)
 
-                ShareLink(item: "I've rescued \(user.mealsSaved) meals and saved \(String(format: "%.1f", user.co2Reduced)) kg of CO₂ with Olive! Join me in reducing food waste.") {
+                ShareLink(item: "I've rescued \(impact.meals) meals from going to waste with Olive! Join me.") {
                     Label("Share your impact", systemImage: "square.and.arrow.up")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundColor(Theme.Colors.primaryLight)
@@ -216,18 +216,32 @@ struct ProfileView: View {
     }
 
     private func exportData() {
-        let user = viewModel.user ?? appState.currentUser
-        var csv = "Olive Data Export\nGenerated,\(Date().formatted(date: .abbreviated, time: .shortened))\n\n"
-        csv += "ACCOUNT\n"
-        csv += "Name,\(user?.name ?? "")\n"
-        csv += "Email,\(user?.email ?? "")\n"
-        csv += "Account Type,\(user?.accountType.displayName ?? "")\n\n"
-        let tmp = FileManager.default.temporaryDirectory
-            .appendingPathComponent("olive_data_export.csv")
-        try? csv.write(to: tmp, atomically: true, encoding: .utf8)
-        exportURL = tmp
-        showExportShare = true
-        hapticFeedback(.success)
+        Task {
+            let csv = await DataExport.csv(for: viewModel.user ?? appState.currentUser)
+            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("olive_data_export.csv")
+            try? csv.write(to: tmp, atomically: true, encoding: .utf8)
+            exportURL = tmp
+            showExportShare = true
+            hapticFeedback(.success)
+        }
+    }
+}
+
+/// Everything Olive holds about the signed-in customer that they can act on.
+enum DataExport {
+    static func csv(for user: User?) async -> String {
+        var csv = "Olive Data Export\nGenerated,\(ISO8601DateFormatter().string(from: Date()))\n\n"
+        csv += "ACCOUNT\nName,\(quoted(user?.name ?? ""))\nEmail,\(quoted(user?.email ?? ""))\n"
+        csv += "Phone,\(quoted(user?.phoneNumber ?? ""))\nAccount Type,\(user?.accountType.displayName ?? "")\n\n"
+        csv += "COMPLETED ORDERS\nDate,Quantity,Total\n"
+        for row in await Impact.customerRows() {
+            csv += "\(ISO8601DateFormatter().string(from: row.createdAt)),\(row.quantity),\(String(format: "%.2f", row.totalAmount))\n"
+        }
+        return csv
+    }
+
+    private static func quoted(_ text: String) -> String {
+        "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\""
     }
 }
 
@@ -248,7 +262,9 @@ struct EditProfileView: View {
     @State private var rawPhone      = ""   // raw digits only
     @State private var isLoading     = false
     @State private var profileImage: Image?
+    @State private var newPhoto: UIImage?
     @State private var showPhotoPicker = false
+    @State private var saveError: String?
 
     /// Auto-formats raw digits to (xxx) xxx-xxxx
     private var formattedPhone: String {
@@ -310,9 +326,18 @@ struct EditProfileView: View {
                     VStack(spacing: Theme.Spacing.md) {
                         CustomTextField(placeholder: "Name", text: $name, icon: "person")
 
-                        CustomTextField(placeholder: "Email", text: $email, icon: "envelope")
-                            .textInputAutocapitalization(.never)
-                            .keyboardType(.emailAddress)
+                        // The sign-in address can't be changed here
+                        HStack(spacing: 14) {
+                            Image(systemName: "envelope")
+                                .foregroundColor(Theme.Colors.secondaryLabel)
+                                .frame(width: 20)
+                            Text(email)
+                                .foregroundColor(Theme.Colors.secondaryLabel)
+                            Spacer()
+                        }
+                        .padding(Theme.Spacing.md)
+                        .background(Theme.Colors.secondaryBackground)
+                        .cornerRadius(Theme.CornerRadius.md)
 
                         // Auto-formatted phone field
                         VStack(alignment: .leading, spacing: 6) {
@@ -336,6 +361,12 @@ struct EditProfileView: View {
                             .background(Theme.Colors.secondaryBackground)
                             .cornerRadius(Theme.CornerRadius.md)
                         }
+                    }
+
+                    if let saveError {
+                        Text(saveError)
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(Theme.Colors.error)
                     }
 
                     PrimaryButton("Save Changes", isLoading: isLoading) {
@@ -363,6 +394,7 @@ struct EditProfileView: View {
             .sheet(isPresented: $showPhotoPicker) {
                 PHPickerBridge { images in
                     if let ui = images.first {
+                        newPhoto = ui
                         profileImage = Image(uiImage: ui)
                     }
                 }
@@ -371,14 +403,22 @@ struct EditProfileView: View {
     }
 
     func save() async {
+        guard !name.trimmingCharacters(in: .whitespaces).isEmpty else {
+            saveError = "Enter your name."
+            return
+        }
         isLoading = true
-        await viewModel.updateProfile(
-            name: name,
-            email: email,
-            phoneNumber: formattedPhone.isEmpty ? nil : formattedPhone
-        )
-        isLoading = false
-        dismiss()
+        defer { isLoading = false }
+        do {
+            try await RePlateAuthService.shared.updateProfile(
+                name: name, phoneNumber: formattedPhone.isEmpty ? nil : formattedPhone)
+            if let jpeg = newPhoto?.jpegData(compressionQuality: 0.8) {
+                _ = try await ImageStore.saveAvatar(jpeg)
+            }
+            dismiss()
+        } catch {
+            saveError = error.localizedDescription
+        }
     }
 }
 
@@ -386,19 +426,17 @@ struct EditProfileView: View {
 struct SettingsView: View {
     @EnvironmentObject var appState: AppState
     @Environment(\.dismiss) var dismiss
-    @State private var notificationsEnabled = true
-    @State private var pushNotificationsEnabled = true
-    @State private var emailNotificationsEnabled = true
-    @State private var newListingsNotifications = true
-    @State private var orderUpdatesNotifications = true
-    @State private var impactMilestonesNotifications = true
+    @AppStorage("notify.enabled")   private var notificationsEnabled = true
+    @AppStorage("notify.push")      private var pushNotificationsEnabled = true
+    @AppStorage("notify.email")     private var emailNotificationsEnabled = true
+    @AppStorage("notify.nearby")    private var newListingsNotifications = true
+    @AppStorage("notify.orders")    private var orderUpdatesNotifications = true
+    @AppStorage("notify.milestones") private var impactMilestonesNotifications = true
+    @State private var exportData = ""
+    @State private var deleteError: String?
     @State private var showDeleteAccountConfirmation = false
     @State private var showLegalPage: LegalPageView.LegalPage? = nil
     @State private var showExportShare = false
-
-    private var exportCSV: String {
-        "Olive Account Export\nDate,\(Date().formatted(date: .abbreviated, time: .shortened))\nNotifications Enabled,\(notificationsEnabled)\nPush,\(pushNotificationsEnabled)\nEmail,\(emailNotificationsEnabled)"
-    }
 
     var body: some View {
         NavigationView {
@@ -424,6 +462,13 @@ struct SettingsView: View {
             }
             .sheet(item: $showLegalPage) { page in
                 NavigationView { LegalPageView(page: page) }
+            }
+            .task { exportData = await DataExport.csv(for: appState.currentUser) }
+            .alert("Not Deleted", isPresented: Binding(get: { deleteError != nil },
+                                                       set: { if !$0 { deleteError = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(deleteError ?? "")
             }
             .alert("Delete Account", isPresented: $showDeleteAccountConfirmation) {
                 Button("Cancel", role: .cancel) {}
@@ -497,6 +542,10 @@ struct SettingsView: View {
             }
             .background(Theme.Colors.secondaryBackground)
             .cornerRadius(Theme.CornerRadius.xl)
+
+            Text("Olive doesn't send alerts yet. Your choices are saved on this phone for when it does.")
+                .font(.system(size: 13))
+                .foregroundColor(Theme.Colors.secondaryLabel)
         }
     }
 
@@ -539,7 +588,7 @@ struct SettingsView: View {
 
                 Divider()
 
-                ShareLink(item: exportCSV, subject: Text("My Olive Data"), message: Text("Exported account data from Olive")) {
+                ShareLink(item: exportData, subject: Text("My Olive Data"), message: Text("Exported account data from Olive")) {
                     HStack {
                         Text("Export My Data")
                             .font(Theme.Typography.body)
@@ -580,7 +629,11 @@ struct SettingsView: View {
     }
 
     func deleteAccount() async {
-        await ProfileViewModel().deleteAccount()
-        dismiss()
+        let auth = RePlateAuthService.shared
+        if await auth.deleteAccount() {
+            dismiss()
+        } else {
+            deleteError = auth.errorMessage
+        }
     }
 }

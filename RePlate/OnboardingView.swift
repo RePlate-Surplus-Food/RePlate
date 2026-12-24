@@ -192,10 +192,16 @@ struct SignInView: View {
     @EnvironmentObject var appState: AppState
     @Environment(\.dismiss) var dismiss
 
-    @State private var email        = ""
+    init(email: String = "") {
+        _email = State(initialValue: email)
+    }
+
+    @ObservedObject private var auth = RePlateAuthService.shared
+    @State private var email: String
     @State private var password     = ""
     @State private var isLoading    = false
     @State private var showError    = false
+    @State private var errorTitle   = "Error"
     @State private var errorMessage = ""
 
     var body: some View {
@@ -205,8 +211,10 @@ struct SignInView: View {
                     signInHeading
                     signInFields
                     signInButton
-                    orDivider
-                    socialSignInButtons
+                    if auth.googleEnabled || auth.appleEnabled {
+                        orDivider
+                        socialSignInButtons
+                    }
                     demoHint
                 }
                 .padding(.horizontal, 24)
@@ -223,7 +231,12 @@ struct SignInView: View {
                     }
                 }
             }
-            .alert("Error", isPresented: $showError) {
+            .alert(errorTitle, isPresented: $showError) {
+                if errorMessage.contains("confirm your email") {
+                    Button("Send the email again") {
+                        Task { _ = await auth.resendConfirmation(email: email) }
+                    }
+                }
                 Button("OK", role: .cancel) {}
             } message: { Text(errorMessage) }
         }
@@ -254,7 +267,7 @@ struct SignInView: View {
             }
             .padding(.bottom, 12)
 
-            Button("Forgot Password?") {}
+            Button("Forgot Password?") { Task { await forgotPassword() } }
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundColor(Theme.Colors.primary)
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -292,6 +305,7 @@ struct SignInView: View {
 
     private var socialSignInButtons: some View {
         VStack(spacing: 12) {
+            if auth.googleEnabled {
             socialButton(
                 label: "Continue with Google",
                 icon: nil, googleLogo: true,
@@ -312,6 +326,8 @@ struct SignInView: View {
                 }
             }
 
+            }
+            if auth.appleEnabled {
             socialButton(
                 label: "Continue with Apple",
                 icon: "apple.logo",
@@ -331,6 +347,7 @@ struct SignInView: View {
                         dismiss()
                     }
                 }
+            }
             }
         }
         .disabled(isLoading)
@@ -382,7 +399,20 @@ struct SignInView: View {
             .padding(.top, 20)
     }
 
+    func forgotPassword() async {
+        errorTitle = "Reset password"
+        if (try? Validators.email(email)) == nil {
+            errorMessage = "Type your email above, then tap Forgot Password again."
+        } else if await auth.sendPasswordReset(email: email) {
+            errorMessage = "If there's an account for \(email), a reset link is on its way. Open it on this phone."
+        } else {
+            errorMessage = auth.errorMessage ?? "Couldn't send the link."
+        }
+        showError = true
+    }
+
     func signIn() async {
+        errorTitle = "Error"
         // OWASP A03: validate email format and password length before hitting the network
         do {
             let _ = try Validators.email(email)
@@ -424,10 +454,20 @@ struct SignUpView: View {
     @State private var agreedToTerms = false
     @State private var showLegalPage: LegalPageView.LegalPage? = nil
     @State private var avatarImage: Image?
+    @State private var avatarUIImage: UIImage?
+    @State private var confirmEmail: String?
     @State private var showAvatarPicker = false
     @State private var locationGranted = false
 
     var body: some View {
+        if let confirmEmail {
+            CheckEmailView(email: confirmEmail) { dismiss() }
+        } else {
+            form
+        }
+    }
+
+    private var form: some View {
         NavigationView {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -546,6 +586,7 @@ struct SignUpView: View {
             .sheet(isPresented: $showAvatarPicker) {
                 PHPickerBridge { images in
                     if let ui = images.first {
+                        avatarUIImage = ui
                         avatarImage = Image(uiImage: ui)
                     }
                 }
@@ -645,23 +686,14 @@ struct SignUpView: View {
         defer { isLoading = false }
 
         let auth: RePlateAuthService = RePlateAuthService.shared
-        let success = await auth.signUp(
-            name: name, email: email, password: password, accountType: accountType
-        )
-        if success {
-            UserDefaults.standard.set(true, forKey: "acceptedTerms")
-            UserDefaults.standard.set(Date(), forKey: "acceptedTermsAt")
-            if let uid = auth.currentUser?.id {
-                try? await supabase.from("profiles")
-                    .update(["terms_accepted_at": ISO8601DateFormatter().string(from: Date())])
-                    .eq("id", value: uid)
-                    .execute()
-            }
-            appState.isAuthenticated = true
-            appState.currentUser = auth.currentUser
+        if let ui = avatarUIImage { PendingUploads.keep(ui, as: .avatar, email: email) }
+        switch await auth.signUp(name: name, email: email, password: password, accountType: accountType) {
+        case .signedIn:
             appState.completeOnboarding()
             dismiss()
-        } else {
+        case .confirmEmail:
+            confirmEmail = email
+        case .failed:
             errorMessage = auth.errorMessage ?? "Could not create account"
             showError = true
         }
@@ -695,7 +727,7 @@ struct RestaurantSignUpView: View {
     // Step 3 — Account credentials
     @State private var email    = ""
     @State private var password = ""
-    @State private var showVerification = false
+    @State private var confirmEmail: String?
     @State private var agreedToTerms = false
     @State private var showLegalPage: LegalPageView.LegalPage? = nil
 
@@ -725,6 +757,14 @@ struct RestaurantSignUpView: View {
     ]
 
     var body: some View {
+        if let confirmEmail {
+            CheckEmailView(email: confirmEmail) { dismiss() }
+        } else {
+            wizard
+        }
+    }
+
+    private var wizard: some View {
         NavigationView {
             VStack(spacing: 0) {
                 progressHeader
@@ -776,7 +816,6 @@ struct RestaurantSignUpView: View {
             } message: {
                 Text(errorMessage)
             }
-            .sheet(isPresented: $showVerification) { RestaurantVerificationView() }
             .sheet(item: $showLegalPage) { page in
                 NavigationView { LegalPageView(page: page) }
             }
@@ -1102,37 +1141,19 @@ struct RestaurantSignUpView: View {
                 }
             }
 
-            // Verify Business — opens full verification wizard
-            Button {
-                hapticFeedback(.light)
-                showVerification = true
-            } label: {
-                HStack(spacing: 14) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(Theme.Colors.primary.opacity(0.12))
-                            .frame(width: 40, height: 40)
-                        Image(systemName: "checkmark.seal.fill")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(Theme.Colors.primary)
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Verify Your Business")
-                            .font(.system(size: 15, weight: .bold))
-                            .foregroundColor(Theme.Colors.label)
-                        Text("Required to post food listings")
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(.orange)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(Theme.Colors.secondaryLabel)
-                }
-                .padding(14)
-                .background(Theme.Colors.creamCard)
-                .clipShape(RoundedRectangle(cornerRadius: 18))
+            // Verification needs a signed-in account, so it happens from the dashboard
+            HStack(spacing: 14) {
+                Image(systemName: "checkmark.seal")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundColor(Theme.Colors.primary)
+                Text("After you sign in, verify your business from the dashboard to start posting food.")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(Theme.Colors.secondaryLabel)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
             }
+            .padding(14)
+            .oliveCard()
 
             // Terms consent checkbox
             HStack(alignment: .top, spacing: 12) {
@@ -1306,70 +1327,33 @@ struct RestaurantSignUpView: View {
         defer { isLoading = false }
 
         let auth: RePlateAuthService = RePlateAuthService.shared
-        let success = await auth.signUp(
+        if let ui = logoUIImage { PendingUploads.keep(ui, as: .logo, email: email) }
+
+        let fullAddress = [streetLine1, streetLine2, city, "\(addressState) \(zipCode)".trimmingCharacters(in: .whitespaces)]
+            .filter { !$0.isEmpty }
+            .joined(separator: ", ")
+        let time = DateFormatter()
+        time.dateFormat = "HH:mm"
+        let hours: [AnyJSON] = schedule.map { day in
+            .object(["day": .string(day.day), "isOpen": .string(day.isOpen ? "true" : "false"),
+                     "openTime": .string(time.string(from: day.openTime)),
+                     "closeTime": .string(time.string(from: day.closeTime))])
+        }
+
+        switch await auth.signUp(
             name: restaurantName,
             email: email,
             password: password,
-            accountType: .restaurant
-        )
-        if success {
-            UserDefaults.standard.set(true, forKey: "acceptedTerms")
-            UserDefaults.standard.set(Date(), forKey: "acceptedTermsAt")
-
-            // Save restaurant row to Supabase
-            if let userId = auth.currentUser?.id {
-                let fullAddress = [streetLine1, city, addressState, zipCode]
-                    .filter { !$0.isEmpty }
-                    .joined(separator: ", ")
-
-                struct RestaurantInsert: Encodable {
-                    let owner_id: String
-                    let name: String
-                    let cuisine: [String]
-                    let address: String
-                    let phone_number: String
-                    let email: String
-                    let rating: Double
-                    let total_reviews: Int
-                    let verified: Bool
-                    let is_premium: Bool
-                }
-
-                let payload = RestaurantInsert(
-                    owner_id: userId,
-                    name: restaurantName,
-                    cuisine: [cuisineType],
-                    address: fullAddress,
-                    phone_number: formattedPhone,
-                    email: email,
-                    rating: 0.0,
-                    total_reviews: 0,
-                    verified: false,
-                    is_premium: false
-                )
-                try? await supabase.from("restaurants").insert(payload).execute()
-
-                // Upload logo and store URL
-                if let ui = logoUIImage,
-                   let jpegData = ui.jpegData(compressionQuality: 0.8) {
-                    let logoPath = "\(userId)/logo.jpg"
-                    try? await supabase.storage.from("restaurant-images")
-                        .upload(logoPath, data: jpegData,
-                                options: FileOptions(contentType: "image/jpeg", upsert: true))
-                    if let logoUrl = try? supabase.storage.from("restaurant-images").getPublicURL(path: logoPath) {
-                        try? await supabase.from("restaurants")
-                            .update(["image_url": logoUrl.absoluteString])
-                            .eq("owner_id", value: userId)
-                            .execute()
-                    }
-                }
-            }
-
-            appState.isAuthenticated = true
-            appState.currentUser = auth.currentUser
+            accountType: .restaurant,
+            details: ["cuisine": .string(cuisineType), "address": .string(fullAddress),
+                      "phone": .string(formattedPhone), "operating_hours": .array(hours)]
+        ) {
+        case .signedIn:
             appState.completeOnboarding()
             dismiss()
-        } else {
+        case .confirmEmail:
+            confirmEmail = email
+        case .failed:
             errorMessage = auth.errorMessage ?? "Could not create account"
             showError = true
         }

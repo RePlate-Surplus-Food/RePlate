@@ -280,6 +280,7 @@
 				DEVELOPMENT_TEAM = UBP8JR5HB5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = OliveURLScheme.plist;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Olive uses your camera to scan restaurant menus and automatically import food items into your listings.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Olive uses your location to show surplus food and restaurants near you.";
@@ -317,6 +318,7 @@
 				DEVELOPMENT_TEAM = UBP8JR5HB5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = OliveURLScheme.plist;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Olive uses your camera to scan restaurant menus and automatically import food items into your listings.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Olive uses your location to show surplus food and restaurants near you.";

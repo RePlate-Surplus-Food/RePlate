@@ -16,6 +16,20 @@ class RePlateAuthService: NSObject, ObservableObject {
     @Published var currentUser: User?
     @Published var isLoading = false
     @Published var errorMessage: String?
+    /// Set after a sign-up that still needs the emailed confirmation link.
+    @Published var pendingConfirmationEmail: String?
+    /// Set when the person arrived from a password reset link.
+    @Published var needsNewPassword = false
+    /// Set when a link from an email couldn't be used.
+    @Published var linkError: String?
+    /// Which social providers the server has switched on.
+    @Published var googleEnabled = false
+    @Published var appleEnabled = false
+
+    // Where the links in Supabase's emails send people. Both must be listed under
+    // Authentication → URL Configuration → Redirect URLs in the Supabase dashboard.
+    static let confirmURL = URL(string: "com.JyotikaMithil.RePlate://auth-callback")!
+    static let resetURL = URL(string: "com.JyotikaMithil.RePlate://reset-password")!
 
     // Apple Sign In state — all accessed on MainActor only.
     private var appleContinuation: CheckedContinuation<AppleSignInResult, Error>?
@@ -31,6 +45,25 @@ class RePlateAuthService: NSObject, ObservableObject {
     private override init() {
         super.init()
         Task { await restoreSession() }
+        Task { await loadProviders() }
+        Task { await watchForSignOut() }
+    }
+
+    private func watchForSignOut() async {
+        for await change in supabase.auth.authStateChanges where change.event == .signedOut {
+            currentUser = nil
+            isAuthenticated = false
+        }
+    }
+
+    private func loadProviders() async {
+        struct Settings: Decodable { let external: [String: Bool] }
+        var request = URLRequest(url: SupabaseConfig.url.appendingPathComponent("auth/v1/settings"))
+        request.setValue(SupabaseConfig.publishableKey, forHTTPHeaderField: "apikey")
+        guard let (data, _) = try? await URLSession.shared.data(for: request),
+              let settings = try? JSONDecoder().decode(Settings.self, from: data) else { return }
+        googleEnabled = settings.external["google"] ?? false
+        appleEnabled = settings.external["apple"] ?? false
     }
 
     // MARK: - Restore session on launch
@@ -41,8 +74,7 @@ class RePlateAuthService: NSObject, ObservableObject {
             // It throws if no session exists or if the refresh token has expired —
             // no manual isExpired guard needed here.
             let session = try await supabase.auth.session
-            await loadProfile(userId: session.user.id.uuidString)
-            isAuthenticated = true
+            await finishSignIn(userId: session.user.id.uuidString)
             UserDefaults.standard.set(true, forKey: "hasCompletedOnboarding")
         } catch {
             // No saved session or refresh failed — user must sign in again.
@@ -58,8 +90,8 @@ class RePlateAuthService: NSObject, ObservableObject {
 
         do {
             let session = try await supabase.auth.signIn(email: email, password: password)
-            await loadProfile(userId: session.user.id.uuidString)
-            isAuthenticated = true
+            pendingConfirmationEmail = nil
+            await finishSignIn(userId: session.user.id.uuidString)
             return true
         } catch {
             errorMessage = authErrorMessage(error)
@@ -69,49 +101,162 @@ class RePlateAuthService: NSObject, ObservableObject {
 
     // MARK: - Email / Password Sign Up
 
-    func signUp(name: String, email: String, password: String, accountType: User.AccountType) async -> Bool {
+    enum SignUpOutcome {
+        case signedIn
+        /// The account exists but can't be used until the emailed link is tapped.
+        case confirmEmail
+        case failed
+    }
+
+    /// `details` is kept on the account, so anything that can't be saved until the
+    /// email is confirmed is still there at the first sign-in, on any device.
+    func signUp(name: String, email: String, password: String, accountType: User.AccountType,
+                details: [String: AnyJSON] = [:]) async -> SignUpOutcome {
         isLoading = true
         errorMessage = nil
         defer { isLoading = false }
+
+        var data = details
+        data["name"] = .string(name)
+        data["account_type"] = .string(accountType.rawValue)
+        data["accepted_terms_at"] = .string(ISO8601DateFormatter().string(from: Date()))
 
         do {
             let response = try await supabase.auth.signUp(
                 email: email,
                 password: password,
-                data: [
-                    "name": .string(name),
-                    "account_type": .string(accountType.rawValue)
-                ]
+                data: data,
+                redirectTo: Self.confirmURL
             )
-            let userId = response.user.id.uuidString
-
-            if response.session != nil {
-                // Session exists (email confirmation disabled) — load profile from DB.
-                try? await Task.sleep(nanoseconds: 500_000_000)
-                await loadProfile(userId: userId)
-            } else {
-                // Email confirmation required — no session yet. Build user from signup
-                // metadata so routing (customer vs restaurant) works immediately.
-                currentUser = User(
-                    id: userId,
-                    email: email,
-                    name: name,
-                    phoneNumber: nil,
-                    profileImageURL: nil,
-                    accountType: accountType,
-                    createdAt: Date(),
-                    verifiedRestaurant: false,
-                    stripeAccountId: nil,
-                    mealsSaved: 0,
-                    co2Reduced: 0,
-                    foodRescued: 0
-                )
+            if let session = response.session {
+                // Email confirmation is switched off: signed in straight away.
+                await finishSignIn(userId: session.user.id.uuidString)
+                return .signedIn
             }
-            isAuthenticated = true
+            // For an address that already has an account, Supabase answers as if it
+            // worked but returns a user with no identities.
+            if response.user.identities?.isEmpty == true {
+                errorMessage = "An account with this email already exists. Sign in instead."
+                return .failed
+            }
+            pendingConfirmationEmail = email
+            return .confirmEmail
+        } catch {
+            errorMessage = authErrorMessage(error)
+            return .failed
+        }
+    }
+
+    func resendConfirmation(email: String) async -> Bool {
+        errorMessage = nil
+        do {
+            try await supabase.auth.resend(email: email, type: .signup, emailRedirectTo: Self.confirmURL)
             return true
         } catch {
             errorMessage = authErrorMessage(error)
             return false
+        }
+    }
+
+    // MARK: - Password reset
+
+    func sendPasswordReset(email: String) async -> Bool {
+        errorMessage = nil
+        do {
+            try await supabase.auth.resetPasswordForEmail(email, redirectTo: Self.resetURL)
+            return true
+        } catch {
+            errorMessage = authErrorMessage(error)
+            return false
+        }
+    }
+
+    func setNewPassword(_ password: String) async -> Bool {
+        errorMessage = nil
+        do {
+            _ = try await supabase.auth.update(user: UserAttributes(password: password))
+            needsNewPassword = false
+            return true
+        } catch {
+            errorMessage = authErrorMessage(error)
+            return false
+        }
+    }
+
+    // MARK: - Links from emails
+
+    func handle(_ url: URL) async {
+        guard url.host == "auth-callback" || url.host == "reset-password" else { return }
+        do {
+            let session = try await supabase.auth.session(from: url)
+            pendingConfirmationEmail = nil
+            await finishSignIn(userId: session.user.id.uuidString)
+            needsNewPassword = url.host == "reset-password"
+        } catch {
+            linkError = "That link couldn't be used. Sign in, or ask for a new one."
+        }
+    }
+
+    // MARK: - After any successful sign-in
+
+    private func finishSignIn(userId: String) async {
+        await createProfileIfMissing()
+        await loadProfile(userId: userId)
+        if currentUser?.accountType == .restaurant { await createRestaurantIfMissing() }
+        await PendingUploads.upload()
+        isAuthenticated = true
+        UserDefaults.standard.set(true, forKey: "hasCompletedOnboarding")
+    }
+
+    private func createProfileIfMissing() async {
+        guard let user = supabase.auth.currentSession?.user else { return }
+        struct ID: Decodable { let id: String }
+        guard let rows: [ID] = try? await supabase.from("profiles")
+            .select("id").eq("id", value: user.id.uuidString).execute().value,
+              rows.isEmpty else { return }
+        _ = try? await supabase.from("profiles").insert([
+            "id": user.id.uuidString,
+            "name": user.userMetadata["name"]?.stringValue ?? "",
+            "account_type": user.userMetadata["account_type"]?.stringValue ?? "customer"
+        ]).execute()
+    }
+
+    /// Writes the restaurant row from the sign-up details, the first time it can.
+    private func createRestaurantIfMissing() async {
+        guard let user = supabase.auth.currentSession?.user else { return }
+        let uid = user.id.uuidString
+        do {
+            guard try await RestaurantStore.id(ownedBy: uid) == nil else { return }
+        } catch {
+            return
+        }
+
+        struct Insert: Encodable {
+            let owner_id: String
+            let name: String
+            let cuisine: [String]
+            let address: String
+            let phone_number: String
+            let email: String
+            let operating_hours: [[String: String]]?
+        }
+        let meta = user.userMetadata
+        let hours = meta["operating_hours"]?.arrayValue?.compactMap {
+            $0.objectValue?.compactMapValues(\.stringValue)
+        }
+        let cuisine = meta["cuisine"]?.stringValue ?? ""
+        do {
+            try await supabase.from("restaurants").insert(Insert(
+                owner_id: uid,
+                name: meta["name"]?.stringValue ?? "My Restaurant",
+                cuisine: cuisine.isEmpty ? ["Other"] : [cuisine],
+                address: meta["address"]?.stringValue ?? "",
+                phone_number: meta["phone"]?.stringValue ?? "",
+                email: user.email ?? "",
+                operating_hours: hours
+            )).execute()
+        } catch {
+            errorMessage = "Your restaurant details weren't saved. Add them under Profile, Restaurant Details."
         }
     }
 
@@ -131,10 +276,7 @@ class RePlateAuthService: NSObject, ObservableObject {
                     nonce: result.nonce
                 )
             )
-            // Create profile if first sign-in (trigger handles it, but race-condition guard)
-            try? await Task.sleep(nanoseconds: 500_000_000)
-            await loadProfile(userId: session.user.id.uuidString)
-            isAuthenticated = true
+            await finishSignIn(userId: session.user.id.uuidString)
             return true
         } catch {
             if (error as NSError).code == ASAuthorizationError.canceled.rawValue { return false }
@@ -151,13 +293,12 @@ class RePlateAuthService: NSObject, ObservableObject {
         defer { isLoading = false }
 
         do {
-            let redirectURL = URL(string: "com.JyotikaMithil.RePlate://auth-callback")!
+            let redirectURL = Self.confirmURL
             let session = try await supabase.auth.signInWithOAuth(
                 provider: .google,
                 redirectTo: redirectURL
             )
-            await loadProfile(userId: session.user.id.uuidString)
-            isAuthenticated = true
+            await finishSignIn(userId: session.user.id.uuidString)
             return true
         } catch {
             if (error as NSError).domain == ASWebAuthenticationSessionErrorDomain,
@@ -189,43 +330,36 @@ class RePlateAuthService: NSObject, ObservableObject {
 
     // MARK: - Delete Account
 
+    /// Removes the sign-in itself and everything that hangs off it. Only the server can
+    /// do that: see `delete_account` in supabase/launch_setup.sql.
     func deleteAccount() async -> Bool {
         isLoading = true
+        errorMessage = nil
         defer { isLoading = false }
 
-        guard let userId = currentUser?.id else { return false }
-
         do {
-            // Delete profile row first (cascade will remove related data per RLS policy)
-            try await supabase.from("profiles").delete().eq("id", value: userId).execute()
-            // The auth user deletion must be done server-side (Edge Function or Supabase dashboard)
-            // For now sign out; full deletion can be wired to a delete-account Edge Function.
+            try await supabase.rpc("delete_account").execute()
             signOut()
             return true
         } catch {
-            errorMessage = "Account deletion failed. Please contact support."
+            errorMessage = "Your account couldn't be deleted. Email replateog@gmail.com and we'll do it for you."
             return false
         }
     }
 
     // MARK: - Profile Update
 
-    func updateCurrentUser(name: String, email: String, phoneNumber: String?) {
-        guard var user = currentUser else { return }
-        user.name = name
-        user.email = email
-        user.phoneNumber = phoneNumber
-        currentUser = user
-
-        Task {
-            guard let userId = currentUser?.id else { return }
-            var fields: [String: String] = ["name": name]
-            if let phone = phoneNumber { fields["phone_number"] = phone }
-            _ = try? await supabase.from("profiles")
-                .update(fields)
-                .eq("id", value: userId)
-                .execute()
+    func updateProfile(name: String, phoneNumber: String?) async throws {
+        guard let userId = supabase.auth.currentSession?.user.id.uuidString else {
+            throw AccountError.signedOut
         }
+        try await supabase.from("profiles")
+            .update(["name": AnyJSON.string(name),
+                     "phone_number": phoneNumber.map(AnyJSON.string) ?? .null])
+            .eq("id", value: userId)
+            .execute()
+        currentUser?.name = name
+        currentUser?.phoneNumber = phoneNumber
     }
 
     // MARK: - Load profile from database
@@ -282,29 +416,32 @@ class RePlateAuthService: NSObject, ObservableObject {
     // MARK: - Helpers
 
     private func authErrorMessage(_ error: Error) -> String {
-        #if DEBUG
-        // Always show raw error in debug so we can diagnose Supabase responses.
-        return "Auth error: \(error.localizedDescription)"
-        #else
         let msg = error.localizedDescription.lowercased()
-        if msg.contains("email not confirmed") || msg.contains("not confirmed") {
-            return "Please confirm your email address before signing in. Check your inbox for a confirmation link."
+        if msg.contains("not confirmed") {
+            return "Please confirm your email first. Check your inbox for the link."
         }
         if msg.contains("invalid login") || msg.contains("wrong password") {
             return "Invalid email or password."
         }
-        if msg.contains("already") || msg.contains("registered") {
+        if msg.contains("already registered") {
             return "An account with this email already exists."
+        }
+        if msg.contains("not authorized") {
+            return "Olive can't send email to that address yet. Contact replateog@gmail.com."
+        }
+        if msg.contains("rate limit") || msg.contains("security purposes") {
+            return "Too many emails just now. Please wait a while and try again."
         }
         if msg.contains("network") || msg.contains("connection") || msg.contains("offline") {
             return "No internet connection. Please try again."
         }
-        if msg.contains("user not found") || msg.contains("no user") {
-            return "No account found with that email. Please sign up first."
-        }
-        return "Something went wrong. Please try again."
-        #endif
+        return error.localizedDescription
     }
+}
+
+enum AccountError: LocalizedError {
+    case signedOut
+    var errorDescription: String? { "You're signed out. Sign in and try again." }
 }
 
 // MARK: - Profile row (Decodable from Supabase)

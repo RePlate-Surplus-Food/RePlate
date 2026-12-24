@@ -118,8 +118,18 @@ struct ConversationView: View {
     @State private var showReportMenu   = false
     @State private var showBlockConfirm = false
     @State private var showReportConfirm = false
-    @State private var reportReason: ReportReason?
+    @State private var reportResult = ""
     @State private var isBlocked = false
+
+    private var blockKey: String { "blocked.\(conversation.id)" }
+    private var visibleMessages: [Message] {
+        isBlocked ? messages.filter { $0.senderId == currentUserId } : messages
+    }
+
+    private func setBlocked(_ blocked: Bool) {
+        withAnimation { isBlocked = blocked }
+        UserDefaults.standard.set(blocked, forKey: blockKey)
+    }
 
     enum ReportReason: String, CaseIterable, Identifiable {
         case spam       = "Spam or solicitation"
@@ -144,14 +154,14 @@ struct ConversationView: View {
                 // Messages List
                 ScrollView {
                     LazyVStack(spacing: Theme.Spacing.md) {
-                        if messages.isEmpty {
+                        if visibleMessages.isEmpty {
                             Text("No messages yet")
                                 .font(Theme.Typography.body)
                                 .foregroundColor(Theme.Colors.secondaryLabel)
                                 .frame(maxWidth: .infinity)
                                 .padding(.top, Theme.Spacing.xxl)
                         } else {
-                            ForEach(messages) { message in
+                            ForEach(visibleMessages) { message in
                                 MessageBubble(message: message, currentUserId: currentUserId)
                             }
                         }
@@ -168,6 +178,7 @@ struct ConversationView: View {
             .navigationTitle(restaurantName)
             .navigationBarTitleDisplayMode(.inline)
             .task {
+                isBlocked = UserDefaults.standard.bool(forKey: blockKey)
                 currentUserId = supabase.auth.currentSession?.user.id.uuidString.lowercased() ?? ""
                 while !Task.isCancelled {
                     await loadMessages()
@@ -184,8 +195,13 @@ struct ConversationView: View {
                 // §1.2: report mechanism with reason selection
                 ForEach(ReportReason.allCases) { reason in
                     Button("Report: \(reason.rawValue)") {
-                        reportReason = reason
-                        showReportConfirm = true
+                        Task {
+                            reportResult = await ReportStore.send(type: "conversation", targetId: conversation.id,
+                                                                  reason: reason.rawValue)
+                                ? "Thanks for reporting. Our team will review this conversation."
+                                : "Your report couldn't be sent. Email replateog@gmail.com instead."
+                            showReportConfirm = true
+                        }
                     }
                 }
                 Button("Block \(restaurantName)", role: .destructive) {
@@ -193,19 +209,19 @@ struct ConversationView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             }
-            .alert("Report Sent", isPresented: $showReportConfirm) {
+            .alert("Report", isPresented: $showReportConfirm) {
                 Button("OK") {}
             } message: {
-                Text("Thanks for reporting. Our Trust & Safety team will review this conversation within 24 hours. Contact replateog@gmail.com for urgent issues.")
+                Text(reportResult)
             }
             .alert("Block \(restaurantName)?", isPresented: $showBlockConfirm) {
                 Button("Block", role: .destructive) {
-                    withAnimation { isBlocked = true }
+                    setBlocked(true)
                     hapticFeedback(.medium)
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("You won't receive any more messages from this user. You can unblock them from Settings.")
+                Text("Their messages will be hidden on this phone. You can unblock from this chat.")
             }
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -241,11 +257,11 @@ struct ConversationView: View {
         HStack(spacing: 10) {
             Image(systemName: "hand.raised.fill")
                 .font(.system(size: 14))
-            Text("You've blocked \(restaurantName). They can no longer message you.")
+            Text("You've blocked \(restaurantName). Their messages are hidden.")
                 .font(.system(size: 13, weight: .medium))
             Spacer()
             Button("Unblock") {
-                withAnimation { isBlocked = false }
+                setBlocked(false)
             }
             .font(.system(size: 13, weight: .bold))
             .foregroundColor(Theme.Colors.primary)

@@ -22,11 +22,8 @@ struct RePlateApp: App {
             ContentView()
                 .environmentObject(appState)
                 .onOpenURL { url in
-                    Task {
-                        // Handle deep links from Supabase auth emails (email confirmation,
-                        // magic link, password reset) and OAuth redirects (Google).
-                        try? await supabase.auth.session(from: url)
-                    }
+                    // Links from the confirmation and password reset emails
+                    Task { await RePlateAuthService.shared.handle(url) }
                 }
         }
     }
