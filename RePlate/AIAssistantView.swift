@@ -95,6 +95,7 @@ struct AIAssistantView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var appState: AppState
     @FocusState private var inputFocused: Bool
+    @AppStorage("ai.consent") private var consented = false
 
     private let suggestions = [
         "Something vegan tonight",
@@ -109,6 +110,7 @@ struct AIAssistantView: View {
             ZStack(alignment: .bottom) {
                 Theme.Colors.pageBackground.ignoresSafeArea()
 
+                if consented {
                 VStack(spacing: 0) {
                     // Messages
                     ScrollViewReader { proxy in
@@ -152,6 +154,9 @@ struct AIAssistantView: View {
 
                 // Input bar (pinned to bottom)
                 inputBar
+                } else {
+                    consentView
+                }
             }
             .navigationTitle("Ask Olive AI")
             .navigationBarTitleDisplayMode(.inline)
@@ -167,6 +172,24 @@ struct AIAssistantView: View {
                 }
             }
         }
+    }
+
+    // Guideline 5.1.2(i): say who gets the data and ask before sending any
+    private var consentView: some View {
+        VStack(spacing: 16) {
+            Text("Before you start")
+                .font(Theme.display(24))
+            Text("To suggest food, what you type here, your saved food preferences and today's listings are sent to Anthropic, the company that makes the Claude AI. Don't include personal details. You can turn this off in Settings.")
+                .font(.system(size: 15))
+                .foregroundColor(Theme.Colors.secondaryLabel)
+                .multilineTextAlignment(.center)
+            OliveButton(title: "Allow and continue") { consented = true }
+            Button("Not now") { dismiss() }
+                .frame(minHeight: 44)
+        }
+        .foregroundColor(Theme.Colors.label)
+        .padding(24)
+        .frame(maxHeight: .infinity)
     }
 
     // MARK: - Welcome card

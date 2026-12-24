@@ -31,6 +31,8 @@ struct RePlateIconView: View {
 // MARK: - Onboarding View (single opening screen)
 struct OnboardingView: View {
     @State private var showAuth = false
+    @State private var showBrowse = false
+    @State private var signInAfterBrowsing = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -63,10 +65,21 @@ struct OnboardingView: View {
                 .padding(.bottom, 32)
 
             OliveButton(title: "Get started") { showAuth = true }
+
+            Button("Browse food first") { showBrowse = true }
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(Theme.Colors.primaryLight)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .padding(.top, 4)
         }
         .padding(20)
         .background(Theme.Colors.pageBackground.ignoresSafeArea())
         .fullScreenCover(isPresented: $showAuth) { AuthenticationView() }
+        .fullScreenCover(isPresented: $showBrowse, onDismiss: {
+            if signInAfterBrowsing { signInAfterBrowsing = false; showAuth = true }
+        }) {
+            GuestBrowseView { signInAfterBrowsing = true; showBrowse = false }
+        }
     }
 }
 
@@ -78,6 +91,7 @@ struct AuthenticationView: View {
     @State private var showSignIn           = false
     @State private var showRestaurantSignUp = false
     @State private var showCustomerSignUp   = false
+    @State private var showBrowse           = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -132,12 +146,19 @@ struct AuthenticationView: View {
                     .font(.system(size: 15, weight: .semibold))
             }
             .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.vertical, 20)
+            .padding(.top, 20)
+
+            Button("Browse food without an account") { showBrowse = true }
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(Theme.Colors.secondaryLabel)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .padding(.bottom, 8)
         }
         .background(Theme.Colors.pageBackground.ignoresSafeArea())
         .sheet(isPresented: $showSignIn)            { SignInView() }
         .sheet(isPresented: $showRestaurantSignUp)  { RestaurantSignUpView() }
         .sheet(isPresented: $showCustomerSignUp)    { SignUpView(accountType: .customer) }
+        .fullScreenCover(isPresented: $showBrowse)  { GuestBrowseView { showBrowse = false } }
     }
 }
 
@@ -457,7 +478,6 @@ struct SignUpView: View {
     @State private var avatarUIImage: UIImage?
     @State private var confirmEmail: String?
     @State private var showAvatarPicker = false
-    @State private var locationGranted = false
 
     var body: some View {
         if let confirmEmail {
@@ -499,14 +519,6 @@ struct SignUpView: View {
                     }
                     .padding(.bottom, 24)
 
-                    locationPermissionButton.padding(.bottom, 8)
-                    Text("We need your location to show surplus food near you")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(Theme.Colors.secondaryLabel)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                        .padding(.bottom, 20)
-
                     // Terms consent checkbox
                     HStack(alignment: .top, spacing: 12) {
                         Button {
@@ -530,10 +542,14 @@ struct SignUpView: View {
                         }
                         .buttonStyle(PlainButtonStyle())
 
-                        Text("I have read and agree to the \(Text("Terms of Service").bold().foregroundColor(Theme.Colors.primary)) and \(Text("Privacy Policy").bold().foregroundColor(Theme.Colors.primary))")
+                        Text("I have read and agree to the [Terms of Service](olive://terms) and [Privacy Policy](olive://privacy). Abusive content isn't allowed.")
+                            .tint(Theme.Colors.primary)
+                            .environment(\.openURL, OpenURLAction { url in
+                                showLegalPage = url.host == "terms" ? .termsOfService : .privacyPolicy
+                                return .handled
+                            })
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(Theme.Colors.secondaryLabel)
-                        .onTapGesture { showLegalPage = .termsOfService }
                         .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(.bottom, 20)
@@ -639,38 +655,6 @@ struct SignUpView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private var locationPermissionButton: some View {
-        Button {
-            hapticFeedback(.light)
-            LocationService.shared.requestPermission()
-            locationGranted = true
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: locationGranted ? "location.fill" : "location")
-                    .font(.system(size: 15, weight: .semibold))
-                Text(locationGranted ? "Location Access Enabled" : "Allow Location Access")
-                    .font(.system(size: 16, weight: .semibold))
-            }
-            .foregroundColor(locationGranted ? Theme.Colors.primary : Theme.Colors.label)
-            .frame(maxWidth: .infinity)
-            .frame(height: 52)
-            .background(
-                locationGranted
-                    ? Theme.Colors.primary.opacity(0.12)
-                    : Theme.Colors.creamCard
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(
-                        locationGranted ? Theme.Colors.primary.opacity(0.4) : Color.clear,
-                        lineWidth: 1.5
-                    )
-            )
-        }
-        .disabled(locationGranted)
-    }
-
     func signUp() async {
         // OWASP A03: validate and sanitize all fields before sending to Supabase
         do {
@@ -682,6 +666,11 @@ struct SignUpView: View {
             showError = true
             return
         } catch {}
+        guard !ContentFilter.isObjectionable(name) else {
+            errorMessage = ContentFilter.message
+            showError = true
+            return
+        }
         isLoading = true
         defer { isLoading = false }
 
@@ -1057,15 +1046,15 @@ struct RestaurantSignUpView: View {
             // Use current location — requests CoreLocation permission
             Button {
                 hapticFeedback(.light)
-                locationGranted = true
-                LocationService.shared.requestPermission()
-                // Pre-fill from device location string when available
-                let locStr = LocationService.shared.locationString
-                if !locStr.isEmpty && locStr != "San Francisco, CA" {
-                    let parts = locStr.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
-                    city = parts.first ?? ""
-                    addressState = parts.dropFirst().first ?? ""
+                let status = LocationService.shared.authorizationStatus
+                if status == .denied || status == .restricted {
+                    errorMessage = "Location is off for Olive. Turn it on in the Settings app, or type your address."
+                    showError = true
+                    return
                 }
+                locationGranted = true
+                fillAddress(from: LocationService.shared.locationString)
+                LocationService.shared.startUpdating()
             } label: {
                 HStack(spacing: 14) {
                     ZStack {
@@ -1077,10 +1066,10 @@ struct RestaurantSignUpView: View {
                             .foregroundColor(locationGranted ? Theme.Colors.primary : Theme.Colors.primary)
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(locationGranted ? "Location Granted" : "Use Current Location")
+                        Text("Use Current Location")
                             .font(.system(size: 15, weight: .bold))
                             .foregroundColor(Theme.Colors.label)
-                        Text(locationGranted ? "Address auto-filled" : "Auto-fill your address")
+                        Text("Fills in your city and state")
                             .font(.system(size: 12, weight: .medium))
                             .foregroundColor(Theme.Colors.secondaryLabel)
                     }
@@ -1092,6 +1081,9 @@ struct RestaurantSignUpView: View {
                 .padding(14)
                 .background(Theme.Colors.creamCard)
                 .clipShape(RoundedRectangle(cornerRadius: 18))
+            }
+            .onReceive(LocationService.shared.$locationString) { found in
+                if locationGranted { fillAddress(from: found) }
             }
 
             backNextRow {
@@ -1178,10 +1170,14 @@ struct RestaurantSignUpView: View {
                 }
                 .buttonStyle(PlainButtonStyle())
 
-                Text("I have read and agree to the \(Text("Terms of Service").bold().foregroundColor(Theme.Colors.primary)) and \(Text("Privacy Policy").bold().foregroundColor(Theme.Colors.primary))")
+                Text("I have read and agree to the [Terms of Service](olive://terms) and [Privacy Policy](olive://privacy). Abusive content isn't allowed.")
+                            .tint(Theme.Colors.primary)
+                            .environment(\.openURL, OpenURLAction { url in
+                                showLegalPage = url.host == "terms" ? .termsOfService : .privacyPolicy
+                                return .handled
+                            })
                     .font(.system(size: 13, weight: .medium))
                     .foregroundColor(Theme.Colors.secondaryLabel)
-                .onTapGesture { showLegalPage = .termsOfService }
                 .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -1312,6 +1308,13 @@ struct RestaurantSignUpView: View {
         return bar < filled ? palette[min(filled - 1, palette.count - 1)] : Theme.Colors.primary.opacity(0.18)
     }
 
+    private func fillAddress(from location: String) {
+        let parts = location.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+        guard let first = parts.first else { return }
+        city = first
+        addressState = parts.dropFirst().first ?? addressState
+    }
+
     private func createAccount() async {
         // OWASP A03: validate restaurant name, email, and password before network call
         do {
@@ -1323,6 +1326,11 @@ struct RestaurantSignUpView: View {
             showError = true
             return
         } catch {}
+        guard !ContentFilter.isObjectionable(restaurantName) else {
+            errorMessage = ContentFilter.message
+            showError = true
+            return
+        }
         isLoading = true
         defer { isLoading = false }
 

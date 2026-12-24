@@ -81,6 +81,15 @@ enum ImageStore {
         return try supabase.storage.from(bucket).getPublicURL(path: path).absoluteString
     }
 
+    /// Photos go when the account does. Only run after the account is deleted.
+    static func removeAll(ownedBy uid: String) async {
+        for bucket in ["avatars", "restaurant-images", "listing-images"] {
+            guard let files = try? await supabase.storage.from(bucket).list(path: uid),
+                  !files.isEmpty else { continue }
+            _ = try? await supabase.storage.from(bucket).remove(paths: files.map { "\(uid)/\($0.name)" })
+        }
+    }
+
     static func saveAvatar(_ jpeg: Data) async throws -> String {
         let url = try await upload(jpeg, bucket: "avatars", name: "profile-\(Int(Date().timeIntervalSince1970)).jpg")
         guard let uid = supabase.auth.currentSession?.user.id.uuidString else { throw AccountError.signedOut }

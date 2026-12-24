@@ -13,7 +13,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		D90F53562FC6AF8A00C41324 /* RePlate: Surplus Food.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "RePlate: Surplus Food.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		D90F53562FC6AF8A00C41324 /* RePlate: Surplus Food.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; name = "RePlate: Surplus Food.app"; path = Olive.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D90F53B62FC7683600C41324 /* MockData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockData.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -282,10 +282,9 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = OliveURLScheme.plist;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Olive uses your camera to scan restaurant menus and automatically import food items into your listings.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Olive uses your location to show surplus food and restaurants near you.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Olive accesses your photo library so you can select menu images to scan and import food items.";
-				INFOPLIST_KEY_NSUserNotificationsUsageDescription = "Olive sends you order updates, pickup reminders, and alerts when new surplus food is available near you.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Olive uses your camera to photograph food for your listings and to scan your menu.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Olive uses your location once to fill in your restaurant's city and state.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Olive uses the photos you choose for your profile, listings and menu scans.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -320,10 +319,9 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = OliveURLScheme.plist;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Olive uses your camera to scan restaurant menus and automatically import food items into your listings.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Olive uses your location to show surplus food and restaurants near you.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Olive accesses your photo library so you can select menu images to scan and import food items.";
-				INFOPLIST_KEY_NSUserNotificationsUsageDescription = "Olive sends you order updates, pickup reminders, and alerts when new surplus food is available near you.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Olive uses your camera to photograph food for your listings and to scan your menu.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Olive uses your location once to fill in your restaurant's city and state.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Olive uses the photos you choose for your profile, listings and menu scans.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

@@ -50,7 +50,7 @@ final class LocationService: ObservableObject {
 
     @Published var currentLocation: CLLocation?
     @Published var authorizationStatus: CLAuthorizationStatus = .notDetermined
-    @Published var locationString: String = "San Francisco, CA"
+    @Published var locationString: String = ""
     @Published var isLoading = false
 
     private let locationManager = CLLocationManager()
@@ -81,7 +81,7 @@ final class LocationService: ObservableObject {
         }
 
         locationManager.delegate = locationDelegate
-        locationManager.desiredAccuracy = kCLLocationAccuracyBest
+        locationManager.desiredAccuracy = kCLLocationAccuracyKilometer
     }
 
     // MARK: - Request Permission

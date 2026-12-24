@@ -13,7 +13,6 @@ struct ProfileView: View {
     @EnvironmentObject var appState: AppState
     @StateObject private var viewModel = ProfileViewModel()
     @State private var showSettings        = false
-    @State private var showNotifications   = false
     @State private var showEditProfile     = false
     @State private var showPaymentMethods  = false
     @State private var showLegalPage: LegalPageView.LegalPage? = nil
@@ -56,7 +55,6 @@ struct ProfileView: View {
             Text("Check your connection and try again.")
         }
         .sheet(isPresented: $showEditProfile) { EditProfileView() }
-        .sheet(isPresented: $showNotifications) { NotificationsView() }
         .sheet(isPresented: $showSettings) { SettingsView() }
         .sheet(isPresented: $showPaymentMethods) { PaymentMethodsView().environmentObject(appState) }
         .sheet(item: $showLegalPage) { page in
@@ -107,17 +105,15 @@ struct ProfileView: View {
 
             menuCard("Account", [
                 ("person", "Edit Profile", { showEditProfile = true }),
-                ("bell", "Notifications", { showNotifications = true }),
                 ("creditcard", "Payment Methods", { showPaymentMethods = true }),
                 ("gearshape", "Settings", { showSettings = true })
             ])
 
-            // §1.5: Easy contact method required. §1.2: report mechanism. §4.5.4: notification opt-out.
+            // §1.5: Easy contact method required. §1.2: report mechanism.
             menuCard("Help & Support", [
                 ("envelope", "Contact Support", { email("Olive%20Support") }),
                 ("exclamationmark.bubble", "Report a Problem", { email("Olive%20Problem%20Report") }),
-                ("questionmark.circle", "FAQs", { showLegalPage = .faq }),
-                ("bell.badge", "Notification Preferences", { showNotifications = true })
+                ("questionmark.circle", "FAQs", { showLegalPage = .faq })
             ])
 
             menuCard("About", [
@@ -407,6 +403,10 @@ struct EditProfileView: View {
             saveError = "Enter your name."
             return
         }
+        guard !ContentFilter.isObjectionable(name) else {
+            saveError = ContentFilter.message
+            return
+        }
         isLoading = true
         defer { isLoading = false }
         do {
@@ -426,12 +426,8 @@ struct EditProfileView: View {
 struct SettingsView: View {
     @EnvironmentObject var appState: AppState
     @Environment(\.dismiss) var dismiss
-    @AppStorage("notify.enabled")   private var notificationsEnabled = true
-    @AppStorage("notify.push")      private var pushNotificationsEnabled = true
-    @AppStorage("notify.email")     private var emailNotificationsEnabled = true
-    @AppStorage("notify.nearby")    private var newListingsNotifications = true
-    @AppStorage("notify.orders")    private var orderUpdatesNotifications = true
-    @AppStorage("notify.milestones") private var impactMilestonesNotifications = true
+    @AppStorage("ai.consent") private var aiConsent = false
+    @State private var blockedCount = BlockList.restaurants.count
     @State private var exportData = ""
     @State private var deleteError: String?
     @State private var showDeleteAccountConfirmation = false
@@ -443,8 +439,6 @@ struct SettingsView: View {
             ScrollView {
                 VStack(spacing: Theme.Spacing.xl) {
                     appearanceSection
-                    Divider()
-                    notificationsSection
                     Divider()
                     privacySection
                     Divider()
@@ -512,43 +506,6 @@ struct SettingsView: View {
         }
     }
 
-    private var notificationsSection: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.md) {
-            Text("Notifications")
-                .font(Theme.Typography.headline)
-                .foregroundColor(Theme.Colors.label)
-
-            VStack(spacing: 0) {
-                Toggle("Enable Notifications", isOn: $notificationsEnabled)
-                    .padding(Theme.Spacing.md)
-
-                if notificationsEnabled {
-                    Divider()
-                    Toggle("Push Notifications", isOn: $pushNotificationsEnabled)
-                        .padding(Theme.Spacing.md)
-                    Divider()
-                    Toggle("Email Notifications", isOn: $emailNotificationsEnabled)
-                        .padding(Theme.Spacing.md)
-                    Divider()
-                    Toggle("New Listings", isOn: $newListingsNotifications)
-                        .padding(Theme.Spacing.md)
-                    Divider()
-                    Toggle("Order Updates", isOn: $orderUpdatesNotifications)
-                        .padding(Theme.Spacing.md)
-                    Divider()
-                    Toggle("Impact Milestones", isOn: $impactMilestonesNotifications)
-                        .padding(Theme.Spacing.md)
-                }
-            }
-            .background(Theme.Colors.secondaryBackground)
-            .cornerRadius(Theme.CornerRadius.xl)
-
-            Text("Olive doesn't send alerts yet. Your choices are saved on this phone for when it does.")
-                .font(.system(size: 13))
-                .foregroundColor(Theme.Colors.secondaryLabel)
-        }
-    }
-
     private var privacySection: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.md) {
             Text("Privacy & Data")
@@ -602,6 +559,19 @@ struct SettingsView: View {
             }
             .background(Theme.Colors.secondaryBackground)
             .cornerRadius(Theme.CornerRadius.xl)
+
+            if blockedCount > 0 {
+                Button("Unblock all restaurants (\(blockedCount))") {
+                    BlockList.clear()
+                    blockedCount = 0
+                }
+                .frame(minHeight: 44)
+            }
+
+            if FeatureFlags.aiAssistant {
+                Toggle("Allow AI suggestions (your questions go to Anthropic)", isOn: $aiConsent)
+                    .font(.system(size: 14))
+            }
         }
     }
 

@@ -56,13 +56,13 @@ Deno.serve(async (req) => {
     // Fetch active listings (up to 30 for context)
     const now = new Date().toISOString();
     const { data: listings } = await supabase
-      .from("food_listings")
+      .from("listings")
       .select(
-        "id, title, description, category, discounted_price, is_free, quantity_remaining, pickup_start, pickup_end, dietary_info, address"
+        "id, title, description, category, discounted_price, is_free, available_quantity, pickup_start_time, pickup_end_time, dietary_info"
       )
       .eq("status", "active")
-      .gte("pickup_end", now)
-      .gt("quantity_remaining", 0)
+      .gte("pickup_end_time", now)
+      .gt("available_quantity", 0)
       .order("created_at", { ascending: false })
       .limit(30);
 
@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
     const listingsText = listings && listings.length > 0
       ? listings.map((l, i) => {
           const price = l.is_free ? "FREE" : `$${l.discounted_price?.toFixed(2) ?? "?"}`;
-          const pickupEnd = new Date(l.pickup_end).toLocaleTimeString("en-US", {
+          const pickupEnd = new Date(l.pickup_end_time).toLocaleTimeString("en-US", {
             hour: "numeric",
             minute: "2-digit",
             hour12: true,
@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
           .join("\n") || "No preferences saved."
       : "No preferences saved.";
 
-    const systemPrompt = `You are RePlate's AI food assistant — friendly, helpful, and knowledgeable about surplus food. RePlate connects customers with restaurants offering discounted or free surplus food to reduce waste.
+    const systemPrompt = `You are Olive's AI food assistant — friendly, helpful, and knowledgeable about surplus food. Olive connects customers with restaurants offering discounted or free surplus food to reduce waste.
 
 Your job: read the user's query, consider their preferences, and recommend the best matching listings from what's available right now. Be conversational and warm, like a knowledgeable friend who knows all the food spots.
 
@@ -122,13 +122,14 @@ RULES:
     const userMessage = `User preferences:\n${userContext}\n\nAvailable listings:\n${listingsText}\n\nUser query: "${query}"`;
 
     const response = await anthropic.messages.create({
-      model: "claude-sonnet-5-20251101",
-      max_tokens: 1024,
+      model: "claude-sonnet-5-6",
+      max_tokens: 4096,
       messages: [{ role: "user", content: userMessage }],
       system: systemPrompt,
     });
 
-    const rawText = response.content[0].type === "text" ? response.content[0].text : "";
+    const textBlock = response.content.find((block) => block.type === "text");
+    const rawText = textBlock?.type === "text" ? textBlock.text : "";
 
     // Parse Claude's JSON response
     let parsed: { greeting: string; recommendations: unknown[]; summary: string };

@@ -17,7 +17,6 @@ struct RestaurantDashboardView: View {
     @State private var showPostListing        = false
     @State private var showVerificationGate  = false
     @State private var showSettings          = false
-    @State private var showNotifications     = false
     @State private var showMenuScanner       = false
     @State private var showConnectOnboarding = false
     @State private var showInsights          = false
@@ -39,8 +38,6 @@ struct RestaurantDashboardView: View {
             OliveHeader(title: "Dashboard", caption: restaurantDisplayName) {
                 HStack(spacing: 8) {
                     OliveIconButton(icon: "gearshape", label: "Settings") { showSettings = true }
-                    OliveIconButton(icon: "bell", label: "Notifications",
-                                    badge: viewModel.hasUnreadNotifications) { showNotifications = true }
                 }
             }
 
@@ -56,7 +53,6 @@ struct RestaurantDashboardView: View {
         .sheet(isPresented: $showInsights) { RestaurantInsightsView() }
         .sheet(isPresented: $showVerificationGate) { VerificationGateView() }
         .sheet(isPresented: $showSettings) { RestaurantSettingsView() }
-        .sheet(isPresented: $showNotifications) { NotificationsView() }
         .sheet(isPresented: $showConnectOnboarding) { ConnectOnboardingView() }
         .sheet(isPresented: $showMenuScanner) {
             MenuScannerView { scannedItems in
@@ -1661,7 +1657,9 @@ struct RestaurantProfileView: View {
     @State private var showRestaurantDetails  = false
     @State private var showLocationPickup     = false
     @State private var showConnectOnboarding  = false
-    @State private var showNotifications      = false
+    @State private var showLegalPage: LegalPageView.LegalPage? = nil
+    @State private var showDeleteConfirm      = false
+    @State private var deleteError: String?
     @State private var showHelpCenter         = false
     @State private var showContactSupport     = false
     @State private var showSignOutConfirm     = false
@@ -1692,7 +1690,24 @@ struct RestaurantProfileView: View {
                 .onDisappear { Task { await profileVM.load() } }
         }
         .sheet(isPresented: $showConnectOnboarding)  { ConnectOnboardingView() }
-        .sheet(isPresented: $showNotifications)      { NotificationsPreferencesView() }
+        .sheet(item: $showLegalPage) { page in NavigationView { LegalPageView(page: page) } }
+        .alert("Delete Account", isPresented: $showDeleteConfirm) {
+            Button("Cancel", role: .cancel) {}
+            Button("Delete", role: .destructive) {
+                Task {
+                    let auth = RePlateAuthService.shared
+                    if await !auth.deleteAccount() { deleteError = auth.errorMessage }
+                }
+            }
+        } message: {
+            Text("This removes your restaurant, its listings and orders. It can't be undone.")
+        }
+        .alert("Not Deleted", isPresented: Binding(get: { deleteError != nil },
+                                                   set: { if !$0 { deleteError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(deleteError ?? "")
+        }
         .sheet(isPresented: $showHelpCenter)         { HelpCenterView() }
         .sheet(isPresented: $showContactSupport)     { ContactSupportView() }
         .alert("Sign Out?", isPresented: $showSignOutConfirm) {
@@ -1758,18 +1773,21 @@ struct RestaurantProfileView: View {
             .padding(.horizontal, 20)
 
             profileSection(
-                label: "Preferences",
-                rows: [
-                    ("bell.fill",        "Notifications",      "Push and email preferences", { showNotifications = true }),
-                ]
-            )
-            .padding(.horizontal, 20)
-
-            profileSection(
                 label: "Support",
                 rows: [
                     ("questionmark.circle.fill", "Help Center",     "FAQs and tutorials",      { showHelpCenter = true }),
                     ("bubble.left.fill",          "Contact Support", "Get help from our team",  { showContactSupport = true }),
+                ]
+            )
+            .padding(.horizontal, 20)
+
+            // Guidelines 5.1.1: policy inside the app, and deletion for every account type
+            profileSection(
+                label: "Legal",
+                rows: [
+                    ("person.3.fill",     "Community Guidelines", "What's allowed on Olive",   { showLegalPage = .communityGuidelines }),
+                    ("doc.text.fill",     "Terms of Service",     "The rules of using Olive",  { showLegalPage = .termsOfService }),
+                    ("lock.shield.fill",  "Privacy Policy",       "What we keep and why",      { showLegalPage = .privacyPolicy }),
                 ]
             )
             .padding(.horizontal, 20)
@@ -1796,6 +1814,10 @@ struct RestaurantProfileView: View {
                 )
             }
             .padding(.horizontal, 20)
+
+            Button("Delete Account", role: .destructive) { showDeleteConfirm = true }
+                .font(.system(size: 14, weight: .semibold))
+                .frame(minHeight: 44)
         }
         .padding(.top, 16)
     }

@@ -62,8 +62,9 @@ class RePlateAuthService: NSObject, ObservableObject {
         request.setValue(SupabaseConfig.publishableKey, forHTTPHeaderField: "apikey")
         guard let (data, _) = try? await URLSession.shared.data(for: request),
               let settings = try? JSONDecoder().decode(Settings.self, from: data) else { return }
-        googleEnabled = settings.external["google"] ?? false
         appleEnabled = settings.external["apple"] ?? false
+        // App Store guideline 4.8: Google sign-in only alongside Sign in with Apple
+        googleEnabled = appleEnabled && (settings.external["google"] ?? false)
     }
 
     // MARK: - Restore session on launch
@@ -338,7 +339,9 @@ class RePlateAuthService: NSObject, ObservableObject {
         defer { isLoading = false }
 
         do {
+            let uid = supabase.auth.currentSession?.user.id.uuidString.lowercased()
             try await supabase.rpc("delete_account").execute()
+            if let uid { await ImageStore.removeAll(ownedBy: uid) }
             signOut()
             return true
         } catch {

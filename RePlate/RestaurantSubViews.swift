@@ -88,7 +88,6 @@ struct RestaurantSettingsView: View {
     @State private var showRestaurantDetails  = false
     @State private var showLocationPickup     = false
     @State private var showConnectOnboarding  = false
-    @State private var showNotifications      = false
     @State private var showHelpCenter         = false
     @State private var showContactSupport     = false
 
@@ -134,18 +133,6 @@ struct RestaurantSettingsView: View {
                         }
                     }
 
-                    // MARK: Preferences
-                    VStack(alignment: .leading, spacing: 12) {
-                        sectionLabel("Preferences")
-                        FormCard {
-                            settingsRow(
-                                icon: "bell.fill",
-                                title: "Notifications",
-                                subtitle: "Push and email preferences"
-                            ) { showNotifications = true }
-                        }
-                    }
-
                     // MARK: Support
                     VStack(alignment: .leading, spacing: 12) {
                         sectionLabel("Support")
@@ -176,7 +163,6 @@ struct RestaurantSettingsView: View {
         .sheet(isPresented: $showRestaurantDetails)  { RestaurantDetailsEditView() }
         .sheet(isPresented: $showLocationPickup)     { LocationPickupEditView() }
         .sheet(isPresented: $showConnectOnboarding)  { ConnectOnboardingView() }
-        .sheet(isPresented: $showNotifications)      { NotificationsPreferencesView() }
         .sheet(isPresented: $showHelpCenter)         { HelpCenterView() }
         .sheet(isPresented: $showContactSupport)     { ContactSupportView() }
     }
@@ -410,6 +396,10 @@ struct EditListingView: View {
         let price = isFree ? 0 : Double(discountedPrice.replacingOccurrences(of: ",", with: ".")) ?? -1
         guard !title.trimmingCharacters(in: .whitespaces).isEmpty, count >= 0, price >= 0, full >= price else {
             saveError = "Check the title, quantity and prices. The sale price can't be above the original."
+            return
+        }
+        guard !ContentFilter.isObjectionable(title, description) else {
+            saveError = ContentFilter.message
             return
         }
         let (start, end) = pickupTimes
@@ -1098,6 +1088,11 @@ struct RestaurantDetailsEditView: View {
              "openTime": fmt.string(from: d.openTime), "closeTime": fmt.string(from: d.closeTime)]
         }
 
+        guard !ContentFilter.isObjectionable(restaurantName, cuisine) else {
+            saveError = ContentFilter.message
+            return
+        }
+
         struct UpdatePayload: Encodable {
             let name: String; let phoneNumber: String; let cuisine: [String]
             let instagramHandle: String; let websiteUrl: String
@@ -1290,6 +1285,11 @@ struct LocationPickupEditView: View {
             .filter { !$0.isEmpty }
             .joined(separator: ", ")
 
+        guard !ContentFilter.isObjectionable(pickupInstructions) else {
+            saveError = ContentFilter.message
+            return
+        }
+
         struct AddressPayload: Encodable {
             let address: String; let pickupInstructions: String
             enum CodingKeys: String, CodingKey {
@@ -1407,107 +1407,6 @@ struct PaymentSettingsView: View {
     }
 }
 
-// MARK: - Notifications Preferences
-struct NotificationsPreferencesView: View {
-    @Environment(\.dismiss) var dismiss
-    @AppStorage("notify.newOrders")     private var newOrders      = true
-    @AppStorage("notify.reminders")     private var reminders      = true
-    @AppStorage("notify.confirmations") private var confirmations  = true
-    @AppStorage("notify.reviews")       private var reviews        = false
-    @AppStorage("notify.emailDigest")   private var emailDigest    = true
-    @AppStorage("notify.emailPromo")    private var emailPromo     = false
-
-    var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 0) {
-                SubScreenHeader(
-                    title: "Notifications",
-                    subtitle: "Choose how Olive reaches you",
-                    onDismiss: { dismiss() }
-                )
-
-                VStack(spacing: 24) {
-                    // Push
-                    VStack(alignment: .leading, spacing: 12) {
-                        sectionLabel("Push Notifications")
-                        FormCard {
-                            VStack(spacing: 0) {
-                                notifToggle(icon: "bag.fill",                         title: "New Orders",      subtitle: "Alert when a customer places an order",     isOn: $newOrders)
-                                Divider().padding(.leading, 54)
-                                notifToggle(icon: "clock.badge.exclamationmark.fill", title: "Reminders",       subtitle: "Before pickup window closes",               isOn: $reminders)
-                                Divider().padding(.leading, 54)
-                                notifToggle(icon: "checkmark.seal.fill",              title: "Confirmations",   subtitle: "Pickup confirmed by customer",              isOn: $confirmations)
-                                Divider().padding(.leading, 54)
-                                notifToggle(icon: "star.fill",                        title: "Reviews",         subtitle: "New customer review posted",               isOn: $reviews)
-                            }
-                        }
-                    }
-
-                    // Email
-                    VStack(alignment: .leading, spacing: 12) {
-                        sectionLabel("Email")
-                        FormCard {
-                            VStack(spacing: 0) {
-                                notifToggle(icon: "chart.bar.fill",  title: "Weekly Digest",  subtitle: "Your weekly impact report",   isOn: $emailDigest)
-                                Divider().padding(.leading, 54)
-                                notifToggle(icon: "megaphone.fill",  title: "Promotions",     subtitle: "Tips and product updates",    isOn: $emailPromo)
-                            }
-                        }
-                    }
-
-                    Text("Olive doesn't send alerts yet. Your choices are saved on this phone for when it does.")
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundColor(Theme.Colors.secondaryLabel)
-
-                    Button {
-                        hapticFeedback(.success)
-                        dismiss()
-                    } label: {
-                        Text("Save Preferences")
-                            .font(.system(size: 17, weight: .bold))
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 18)
-                            .background(Theme.Colors.primary)
-                            .clipShape(RoundedRectangle(cornerRadius: 20))
-                            .shadow(color: Theme.Colors.primary.opacity(0.32), radius: 10, y: 5)
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 28)
-                .padding(.bottom, 48)
-            }
-        }
-        .ignoresSafeArea(edges: .top)
-        .background(Theme.Colors.pageBackground)
-    }
-
-    private func notifToggle(icon: String, title: String, subtitle: String, isOn: Binding<Bool>) -> some View {
-        HStack(spacing: 14) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(Theme.Colors.primary.opacity(0.1))
-                    .frame(width: 36, height: 36)
-                Image(systemName: icon)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(Theme.Colors.primary)
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(Theme.Colors.label)
-                Text(subtitle)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(Theme.Colors.secondaryLabel)
-            }
-            Spacer()
-            Toggle("", isOn: isOn)
-                .tint(Theme.Colors.primary)
-        }
-        .padding(.vertical, 14)
-    }
-}
-
 // MARK: - Help Center
 struct HelpCenterView: View {
     @Environment(\.dismiss) var dismiss
@@ -1549,11 +1448,11 @@ struct HelpCenterView: View {
             items: [
                 (
                     q: "When do I get paid?",
-                    a: "Payouts are processed every Monday for the previous week's completed orders. Funds arrive in 2–3 business days."
+                    a: "Automatic payouts aren't available yet. Use Contact Support to ask about money from your orders."
                 ),
                 (
                     q: "What fees does Olive charge?",
-                    a: "Olive charges a 15% platform fee on paid listings. Free listings have no fee — giving away food is always free."
+                    a: "Olive doesn't take a platform fee at the moment. Giving away food is always free."
                 ),
             ]
         ),

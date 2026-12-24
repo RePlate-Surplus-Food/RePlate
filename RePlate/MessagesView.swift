@@ -113,6 +113,7 @@ struct ConversationView: View {
     @State private var messages: [Message] = []
     @State private var currentUserId = ""
     @State private var sendFailed    = false
+    @State private var wordingBlocked = false
     @State private var showOrderInfo = false
     // §1.2: UGC — must provide report/block mechanism for all user-generated messaging
     @State private var showReportMenu   = false
@@ -129,6 +130,11 @@ struct ConversationView: View {
     private func setBlocked(_ blocked: Bool) {
         withAnimation { isBlocked = blocked }
         UserDefaults.standard.set(blocked, forKey: blockKey)
+        // A customer blocking a restaurant also stops seeing its food
+        if RePlateAuthService.shared.currentUser?.accountType == .customer,
+           let restaurantId = conversation.participantIds.last {
+            BlockList.set(restaurantId, blocked: blocked)
+        }
     }
 
     enum ReportReason: String, CaseIterable, Identifiable {
@@ -184,6 +190,11 @@ struct ConversationView: View {
                     await loadMessages()
                     try? await Task.sleep(nanoseconds: 3_000_000_000)
                 }
+            }
+            .alert("Message Not Sent", isPresented: $wordingBlocked) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(ContentFilter.message)
             }
             .alert("Message Not Sent", isPresented: $sendFailed) {
                 Button("OK", role: .cancel) {}
@@ -301,6 +312,10 @@ struct ConversationView: View {
 
     func sendMessage() {
         guard !messageText.isEmpty, !currentUserId.isEmpty else { return }
+        guard !ContentFilter.isObjectionable(messageText) else {
+            wordingBlocked = true
+            return
+        }
         let content = messageText
         messageText = ""
         let optimistic = Message(

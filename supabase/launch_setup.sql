@@ -41,3 +41,16 @@ drop trigger if exists trg_protect_verified on public.profiles;
 create trigger trg_protect_verified
   before insert or update on public.profiles
   for each row execute function public.protect_verified_flag();
+
+-- 3) Lets people look at today's food before making an account (Apple requires this).
+drop policy if exists listings_browse on public.listings;
+create policy listings_browse on public.listings
+  for select to anon using (status = 'active');
+
+drop policy if exists restaurants_browse on public.restaurants;
+create policy restaurants_browse on public.restaurants
+  for select to anon using (true);
+
+-- Visitors see a restaurant's public details only, never its email or phone.
+revoke select on public.restaurants from anon;
+grant select (id, name, address, latitude, longitude, image_url) on public.restaurants to anon;

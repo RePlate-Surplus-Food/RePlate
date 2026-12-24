@@ -8,7 +8,6 @@
 
 import SwiftUI
 import MapKit
-import UserNotifications
 import Supabase
 
 struct HomeView: View {
@@ -17,7 +16,6 @@ struct HomeView: View {
     @ObservedObject private var locationService = LocationService.shared
     @State private var reportMessage: String?
     @State private var selectedListing: FoodListing?
-    @State private var showNotifications = false
     @State private var showAIAssistant = false
     @State private var selectedCategory: String = "All"
 
@@ -51,9 +49,9 @@ struct HomeView: View {
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             VStack(spacing: 0) {
-                OliveHeader(title: headerTitle, caption: locationService.locationString) {
-                    OliveIconButton(icon: "bell", label: "Notifications") { showNotifications = true }
-                }
+                OliveHeader(title: headerTitle,
+                            caption: locationService.locationString.isEmpty ? "Today's surplus"
+                                                                            : locationService.locationString)
 
                 ScrollView(showsIndicators: false) {
                     LazyVStack(spacing: 12) {
@@ -67,15 +65,14 @@ struct HomeView: View {
             .oliveScreen()
             .task { await viewModel.loadListings() }
 
-            AnimatedFAB(
-                icon: appState.currentUser?.accountType == .restaurant ? "plus" : "sparkles",
-                label: appState.currentUser?.accountType == .restaurant ? "Post surplus" : "AI pick"
-            ) {
-                hapticFeedback(.medium)
-                showAIAssistant = true
+            if FeatureFlags.aiAssistant {
+                AnimatedFAB(icon: "sparkles", label: "AI pick") {
+                    hapticFeedback(.medium)
+                    showAIAssistant = true
+                }
+                .padding(.trailing, 20)
+                .padding(.bottom, 90)
             }
-            .padding(.trailing, 20)
-            .padding(.bottom, 90)
         }
         .alert("Report", isPresented: Binding(get: { reportMessage != nil },
                                               set: { if !$0 { reportMessage = nil } })) {
@@ -84,7 +81,6 @@ struct HomeView: View {
             Text(reportMessage ?? "")
         }
         .sheet(item: $selectedListing, onDismiss: { Task { await viewModel.loadListings() } }) { ListingDetailView(listing: $0) }
-        .sheet(isPresented: $showNotifications) { NotificationsView() }
         .sheet(isPresented: $showAIAssistant) {
             AIAssistantView().environmentObject(appState)
         }
@@ -164,8 +160,17 @@ struct ListingCardSkeleton: View {
 // MARK: - Listing Detail View (sheet)
 struct ListingDetailView: View {
     let listing: FoodListing
+    /// Set when a visitor without an account is looking.
+    let onSignIn: (() -> Void)?
+
+    init(listing: FoodListing, onSignIn: (() -> Void)? = nil) {
+        self.listing = listing
+        self.onSignIn = onSignIn
+    }
+
     @Environment(\.dismiss) var dismiss
-    @State private var rating: Int = 0
+    @State private var reportMessage: String?
+    @State private var confirmBlock = false
     @State private var showClaim = false
     @State private var quantity = 1
 
@@ -173,6 +178,7 @@ struct ListingDetailView: View {
     private var soldOut: Bool { listing.availableQuantity < 1 }
 
     private var actionTitle: String {
+        if onSignIn != nil { return "Sign in to reserve" }
         if soldOut { return "All claimed for today" }
         return listing.isFree ? "Reserve for free" : "Reserve · \(listing.priceText)"
     }
@@ -248,18 +254,12 @@ struct ListingDetailView: View {
                             }
                         }
 
-                        Text("Rescuing this keeps about 0.8 kg of CO₂ out of the air per meal.")
+                        Text("Rescuing this keeps about 2.5 kg of CO₂ out of the air per meal.")
                             .font(.system(size: 15))
                             .foregroundColor(Theme.Colors.secondaryLabel)
 
-                        HStack {
-                            Text("Rate this listing")
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundColor(Theme.Colors.label)
-                            Spacer()
-                            PeekRating(value: $rating, count: 5)
-                        }
-                        .padding(.top, 8)
+                        safetyActions
+                            .padding(.top, 8)
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 8)
@@ -267,7 +267,9 @@ struct ListingDetailView: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                OliveButton(title: actionTitle, enabled: !soldOut) { showClaim = true }
+                OliveButton(title: actionTitle, enabled: !soldOut || onSignIn != nil) {
+                    if let onSignIn { onSignIn() } else { showClaim = true }
+                }
                     .padding(.horizontal, 20)
                     .padding(.vertical, 12)
                     .background(Theme.Colors.pageBackground)
@@ -282,153 +284,52 @@ struct ListingDetailView: View {
                     Button("Close") { dismiss() }.foregroundColor(Theme.Colors.primaryLight)
                 }
             }
-        }
-    }
-}
-
-// MARK: - Notifications View
-// §4.5.4: Push notification preferences — explicit opt-in required.
-struct NotificationsView: View {
-    @Environment(\.dismiss) var dismiss
-    @State private var permissionStatus: UNAuthorizationStatus = .notDetermined
-    @AppStorage("notify.orders")    private var orderUpdates      = true
-    @AppStorage("notify.nearby")    private var newListingsNearby = true
-    @AppStorage("notify.marketing") private var marketingOffers   = false
-    @AppStorage("notify.reminders") private var reminders         = true
-
-    var body: some View {
-        NavigationView {
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 20) {
-                    permissionCard.padding(.top, 16)
-                    if permissionStatus == .authorized || permissionStatus == .provisional {
-                        preferencesSection
-                    }
-                    Spacer(minLength: 40)
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 40)
+            .alert("Report", isPresented: Binding(get: { reportMessage != nil },
+                                                  set: { if !$0 { reportMessage = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(reportMessage ?? "")
             }
-            .background(Theme.Colors.pageBackground)
-            .navigationTitle("Notifications")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") { dismiss() }.foregroundColor(Theme.Colors.primary)
+            .alert("Block \(listing.restaurantName)?", isPresented: $confirmBlock) {
+                Button("Block", role: .destructive) {
+                    BlockList.set(listing.restaurantId, blocked: true)
+                    dismiss()
                 }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("You won't see their food any more. You can undo this in Settings.")
             }
-            .task { await refreshPermissionStatus() }
         }
     }
 
-    private var permissionCard: some View {
-        VStack(spacing: 14) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 14)
-                    .fill(permissionStatus == .authorized ? Theme.Colors.primary.opacity(0.1) : Theme.Colors.sand.opacity(0.6))
-                    .frame(width: 64, height: 64)
-                Image(systemName: permissionStatus == .authorized ? "bell.fill" : "bell.slash.fill")
-                    .font(.system(size: 26))
-                    .foregroundColor(permissionStatus == .authorized ? Theme.Colors.primary : Theme.Colors.secondaryLabel)
-            }
-            VStack(spacing: 5) {
-                Text(permissionStatus == .authorized ? "Notifications are on" : "Turn on notifications")
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundColor(Theme.Colors.label)
-                Text(permissionStatus == .authorized
-                     ? "Olive has permission to notify you."
-                     : "Stay updated when your order is ready and new deals drop nearby.")
-                    .font(.system(size: 13))
-                    .foregroundColor(Theme.Colors.secondaryLabel)
-                    .multilineTextAlignment(.center)
-            }
-            if permissionStatus == .notDetermined {
-                Button { Task { await requestPermission() } } label: {
-                    Text("Enable notifications")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity).frame(height: 48)
-                        .background(Theme.Colors.primary)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                }
-            } else if permissionStatus == .denied {
-                Button {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-                } label: {
-                    Text("Open settings")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundColor(Theme.Colors.primary)
-                        .frame(maxWidth: .infinity).frame(height: 48)
-                        .background(Theme.Colors.primary.opacity(0.1))
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                }
-            }
-        }
-        .padding(18)
-        .background(Theme.Colors.creamCard)
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .shadow(color: Color.black.opacity(0.05), radius: 8, y: 2)
-    }
-
-    private var preferencesSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("What to notify me about")
-                .font(.system(size: 12, weight: .bold))
+    // Guideline 1.2: a visible way to report content and block who posted it
+    @ViewBuilder
+    private var safetyActions: some View {
+        if onSignIn != nil {
+            Text("To report this listing, email replateog@gmail.com.")
+                .font(.system(size: 13))
                 .foregroundColor(Theme.Colors.secondaryLabel)
-                .tracking(0.5)
-                .padding(.horizontal, 2)
-            VStack(spacing: 0) {
-                notifRow(icon: "bag.fill", iconColor: Theme.Colors.primary,
-                         title: "Order updates", subtitle: "Ready for pickup, confirmed", value: $orderUpdates)
-                Divider().padding(.leading, 60)
-                notifRow(icon: "location.fill", iconColor: Theme.Colors.accentMauve,
-                         title: "Nearby listings", subtitle: "New surplus food posted close to you", value: $newListingsNearby)
-                Divider().padding(.leading, 60)
-                notifRow(icon: "clock.fill", iconColor: Color(hex: "5856D6"),
-                         title: "Pickup reminders", subtitle: "Reminded before your window closes", value: $reminders)
-                Divider().padding(.leading, 60)
-                notifRow(icon: "tag.fill", iconColor: Color(hex: "FF9500"),
-                         title: "Deals & promotions", subtitle: "Special offers from restaurants", value: $marketingOffers)
+                .textSelection(.enabled)
+        } else {
+            HStack(spacing: 20) {
+                Button {
+                    Task {
+                        reportMessage = await ReportStore.send(type: "listing", targetId: listing.id,
+                                                               reason: "inappropriate")
+                            ? "Thanks. Our team will review this listing."
+                            : "Your report couldn't be sent. Email replateog@gmail.com instead."
+                    }
+                } label: {
+                    Label("Report listing", systemImage: "exclamationmark.triangle")
+                }
+                Button { confirmBlock = true } label: {
+                    Label("Block restaurant", systemImage: "hand.raised")
+                }
             }
-            .background(Theme.Colors.creamCard)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .shadow(color: Color.black.opacity(0.05), radius: 8, y: 2)
-
-            Text("Olive doesn't send alerts yet. Your choices are saved on this phone for when it does.")
-                .font(.system(size: 11))
-                .foregroundColor(Theme.Colors.tertiaryLabel)
-                .padding(.horizontal, 2)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundColor(Theme.Colors.secondaryLabel)
+            .frame(minHeight: 44)
         }
-    }
-
-    private func notifRow(icon: String, iconColor: Color, title: String, subtitle: String, value: Binding<Bool>) -> some View {
-        HStack(spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 9)
-                    .fill(iconColor.opacity(0.1))
-                    .frame(width: 36, height: 36)
-                Image(systemName: icon).font(.system(size: 15)).foregroundColor(iconColor)
-            }
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.Colors.label)
-                Text(subtitle).font(.system(size: 11)).foregroundColor(Theme.Colors.secondaryLabel)
-            }
-            Spacer()
-            Toggle("", isOn: value).labelsHidden().tint(Theme.Colors.primary)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-    }
-
-    private func refreshPermissionStatus() async {
-        let settings = await UNUserNotificationCenter.current().notificationSettings()
-        permissionStatus = settings.authorizationStatus
-    }
-    private func requestPermission() async {
-        do {
-            let granted = try await UNUserNotificationCenter.current()
-                .requestAuthorization(options: [.alert, .sound, .badge])
-            permissionStatus = granted ? .authorized : .denied
-        } catch { permissionStatus = .denied }
     }
 }
+

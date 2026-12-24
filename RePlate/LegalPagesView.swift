@@ -36,7 +36,7 @@ struct LegalPageView: View {
         }
     }
 
-    // NON-BINDING TEMPLATE — must be reviewed by a qualified legal professional before real-world use.
+    // Drafted from a template: have a lawyer review these pages. Keep docs/PRIVACY.md in step.
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
@@ -60,23 +60,6 @@ struct LegalPageView: View {
                                 .foregroundColor(Theme.Colors.secondaryLabel)
                         }
                     }
-
-                    // Non-binding disclaimer banner
-                    HStack(spacing: 10) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundColor(Color(hex: "92400e"))
-                        Text("Non-binding template — must be reviewed by a qualified legal professional before real-world use.")
-                            .font(.system(size: 11, weight: .medium))
-                            .italic()
-                            .foregroundColor(Color(hex: "92400e"))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background(Color(hex: "fef3c7"))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(hex: "fde68a"), lineWidth: 1))
                 }
                 .padding(.horizontal, 24).padding(.top, 24).padding(.bottom, 20)
 
@@ -157,9 +140,8 @@ private struct PrivacyPolicyContent: View {
                 "Account information: name, email address, phone number, account type (customer or restaurant), and profile photo.",
                 "Restaurant information: business name, address, operating hours, food service permit numbers, and verification documents.",
                 "Transaction data: order history, payment amounts, pickup confirmations, and cancellation records.",
-                "Usage data: app interactions, features accessed, search queries, and session duration.",
-                "Location data: with your permission, precise GPS coordinates to show nearby listings and calculate distances.",
-                "Device data: device type, OS version, IP address, and unique device identifiers.",
+                "Location: if a restaurant taps Use Current Location, the phone looks up the city and state to fill in the address. We don't track your location.",
+                "Server logs: our hosting provider records IP addresses and request times to keep the service secure.",
                 "Communications: messages exchanged between customers and restaurants through the Platform.",
             ])
 
@@ -171,17 +153,16 @@ private struct PrivacyPolicyContent: View {
                 "Process transactions and send related notices.",
                 "Connect customers with nearby surplus food listings.",
                 "Facilitate communication between customers and restaurants.",
-                "Send notifications about orders, pickups, and listing updates.",
                 "Improve platform safety and prevent fraud.",
                 "Comply with legal obligations.",
-                "Measure environmental impact and generate aggregate impact statistics.",
+                "Show you the meals saved and estimated CO₂ avoided.",
             ])
 
             Section(title: "4. Information Sharing",
-                    content: "We do not sell your personal information. We may share information with service providers who assist in operating the Platform (e.g., payment processors, cloud storage), with other users only as necessary for completing a transaction (e.g., sharing your name with a restaurant for pickup confirmation), and with law enforcement when required by law.")
+                    content: "We do not sell your personal information. We may share information with service providers who assist in operating the Platform (Supabase for sign-in, database and photo storage; Stripe for payments), with other users only as necessary for completing a transaction (e.g., sharing your name with a restaurant for pickup confirmation), and with law enforcement when required by law.")
 
             Section(title: "5. Data Retention",
-                    content: "We retain your information for as long as your account is active or as needed to provide services. You may request deletion of your account and associated data at any time through the app settings.")
+                    content: "We keep your information while your account exists. You can delete your account in the app at any time: your profile, listings, orders, messages and photos are then removed. Stripe keeps payment records as the law requires.")
 
             Section(title: "6. Your Rights",
                     content: "Depending on your jurisdiction, you may have rights to access, correct, port, or delete your personal data. To exercise these rights, contact us at replateog@gmail.com.")
@@ -190,7 +171,7 @@ private struct PrivacyPolicyContent: View {
                     content: "We use industry-standard encryption and security practices to protect your data. However, no system is completely secure, and we cannot guarantee the absolute security of your information.")
 
             Section(title: "8. Children's Privacy",
-                    content: "The Platform is not directed to children under 13. We do not knowingly collect personal information from children under 13. If we become aware that we have collected such information, we will delete it promptly.")
+                    content: "The Platform is only for people aged 18 or over. We do not knowingly collect personal information from anyone younger. If we become aware that we have collected such information, we will delete it promptly.")
 
             Section(title: "9. Contact Us",
                     content: "Questions about this policy? Contact us at replateog@gmail.com or write to RePlate, Inc., Privacy Team, McKinney, TX.")
@@ -236,10 +217,10 @@ private struct TermsOfServiceContent: View {
             ])
 
             Section(title: "6. Prohibited Activities",
-                    content: "Users may not post false or misleading information, manipulate pricing or availability, create fake accounts, harass other users, use the Platform for commercial resale, or attempt to circumvent platform security.")
+                    content: "Users may not post false or misleading information, manipulate pricing or availability, create fake accounts, harass other users, post or send abusive, hateful, sexual or otherwise objectionable content (there is no tolerance for it: the content is removed and the account closed), use the Platform for commercial resale, or attempt to circumvent platform security.")
 
             Section(title: "7. Payments",
-                    content: "Olive processes payments through third-party payment providers. By making a purchase, you agree to the payment provider's terms. Olive charges restaurants a service fee on completed orders.")
+                    content: "Olive processes payments through third-party payment providers. By making a purchase, you agree to the payment provider's terms. Card details are entered with and held by the payment provider.")
 
             Section(title: "8. Disclaimers",
                     content: "Olive is a technology platform connecting restaurants and customers. We do not prepare, inspect, or guarantee the quality of food. All food is consumed at the user's own risk. Olive makes no warranties about the accuracy of listings.")
@@ -284,7 +265,6 @@ private struct CommunityGuidelinesContent: View {
             BulletList(items: [
                 "Pick up orders within the confirmed window.",
                 "Communicate promptly if plans change.",
-                "Leave honest, constructive reviews.",
                 "Respect restaurant staff and premises.",
                 "Report food quality concerns rather than taking matters into their own hands.",
                 "Not abuse the refund or cancellation system.",
@@ -295,7 +275,8 @@ private struct CommunityGuidelinesContent: View {
 
             BulletList(items: [
                 "Harassment, threats, or abusive language directed at any user.",
-                "Fraudulent listings or fake reviews.",
+                "Fraudulent listings.",
+                "Posting or sending objectionable content.",
                 "Discrimination based on race, religion, gender, sexual orientation, disability, or any other protected characteristic.",
                 "Reselling food purchased through Olive for commercial profit.",
                 "Submitting false verification documents.",
@@ -380,16 +361,13 @@ private struct RefundPolicyContent: View {
             ])
 
             Section(title: "How to Request a Refund",
-                    content: "1. Open the order in the Orders tab.\n2. Tap 'Report Issue'.\n3. Select the reason and provide any supporting details or photos.\n4. Submit your request.\n\nOur team will review within 1–2 business days.")
+                    content: "Email replateog@gmail.com with your pickup code, what happened and any photos. Our team will review within 1–2 business days.")
 
             Section(title: "Refund Processing",
-                    content: "Approved refunds are returned to your original payment method within 3–7 business days, depending on your bank. Olive credits may be offered as an alternative with faster processing.")
+                    content: "Approved refunds are returned to your original payment method within 3–7 business days, depending on your bank.")
 
             Section(title: "Disputes",
                     content: "If you disagree with a refund decision, you may escalate to replateog@gmail.com within 14 days of the original decision. Escalated cases are reviewed by our Trust & Safety team.")
-
-            Section(title: "Platform Service Fees",
-                    content: "Olive's platform service fee is non-refundable except in cases where the order was cancelled by the restaurant or a technical error occurred on our side.")
         }
     }
 }
@@ -407,12 +385,10 @@ private struct DataPolicyContent: View {
             BulletList(items: [
                 "Identity data: name, username, profile photo.",
                 "Contact data: email address, phone number.",
-                "Location data: GPS coordinates (with permission), address.",
+                "Address data: restaurant addresses.",
                 "Financial data: payment card details (processed by our payment provider; we do not store card numbers).",
-                "Behavioural data: app usage patterns, click events, feature engagement.",
-                "Device data: device model, OS, push notification tokens.",
                 "Communication data: in-app messages between users.",
-                "Verification data: business documents, permits (restaurants only).",
+                "Verification data: business documents and permits that restaurants email to us.",
             ])
 
             Section(title: "Legal Basis for Processing",
@@ -426,20 +402,17 @@ private struct DataPolicyContent: View {
 
             BulletList(items: [
                 "Payment processing (Stripe)",
-                "Cloud storage (AWS)",
-                "Push notifications (APNs / FCM)",
-                "Analytics (privacy-respecting, aggregated)",
-                "Fraud prevention",
+                "Sign-in, database and photo storage (Supabase)",
             ])
 
             Section(title: "Your Data Rights",
-                    content: "You have the right to: access a copy of your data, correct inaccurate data, request deletion, restrict processing, port your data to another service, and object to processing for direct marketing. To exercise any right, visit Settings > Privacy > Manage My Data or email replateog@gmail.com.")
+                    content: "You have the right to: access a copy of your data, correct inaccurate data, request deletion, restrict processing, port your data to another service, and object to processing for direct marketing. To exercise any right, use Export My Data or Delete Account in the app, or email replateog@gmail.com.")
 
             Section(title: "Data Deletion",
-                    content: "When you delete your account: profile data is deleted within 30 days, transaction records are retained for 7 years for legal and tax compliance, aggregated anonymised impact statistics may be retained indefinitely.")
+                    content: "Deleting your account in the app removes your profile, listings, orders, messages and photos. Stripe keeps payment records as the law requires.")
 
             Section(title: "Cookies & Tracking",
-                    content: "The Olive mobile app uses local storage (not browser cookies) to maintain your session and preferences. We use analytics SDKs that collect anonymised, aggregated usage data. We do not use cross-app tracking.")
+                    content: "The Olive mobile app uses local storage (not browser cookies) to maintain your session and preferences. We don't use analytics or advertising tools, and we don't track you across apps.")
 
             Section(title: "Contact",
                     content: "For data-related questions: replateog@gmail.com\nData Protection Officer: replateog@gmail.com")
@@ -483,11 +456,11 @@ private struct FAQContent: View {
         ),
         FAQItem(
             question: "How do I report a problem with a restaurant or user?",
-            answer: "Tap the ⋯ button in any conversation to report or block a user. You can also email replateog@gmail.com or use Help & Support > Report a Problem in your Profile tab."
+            answer: "Use Report listing or Block restaurant on any listing, or the report button in any conversation. You can also email replateog@gmail.com."
         ),
         FAQItem(
             question: "How do I delete my account?",
-            answer: "Go to Profile > Settings > Delete Account. Your profile data is deleted within 30 days. Transaction records are retained for 7 years for legal compliance."
+            answer: "Customers: Profile > Settings > Delete Account. Restaurants: Profile > Delete Account. Your account and its data are removed straight away; Stripe keeps payment records as the law requires."
         ),
         FAQItem(
             question: "How can I contact support?",

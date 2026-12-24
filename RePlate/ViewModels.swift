@@ -40,7 +40,7 @@ class HomeViewModel: ObservableObject {
                 .execute()
                 .value
 
-            listings = rows.map { $0.toFoodListing() }
+            listings = rows.map { $0.toFoodListing() }.filter { !BlockList.contains($0.restaurantId) }
             featuredListings = Array(listings.prefix(3))
         } catch {
             listings = []
@@ -205,6 +205,10 @@ class PostListingViewModel: ObservableObject {
 
     func postListing() async {
         guard canPost else { return }
+        guard !ContentFilter.isObjectionable(title, description) else {
+            postError = ContentFilter.message
+            return
+        }
         isPosting = true
         postError = nil
         showSuccess = false
