@@ -44,10 +44,9 @@ struct OnboardingView: View {
                     .foregroundColor(Theme.Colors.label)
             }
 
-            OliveBranch()
+            OliveBranch(whole: true)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(.vertical, 12)
-                .padding(.trailing, -20)
 
             Text("GOOD FOOD DESERVES A SECOND PLATE.")
                 .font(Theme.display(44))
