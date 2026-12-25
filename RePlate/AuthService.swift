@@ -322,6 +322,7 @@ class RePlateAuthService: NSObject, ObservableObject {
 
     func signOut() {
         Task {
+            await Alerts.forget()
             try? await supabase.auth.signOut()
         }
         currentUser = nil

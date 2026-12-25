@@ -166,6 +166,11 @@ struct MainTabView: View {
             )
         }
         .ignoresSafeArea(.keyboard)
+        .onReceive(AlertRouter.shared.$tab) { tab in
+            guard let tab else { return }
+            appState.selectedTab = tab
+            AlertRouter.shared.tab = nil
+        }
         .sheet(isPresented: $showPostListing) { PostSurplusView() }
         .sheet(isPresented: $showVerificationGate) { VerificationGateView() }
     }

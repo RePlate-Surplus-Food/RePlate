@@ -11,6 +11,7 @@ import Supabase
 struct MessagesView: View {
     @StateObject private var viewModel = MessagesViewModel()
     @State private var selectedConversation: Conversation?
+    @ObservedObject private var router = AlertRouter.shared
 
     var body: some View {
         VStack(spacing: 0) {
@@ -43,6 +44,13 @@ struct MessagesView: View {
         .oliveScreen()
         .task {
             await viewModel.loadConversations()
+        }
+        .task(id: router.conversationId) {
+            // Opened from a message alert: go straight to that chat
+            guard let id = router.conversationId else { return }
+            await viewModel.loadConversations()
+            selectedConversation = viewModel.conversations.first { $0.id.lowercased() == id.lowercased() }
+            router.conversationId = nil
         }
         .sheet(item: $selectedConversation, onDismiss: { Task { await viewModel.loadConversations() } }) { conversation in
             ConversationView(conversation: conversation)

@@ -277,6 +277,7 @@ class PostListingViewModel: ObservableObject {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                 self.resetForm()
             }
+            Task { await Alerts.askIfNeeded() }
         } catch {
             self.postError = error.localizedDescription
         }

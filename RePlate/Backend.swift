@@ -42,6 +42,7 @@ enum OrderStore {
             .execute()
             .value
         if rows.isEmpty { throw BackendError.notSaved }
+        await Alerts.refresh()
     }
 }
 

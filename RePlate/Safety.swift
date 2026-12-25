@@ -12,6 +12,10 @@ enum FeatureFlags {
     /// Off until the ai-food-assistant function in Supabase has been redeployed.
     /// The assistant asks permission before anything is sent to Anthropic.
     static let aiAssistant = false
+
+    /// Order and message alerts. Needs the Push Notifications capability in Xcode and
+    /// the send-push function (docs/NOTIFICATIONS.md). Pickup reminders work without it.
+    static let pushAlerts = false
 }
 
 /// Stops abusive wording before it is posted or sent.

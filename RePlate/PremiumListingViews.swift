@@ -1032,6 +1032,7 @@ struct ClaimListingSheet: View {
                                               restaurantId: listing.restaurantId)
         isProcessing = false
         withAnimation { paymentComplete = true }
+        await Alerts.askIfNeeded()
     }
 
     /// An order that was never paid for must not reach the restaurant as a real one.

@@ -9,6 +9,7 @@ import SwiftUI
 import UIKit
 import Supabase
 import StripePaymentSheet
+import UserNotifications
 
 // MARK: - App Entry Point
 
@@ -16,6 +17,7 @@ import StripePaymentSheet
 struct RePlateApp: App {
     @StateObject private var appState = AppState()
     @UIApplicationDelegateAdaptor(RePlateAppDelegate.self) var appDelegate
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -24,6 +26,10 @@ struct RePlateApp: App {
                 .onOpenURL { url in
                     // Links from the confirmation and password reset emails
                     Task { await RePlateAuthService.shared.handle(url) }
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    // Orders may have changed on the other side since we last looked
+                    if phase == .active { Task { await Alerts.refresh() } }
                 }
         }
     }
@@ -41,7 +47,13 @@ class RePlateAppDelegate: NSObject, UIApplicationDelegate {
 
         // Global UIKit appearance config
         configureAppearance()
+        UNUserNotificationCenter.current().delegate = self
         return true
+    }
+
+    func application(_ application: UIApplication,
+                     didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        Task { await Alerts.save(deviceToken: deviceToken) }
     }
 
     // MARK: - Global UIKit appearance
@@ -76,5 +88,30 @@ class RePlateAppDelegate: NSObject, UIApplicationDelegate {
             UITabBar.appearance().scrollEdgeAppearance = tabAppearance
         }
         UITabBar.appearance().isHidden = true
+    }
+}
+
+// MARK: - Alerts
+
+extension RePlateAppDelegate: UNUserNotificationCenterDelegate {
+    // Show alerts even while the app is open
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping @Sendable (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .list, .sound])
+    }
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping @Sendable () -> Void
+    ) {
+        let info = response.notification.request.content.userInfo
+        let tab = info["tab"] as? String
+        let conversationId = info["conversation_id"] as? String
+        Task { @MainActor in AlertRouter.shared.open(tab: tab, conversationId: conversationId) }
+        completionHandler()
     }
 }
