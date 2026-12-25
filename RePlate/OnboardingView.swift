@@ -140,7 +140,7 @@ struct AuthenticationView: View {
                 hapticFeedback(.light)
                 showSignIn = true
             } label: {
-                Text("Already have an account?  \(Text("Log In").foregroundColor(Theme.Colors.primaryLight))")
+                Text("Already have an account?  \(Text("Log in").foregroundColor(Theme.Colors.primaryLight))")
                     .foregroundColor(Theme.Colors.secondaryLabel)
                     .font(.system(size: 15, weight: .semibold))
             }
@@ -207,7 +207,7 @@ private struct SpringyButtonStyle: ButtonStyle {
     }
 }
 
-// MARK: - Sign In View
+// MARK: - Log In
 struct SignInView: View {
     @EnvironmentObject var appState: AppState
     @Environment(\.dismiss) var dismiss
@@ -221,218 +221,37 @@ struct SignInView: View {
     @State private var password     = ""
     @State private var isLoading    = false
     @State private var showError    = false
-    @State private var errorTitle   = "Error"
     @State private var errorMessage = ""
+    @State private var showForgot   = false
 
     var body: some View {
-        NavigationView {
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 0) {
-                    signInHeading
-                    signInFields
-                    signInButton
-                    if auth.googleEnabled || auth.appleEnabled {
-                        orDivider
-                        socialSignInButtons
-                    }
-                    demoHint
-                }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 40)
-            }
-            .background(Theme.Colors.pageBackground)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "chevron.left")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(Theme.Colors.secondaryLabel)
-                    }
-                }
-            }
-            .alert(errorTitle, isPresented: $showError) {
-                if errorMessage.contains("confirm your email") {
-                    Button("Send the email again") {
-                        Task { _ = await auth.resendConfirmation(email: email) }
-                    }
-                }
-                Button("OK", role: .cancel) {}
-            } message: { Text(errorMessage) }
-        }
-    }
-
-    private var signInHeading: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Welcome Back")
-                .font(Theme.display(34))
-                .foregroundColor(Theme.Colors.label)
-                .padding(.top, 32)
-            Text("Sign in to your Olive account")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundColor(Theme.Colors.secondaryLabel)
-                .padding(.top, 6)
-                .padding(.bottom, 40)
-        }
-    }
-
-    private var signInFields: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 20) {
-                AuthLabeledField(label: "Email", placeholder: "you@example.com",
-                                 text: $email, keyboardType: .emailAddress)
-                    .textInputAutocapitalization(.never)
-                AuthLabeledField(label: "Password", placeholder: "Your password",
-                                 text: $password, isSecure: true)
-            }
-            .padding(.bottom, 12)
-
-            Button("Forgot Password?") { Task { await forgotPassword() } }
+        AuthScreen(back: { dismiss() }) {
+            AuthHeading(title: "Log in", subtitle: "Welcome back to Olive.")
+            AuthField(label: "Email", placeholder: "Enter your email", icon: "envelope",
+                      text: $email, keyboard: .emailAddress, contentType: .emailAddress)
+            AuthField(label: "Password", placeholder: "Enter your password", icon: "lock",
+                      text: $password, isSecure: true, contentType: .password)
+            Button("Forgot password?") { showForgot = true }
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundColor(Theme.Colors.primary)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.bottom, 28)
+                .foregroundColor(Theme.Colors.primaryLight)
+                .frame(maxWidth: .infinity, minHeight: 32, alignment: .trailing)
+            AuthButton(title: "Log in", isLoading: isLoading) { Task { await signIn() } }
+            SocialButtons(heading: "Or log in with") { dismiss() }
+        } footer: {
+            AuthSwitch(question: "Don't have an account?", action: "Sign up") { dismiss() }
         }
-    }
-
-    private var signInButton: some View {
-        Button { Task { await signIn() } } label: {
-            ZStack {
-                if isLoading {
-                    ProgressView().progressViewStyle(CircularProgressViewStyle(tint: .white))
-                } else {
-                    Text("Sign In")
-                        .font(.system(size: 17, weight: .bold))
-                        .foregroundColor(.white)
+        .alert("Couldn't log in", isPresented: $showError) {
+            if errorMessage.contains("confirm your email") {
+                Button("Send the email again") {
+                    Task { _ = await auth.resendConfirmation(email: email) }
                 }
             }
-            .frame(maxWidth: .infinity).frame(height: 56)
-            .background(Theme.Colors.primary, in: Capsule())
-        }
-        .disabled(isLoading)
-    }
-
-    private var orDivider: some View {
-        HStack(spacing: 12) {
-            Rectangle().fill(Theme.Colors.primary.opacity(0.18)).frame(height: 1)
-            Text("or")
-                .font(.system(size: 13, weight: .medium))
-                .foregroundColor(Theme.Colors.secondaryLabel)
-            Rectangle().fill(Theme.Colors.primary.opacity(0.18)).frame(height: 1)
-        }
-        .padding(.vertical, 20)
-    }
-
-    private var socialSignInButtons: some View {
-        VStack(spacing: 12) {
-            if auth.googleEnabled {
-            socialButton(
-                label: "Continue with Google",
-                icon: nil, googleLogo: true,
-                background: Theme.Colors.creamCard,
-                border: Theme.Colors.sand,
-                foreground: Color.primary
-            ) {
-                Task {
-                    isLoading = true
-                    defer { isLoading = false }
-                    let auth = RePlateAuthService.shared
-                    if await auth.signInWithGoogle() {
-                        appState.isAuthenticated = true
-                        appState.currentUser = auth.currentUser
-                        appState.completeOnboarding()
-                        dismiss()
-                    }
-                }
-            }
-
-            }
-            if auth.appleEnabled {
-            socialButton(
-                label: "Continue with Apple",
-                icon: "apple.logo",
-                googleLogo: false,
-                background: Color.black,
-                border: Color.clear,
-                foreground: .white
-            ) {
-                Task {
-                    isLoading = true
-                    defer { isLoading = false }
-                    let auth = RePlateAuthService.shared
-                    if await auth.signInWithApple() {
-                        appState.isAuthenticated = true
-                        appState.currentUser = auth.currentUser
-                        appState.completeOnboarding()
-                        dismiss()
-                    }
-                }
-            }
-            }
-        }
-        .disabled(isLoading)
-    }
-
-    @ViewBuilder
-    private func socialButton(
-        label: String,
-        icon: String?,
-        googleLogo: Bool,
-        background: Color,
-        border: Color,
-        foreground: Color,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: { hapticFeedback(.medium); action() }) {
-            HStack(spacing: 10) {
-                if googleLogo {
-                    // Google "G" rendered with brand colours using two half-circles
-                    GoogleLogoMark()
-                        .frame(width: 20, height: 20)
-                } else if let icon {
-                    Image(systemName: icon)
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundColor(foreground)
-                }
-                Text(label)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(foreground)
-            }
-            .frame(maxWidth: .infinity).frame(height: 56)
-            .background(background)
-            .clipShape(RoundedRectangle(cornerRadius: 20))
-            .overlay(
-                RoundedRectangle(cornerRadius: 20)
-                    .stroke(border, lineWidth: 1)
-            )
-            .shadow(color: Color.black.opacity(background == Theme.Colors.creamCard ? 0.06 : 0),
-                    radius: 6, y: 2)
-        }
-    }
-
-    private var demoHint: some View {
-        Text("Don't have an account? Go back and sign up.")
-            .font(.system(size: 12, weight: .medium))
-            .foregroundColor(Theme.Colors.secondaryLabel)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 20)
-    }
-
-    func forgotPassword() async {
-        errorTitle = "Reset password"
-        if (try? Validators.email(email)) == nil {
-            errorMessage = "Type your email above, then tap Forgot Password again."
-        } else if await auth.sendPasswordReset(email: email) {
-            errorMessage = "If there's an account for \(email), a reset link is on its way. Open it on this phone."
-        } else {
-            errorMessage = auth.errorMessage ?? "Couldn't send the link."
-        }
-        showError = true
+            Button("OK", role: .cancel) {}
+        } message: { Text(errorMessage) }
+        .sheet(isPresented: $showForgot) { ForgotPasswordView(email: email) }
     }
 
     func signIn() async {
-        errorTitle = "Error"
         // OWASP A03: validate email format and password length before hitting the network
         do {
             let _ = try Validators.email(email)
@@ -445,9 +264,7 @@ struct SignInView: View {
         isLoading = true
         defer { isLoading = false }
 
-        let auth: RePlateAuthService = RePlateAuthService.shared
-        let success = await auth.signIn(email: email, password: password)
-        if success {
+        if await auth.signIn(email: email, password: password) {
             appState.isAuthenticated = true
             appState.currentUser = auth.currentUser
             appState.completeOnboarding()
@@ -473,10 +290,8 @@ struct SignUpView: View {
     @State private var errorMessage  = ""
     @State private var agreedToTerms = false
     @State private var showLegalPage: LegalPageView.LegalPage? = nil
-    @State private var avatarImage: Image?
-    @State private var avatarUIImage: UIImage?
     @State private var confirmEmail: String?
-    @State private var showAvatarPicker = false
+    @State private var showSignIn    = false
 
     var body: some View {
         if let confirmEmail {
@@ -487,171 +302,35 @@ struct SignUpView: View {
     }
 
     private var form: some View {
-        NavigationView {
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Join Olive and start saving food")
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundColor(Theme.Colors.secondaryLabel)
-                        .padding(.top, 8)
-                        .padding(.bottom, 28)
-
-                    customerPhotoUpload.padding(.bottom, 28)
-
-                    VStack(spacing: 18) {
-                        AuthLabeledField(label: "Full Name", placeholder: "Your name", text: $name)
-
-                        AuthLabeledField(
-                            label: "Email",
-                            placeholder: "you@example.com",
-                            text: $email,
-                            keyboardType: .emailAddress
-                        )
-                        .textInputAutocapitalization(.never)
-
-                        AuthLabeledField(
-                            label: "Password",
-                            placeholder: "Create a secure password",
-                            text: $password,
-                            isSecure: true
-                        )
-                    }
-                    .padding(.bottom, 24)
-
-                    // Terms consent checkbox
-                    HStack(alignment: .top, spacing: 12) {
-                        Button {
-                            hapticFeedback(.light)
-                            agreedToTerms.toggle()
-                        } label: {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 6)
-                                    .fill(agreedToTerms ? Theme.Colors.primary : Theme.Colors.creamCard)
-                                    .frame(width: 22, height: 22)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 6)
-                                            .stroke(agreedToTerms ? Color.clear : Theme.Colors.primary.opacity(0.18), lineWidth: 1.5)
-                                    )
-                                if agreedToTerms {
-                                    Image(systemName: "checkmark")
-                                        .font(.system(size: 12, weight: .black))
-                                        .foregroundColor(.white)
-                                }
-                            }
-                        }
-                        .buttonStyle(PlainButtonStyle())
-
-                        Text("I have read and agree to the [Terms of Service](olive://terms) and [Privacy Policy](olive://privacy). Abusive content isn't allowed.")
-                            .tint(Theme.Colors.primary)
-                            .environment(\.openURL, OpenURLAction { url in
-                                showLegalPage = url.host == "terms" ? .termsOfService : .privacyPolicy
-                                return .handled
-                            })
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(Theme.Colors.secondaryLabel)
-                        .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.bottom, 20)
-
-                    Button {
-                        Task { await signUp() }
-                    } label: {
-                        ZStack {
-                            if isLoading {
-                                ProgressView()
-                                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                            } else {
-                                Text("Create Account")
-                                    .font(.system(size: 17, weight: .bold))
-                                    .foregroundColor(.white)
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 56)
-                        .background(agreedToTerms ? Theme.Colors.primary : Theme.Colors.primary.opacity(0.65))
-                        .clipShape(RoundedRectangle(cornerRadius: 20))
-                        .shadow(color: Theme.Colors.primary.opacity(agreedToTerms ? 0.30 : 0), radius: 12, y: 5)
-                    }
-                    .disabled(isLoading || !agreedToTerms)
-                    .padding(.bottom, 40)
-
-                }
-                .padding(.horizontal, 24)
+        AuthScreen(back: { dismiss() }) {
+            AuthHeading(title: "Create an account", subtitle: "Save good food near you.")
+            AuthField(label: "Name", placeholder: "Enter your name", icon: "person",
+                      text: $name, contentType: .name)
+            AuthField(label: "Email", placeholder: "Enter your email", icon: "envelope",
+                      text: $email, keyboard: .emailAddress, contentType: .emailAddress)
+            AuthField(label: "Password", placeholder: "At least 8 characters", icon: "lock",
+                      text: $password, isSecure: true)
+            TermsCheckbox(agreed: $agreedToTerms, page: $showLegalPage)
+            AuthButton(title: "Sign up", isLoading: isLoading, enabled: agreedToTerms) {
+                Task { await signUp() }
             }
-            .background(Theme.Colors.pageBackground)
-            .navigationTitle("Create Account")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "chevron.left")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(Theme.Colors.secondaryLabel)
-                    }
-                }
-            }
-            .alert("Error", isPresented: $showError) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(errorMessage)
-            }
-            .sheet(item: $showLegalPage) { page in
-                NavigationView { LegalPageView(page: page) }
-            }
-            .sheet(isPresented: $showAvatarPicker) {
-                PHPickerBridge { images in
-                    if let ui = images.first {
-                        avatarUIImage = ui
-                        avatarImage = Image(uiImage: ui)
-                    }
-                }
-            }
+            SocialButtons(heading: "Or sign up with") { dismiss() }
+                .disabled(!agreedToTerms)
+                .opacity(agreedToTerms ? 1 : 0.55)
+        } footer: {
+            AuthSwitch(question: "Already have an account?", action: "Log in") { showSignIn = true }
         }
-    }
-
-    private var customerPhotoUpload: some View {
-        VStack(spacing: 8) {
-            Button {
-                hapticFeedback(.light)
-                showAvatarPicker = true
-            } label: {
-                ZStack {
-                    Circle()
-                        .fill(Theme.Colors.creamCard)
-                        .frame(width: 96, height: 96)
-                    if let avatarImage {
-                        avatarImage
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: 96, height: 96)
-                            .clipShape(Circle())
-                    } else {
-                        Circle()
-                            .strokeBorder(Theme.Colors.primary.opacity(0.18),
-                                          style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
-                            .frame(width: 96, height: 96)
-                        Image(systemName: "camera.fill")
-                            .font(.system(size: 28, weight: .medium))
-                            .foregroundColor(Theme.Colors.secondaryLabel)
-                    }
-                    // Camera badge overlay
-                    ZStack {
-                        Circle()
-                            .fill(Theme.Colors.primary)
-                            .frame(width: 28, height: 28)
-                        Image(systemName: "camera.fill")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundColor(.white)
-                    }
-                    .offset(x: 32, y: 32)
-                }
-            }
-            .buttonStyle(.plain)
-            Text(avatarImage == nil ? "Add Photo" : "Change Photo")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundColor(Theme.Colors.secondaryLabel)
+        .alert("Error", isPresented: $showError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(errorMessage)
         }
-        .frame(maxWidth: .infinity)
+        .sheet(item: $showLegalPage) { page in
+            NavigationView { LegalPageView(page: page) }
+        }
+        .sheet(isPresented: $showSignIn) {
+            SignInView(email: email).environmentObject(appState)
+        }
     }
 
     func signUp() async {
@@ -674,7 +353,6 @@ struct SignUpView: View {
         defer { isLoading = false }
 
         let auth: RePlateAuthService = RePlateAuthService.shared
-        if let ui = avatarUIImage { PendingUploads.keep(ui, as: .avatar, email: email) }
         switch await auth.signUp(name: name, email: email, password: password, accountType: accountType) {
         case .signedIn:
             appState.completeOnboarding()
@@ -753,114 +431,68 @@ struct RestaurantSignUpView: View {
     }
 
     private var wizard: some View {
-        NavigationView {
-            VStack(spacing: 0) {
-                progressHeader
-
-                ScrollViewReader { proxy in
-                    ScrollView(showsIndicators: false) {
-                        Color.clear.frame(height: 0).id("top")
-                        Group {
-                            switch step {
-                            case 1:  step1BusinessInfo
-                            case 2:  step2LocationContact
-                            default: step3Account
-                            }
-                        }
-                        .padding(.horizontal, 24)
-                        .padding(.top, 28)
-                        .padding(.bottom, 20)
-
-                        // Already have an account
-                        Button {
-                            hapticFeedback(.light)
-                            showSignIn = true
-                        } label: {
-                            Text("Already have an account?  \(Text("Sign In").foregroundColor(Theme.Colors.primary).bold())")
-                                .font(.system(size: 14, weight: .medium))
-                                .foregroundColor(Theme.Colors.secondaryLabel)
-                        }
-                        .padding(.bottom, 40)
-                    }
-                    .animation(.spring(response: 0.35, dampingFraction: 0.85), value: step)
-                    .onChange(of: step) { _, _ in
-                        withAnimation { proxy.scrollTo("top", anchor: .top) }
-                    }
-                }
+        AuthScreen(page: step, back: goBack) {
+            progress
+            switch step {
+            case 1:  step1BusinessInfo
+            case 2:  step2LocationContact
+            default: step3Account
             }
-            .background(Theme.Colors.pageBackground)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark")
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundColor(Theme.Colors.secondaryLabel)
-                    }
-                }
-            }
-            .alert("Error", isPresented: $showError) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(errorMessage)
-            }
-            .sheet(item: $showLegalPage) { page in
-                NavigationView { LegalPageView(page: page) }
-            }
-            .sheet(isPresented: $showSignIn) {
-                SignInView().environmentObject(appState)
-            }
-            .sheet(isPresented: $showLogoPicker) {
-                PHPickerBridge { images in
-                    if let ui = images.first {
-                        logoUIImage = ui
-                        logoImage = Image(uiImage: ui)
-                    }
+        } footer: {
+            AuthSwitch(question: "Already have an account?", action: "Log in") { showSignIn = true }
+        }
+        .alert("Error", isPresented: $showError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(errorMessage)
+        }
+        .sheet(item: $showLegalPage) { page in
+            NavigationView { LegalPageView(page: page) }
+        }
+        .sheet(isPresented: $showSignIn) {
+            SignInView().environmentObject(appState)
+        }
+        .sheet(isPresented: $showLogoPicker) {
+            PHPickerBridge { images in
+                if let ui = images.first {
+                    logoUIImage = ui
+                    logoImage = Image(uiImage: ui)
                 }
             }
         }
     }
 
-    // MARK: Progress Header
-    private var progressHeader: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 8) {
+    private var progress: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
                 ForEach(1...3, id: \.self) { s in
                     Capsule()
-                        .fill(s <= step
-                              ? Theme.Colors.primary
-                              : Theme.Colors.primary.opacity(0.18))
+                        .fill(s <= step ? Theme.Colors.primary : Theme.Colors.primary.opacity(0.18))
                         .frame(height: 5)
-                        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: step)
                 }
             }
-            .padding(.horizontal, 24)
-
-            Text(stepLabel)
-                .font(.system(size: 12, weight: .bold))
+            Text("Restaurant, step \(step) of 3")
+                .font(.system(size: 13))
                 .foregroundColor(Theme.Colors.secondaryLabel)
         }
-        .padding(.vertical, 14)
-        .background(
-            Theme.Colors.pageBackground
-        )
     }
 
-    private var stepLabel: String {
-        switch step {
-        case 1:  return "Step 1 of 3 — Business Info"
-        case 2:  return "Step 2 of 3 — Location & Contact"
-        default: return "Step 3 of 3 — Create Account"
+    private func goBack() {
+        hapticFeedback(.light)
+        if step == 1 {
+            dismiss()
+        } else {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { step -= 1 }
         }
     }
 
     // MARK: Step 1 — Business Info
     private var step1BusinessInfo: some View {
         VStack(alignment: .leading, spacing: 0) {
-            stepHeading(title: "Tell us about your restaurant",
+            AuthHeading(title: "Tell us about your restaurant",
                         subtitle: "This appears on your public profile.")
 
-            Spacer().frame(height: 28)
+            Spacer().frame(height: 12)
 
             ZStack {
                 // Visual layer — no SwiftUI interaction
@@ -896,20 +528,16 @@ struct RestaurantSignUpView: View {
 
             Spacer().frame(height: 28)
 
-            AuthLabeledField(
-                label: "Restaurant Name",
-                placeholder: "e.g., Bella's Italian Kitchen",
-                text: $restaurantName
-            )
+            AuthField(label: "Restaurant name", placeholder: "Enter your restaurant's name",
+                      icon: "storefront", text: $restaurantName)
 
             Spacer().frame(height: 28)
 
             // Cuisine type chips
             VStack(alignment: .leading, spacing: 10) {
-                Text("CUISINE TYPE")
-                    .font(.system(size: 10, weight: .black))
-                    .foregroundColor(Theme.Colors.secondaryLabel)
-                    .tracking(1.2)
+                Text("Cuisine type")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundColor(Theme.Colors.label)
 
                 LazyVGrid(
                     columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 2),
@@ -933,7 +561,7 @@ struct RestaurantSignUpView: View {
                                         ? Theme.Colors.primary
                                         : Theme.Colors.creamCard
                                 )
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
+                                .clipShape(Capsule())
                         }
                         .buttonStyle(PlainButtonStyle())
                     }
@@ -942,7 +570,7 @@ struct RestaurantSignUpView: View {
 
             Spacer().frame(height: 28)
 
-            nextOnlyButton(label: "Next: Location & Contact") {
+            AuthButton(title: "Next: location and contact") {
                 guard !restaurantName.isEmpty else {
                     errorMessage = "Please enter your restaurant name"
                     showError = true
@@ -965,71 +593,42 @@ struct RestaurantSignUpView: View {
 
     // MARK: Step 2 — Location & Contact
     private var step2LocationContact: some View {
-        VStack(alignment: .leading, spacing: 28) {
-            stepHeading(title: "Where are you located?",
+        VStack(alignment: .leading, spacing: 20) {
+            AuthHeading(title: "Where are you located?",
                         subtitle: "Customers use this to find you.")
 
-            VStack(spacing: 18) {
-                // Multi-box address section
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("ADDRESS")
-                        .font(.system(size: 10, weight: .black))
-                        .foregroundColor(Theme.Colors.secondaryLabel)
-                        .tracking(1.2)
-
-                    VStack(spacing: 0) {
-                        // Street line 1
-                        addressBox(placeholder: "Street address", text: $streetLine1)
-                        Rectangle().fill(Theme.Colors.primary.opacity(0.18)).frame(height: 1)
-                        // Street line 2
-                        addressBox(placeholder: "Apt, suite, floor (optional)", text: $streetLine2)
-                        Rectangle().fill(Theme.Colors.primary.opacity(0.18)).frame(height: 1)
-                        // City / State / ZIP row
-                        HStack(spacing: 0) {
-                            addressBox(placeholder: "City", text: $city)
-                                .frame(maxWidth: .infinity)
-                            Rectangle().fill(Theme.Colors.primary.opacity(0.18)).frame(width: 1, height: 48)
-                            addressBox(placeholder: "State", text: $addressState)
-                                .frame(width: 72)
-                            Rectangle().fill(Theme.Colors.primary.opacity(0.18)).frame(width: 1, height: 48)
-                            addressBox(placeholder: "ZIP", text: $zipCode, keyboard: .numberPad)
-                                .frame(width: 80)
-                        }
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16)
-                            .stroke(Theme.Colors.primary.opacity(0.18), lineWidth: 1)
-                    )
+            VStack(spacing: 16) {
+                AuthField(label: "Street address", placeholder: "Enter your street address",
+                          icon: "mappin.and.ellipse", text: $streetLine1, contentType: .streetAddressLine1)
+                AuthField(label: "Apt, suite or floor (optional)", placeholder: "Suite 200",
+                          icon: "building.2", text: $streetLine2, contentType: .streetAddressLine2)
+                AuthField(label: "City", placeholder: "Enter your city",
+                          icon: "map", text: $city, contentType: .addressCity)
+                HStack(spacing: 12) {
+                    AuthField(label: "State", placeholder: "CA", text: $addressState,
+                              contentType: .addressState)
+                    AuthField(label: "ZIP", placeholder: "94103", text: $zipCode,
+                              keyboard: .numberPad, contentType: .postalCode)
                 }
-                // Auto-formatted phone
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("PHONE NUMBER")
-                        .font(.system(size: 10, weight: .black))
-                        .foregroundColor(Theme.Colors.secondaryLabel).tracking(1.2)
-                    HStack {
-                        TextField("(555) 123-4567", text: $rawPhone)
-                            .keyboardType(.numberPad)
-                            .onChange(of: rawPhone) { _, v in
-                                let d = v.filter { $0.isNumber }
-                                rawPhone = String(d.prefix(10))
-                            }
-                        if !formattedPhone.isEmpty {
-                            Text(formattedPhone)
-                                .font(.system(size: 13, weight: .medium))
-                                .foregroundColor(Theme.Colors.secondaryLabel)
+                    AuthField(label: "Phone number", placeholder: "10-digit number", icon: "phone",
+                              text: $rawPhone, keyboard: .numberPad)
+                        .onChange(of: rawPhone) { _, typed in
+                            let digits = String(typed.filter(\.isNumber).prefix(10))
+                            if digits != typed { rawPhone = digits }
                         }
+                    if !rawPhone.isEmpty {
+                        Text(formattedPhone)
+                            .font(.system(size: 13))
+                            .foregroundColor(Theme.Colors.secondaryLabel)
+                            .padding(.leading, 18)
                     }
-                    .padding(.horizontal, 18).padding(.vertical, 16)
-                    .background(Theme.Colors.creamCard)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
                 }
                 // Per-day hours table
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("BUSINESS HOURS")
-                        .font(.system(size: 10, weight: .black))
-                        .foregroundColor(Theme.Colors.secondaryLabel)
-                        .tracking(1.2)
+                    Text("Business hours")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(Theme.Colors.label)
                     OperatingHoursTable(schedule: $schedule)
                     HStack(spacing: 6) {
                         Image(systemName: "info.circle")
@@ -1085,7 +684,7 @@ struct RestaurantSignUpView: View {
                 if locationGranted { fillAddress(from: found) }
             }
 
-            backNextRow {
+            AuthButton(title: "Next: create account") {
                 guard !streetLine1.isEmpty, !city.isEmpty else {
                     errorMessage = "Please enter your street address and city"
                     showError = true
@@ -1098,213 +697,29 @@ struct RestaurantSignUpView: View {
 
     // MARK: Step 3 — Account Credentials
     private var step3Account: some View {
-        VStack(alignment: .leading, spacing: 28) {
-            stepHeading(title: "Create your account",
+        VStack(alignment: .leading, spacing: 16) {
+            AuthHeading(title: "Create your account",
                         subtitle: "You'll use these to log in to Olive.")
-
-            VStack(spacing: 18) {
-                AuthLabeledField(label: "Business Email",
-                                 placeholder: "hello@yourrestaurant.com",
-                                 text: $email,
-                                 keyboardType: .emailAddress)
-                    .textInputAutocapitalization(.never)
-                AuthLabeledField(label: "Password",
-                                 placeholder: "Min. 8 characters",
-                                 text: $password,
-                                 isSecure: true)
+            AuthField(label: "Business email", placeholder: "Enter your work email", icon: "envelope",
+                      text: $email, keyboard: .emailAddress, contentType: .emailAddress)
+            AuthField(label: "Password", placeholder: "At least 8 characters", icon: "lock",
+                      text: $password, isSecure: true)
+            TermsCheckbox(agreed: $agreedToTerms, page: $showLegalPage)
+            AuthButton(title: "Create account", isLoading: isLoading, enabled: agreedToTerms) {
+                Task { await createAccount() }
             }
-
-            // Password strength bar
-            if !password.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 6) {
-                        ForEach(0..<4, id: \.self) { i in
-                            RoundedRectangle(cornerRadius: 3)
-                                .fill(strengthColor(bar: i))
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 4)
-                        }
-                    }
-                    .animation(.easeInOut(duration: 0.2), value: password.count)
-                    Text(strengthLabel)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(strengthColor(bar: 0))
-                }
-            }
-
             // Verification needs a signed-in account, so it happens from the dashboard
-            HStack(spacing: 14) {
-                Image(systemName: "checkmark.seal")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundColor(Theme.Colors.primary)
-                Text("After you sign in, verify your business from the dashboard to start posting food.")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(Theme.Colors.secondaryLabel)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-            }
-            .padding(14)
-            .oliveCard()
-
-            // Terms consent checkbox
-            HStack(alignment: .top, spacing: 12) {
-                Button {
-                    hapticFeedback(.light)
-                    agreedToTerms.toggle()
-                } label: {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 6)
-                            .fill(agreedToTerms ? Theme.Colors.primary : Theme.Colors.creamCard)
-                            .frame(width: 22, height: 22)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .stroke(agreedToTerms ? Color.clear : Theme.Colors.primary.opacity(0.18), lineWidth: 1.5)
-                            )
-                        if agreedToTerms {
-                            Image(systemName: "checkmark")
-                                .font(.system(size: 12, weight: .black))
-                                .foregroundColor(.white)
-                        }
-                    }
-                }
-                .buttonStyle(PlainButtonStyle())
-
-                Text("I have read and agree to the [Terms of Service](olive://terms) and [Privacy Policy](olive://privacy). Abusive content isn't allowed.")
-                            .tint(Theme.Colors.primary)
-                            .environment(\.openURL, OpenURLAction { url in
-                                showLegalPage = url.host == "terms" ? .termsOfService : .privacyPolicy
-                                return .handled
-                            })
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(Theme.Colors.secondaryLabel)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-
-            // Back + Create Account
-            HStack(spacing: 12) {
-                backButton
-
-                Button {
-                    Task { await createAccount() }
-                } label: {
-                    ZStack {
-                        if isLoading {
-                            ProgressView().tint(.white).scaleEffect(0.85)
-                        } else {
-                            HStack(spacing: 8) {
-                                Text("Create Account")
-                                    .font(.system(size: 15, weight: .bold))
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 13, weight: .black))
-                            }
-                            .foregroundColor(.white)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 56)
-                    .background(agreedToTerms ? Theme.Colors.primary : Theme.Colors.primary.opacity(0.65))
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                    .shadow(color: Theme.Colors.primary.opacity(agreedToTerms ? 0.3 : 0), radius: 10, y: 5)
-                }
-                .disabled(isLoading || !agreedToTerms)
-                .buttonStyle(PlainButtonStyle())
-            }
-        }
-    }
-
-    // MARK: Reusable sub-views
-    // Reusable single cell inside the grouped address block
-    @ViewBuilder
-    private func addressBox(placeholder: String,
-                            text: Binding<String>,
-                            keyboard: UIKeyboardType = .default) -> some View {
-        TextField(placeholder, text: text)
-            .keyboardType(keyboard)
-            .font(.system(size: 15))
-            .padding(.horizontal, 14)
-            .padding(.vertical, 14)
-            .background(Theme.Colors.creamCard)
-    }
-
-    private func stepHeading(title: String, subtitle: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.system(size: 26, weight: .heavy))
-                .foregroundColor(Theme.Colors.label)
-            Text(subtitle)
-                .font(.system(size: 15, weight: .medium))
+            Text("Next, verify your business to start posting food.")
+                .font(.system(size: 13))
                 .foregroundColor(Theme.Colors.secondaryLabel)
-        }
-    }
-
-    private func nextOnlyButton(label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                Text(label).font(.system(size: 16, weight: .bold))
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .black))
-            }
-            .foregroundColor(.white)
-            .frame(maxWidth: .infinity)
-            .frame(height: 56)
-            .background(Theme.Colors.primary)
-            .clipShape(RoundedRectangle(cornerRadius: 20))
-            .shadow(color: Theme.Colors.primary.opacity(0.3), radius: 10, y: 5)
-        }
-        .buttonStyle(PlainButtonStyle())
-    }
-
-    private func backNextRow(onNext: @escaping () -> Void) -> some View {
-        HStack(spacing: 12) {
-            backButton
-            Button(action: onNext) {
-                HStack(spacing: 8) {
-                    Text("Next").font(.system(size: 16, weight: .bold))
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .black))
-                }
-                .foregroundColor(.white)
+                .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
-                .frame(height: 56)
-                .background(Theme.Colors.primary)
-                .clipShape(RoundedRectangle(cornerRadius: 20))
-                .shadow(color: Theme.Colors.primary.opacity(0.3), radius: 10, y: 5)
-            }
-            .buttonStyle(PlainButtonStyle())
-        }
-    }
-
-    private var backButton: some View {
-        Button {
-            hapticFeedback(.light)
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { step -= 1 }
-        } label: {
-            Text("Back")
-                .font(.system(size: 16, weight: .bold))
-                .foregroundColor(Theme.Colors.secondaryLabel)
-                .frame(maxWidth: .infinity)
-                .frame(height: 56)
-                .background(Theme.Colors.creamCard)
-                .clipShape(RoundedRectangle(cornerRadius: 20))
         }
     }
 
     private func advance() {
         hapticFeedback(.light)
         withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { step += 1 }
-    }
-
-    private var strengthLabel: String {
-        switch password.count {
-        case 0..<6:  return "Too short"
-        case 6..<8:  return "Weak"
-        case 8..<12: return "Fair"
-        default:     return "Strong"
-        }
-    }
-
-    private func strengthColor(bar: Int) -> Color {
-        let filled = min(password.count / 3, 4)
-        let palette: [Color] = [.red, .orange, Theme.Colors.primary, Theme.Colors.primary]
-        return bar < filled ? palette[min(filled - 1, palette.count - 1)] : Theme.Colors.primary.opacity(0.18)
     }
 
     private func fillAddress(from location: String) {
